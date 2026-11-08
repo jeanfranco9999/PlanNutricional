@@ -1,9 +1,11 @@
 // Plan A — "Día normal": 4 comidas desde las 10am.
 // Esquema de cada comida/opción/fila: ver CLAUDE.md → "Modelo de datos".
+// Las kcal de cada tarjeta se calculan sumando las filas; no se escriben a mano.
+// tests/plan.test.js verifica que los totales citados en las notas cuadren.
 import { V, N, A, Z } from "../lib/theme.js";
 
 export const comidasA = [
-  {num:"1",hora:"10:00 am · Desayuno completo",nombre:"CARBO + PROTEÍNA + BATIDO",color:V,kcal:"~1,000",metaP:70,esDesayuno:true,
+  {num:"1",hora:"10:00 am · Desayuno completo",nombre:"CARBO + PROTEÍNA + BATIDO",color:V,metaP:70,esDesayuno:true,
     opciones:[
       {emoji:"🥚",label:"Huevo",
         plato:[
@@ -19,7 +21,7 @@ export const comidasA = [
           {ing:"Mantequilla de maní",cant:"15 g",p:4,c:3,g:8,k:95},
           {ing:"Plátano (congelar noche anterior 🧊)",cant:"1 und",p:1,c:23,g:0,k:89},
         ],
-        nota:"✅ 18g proteína en el plato + 52g del batido = 70g total.",tipo:"ok",metaPollo:null},
+        nota:"✅ 22g proteína en el plato + 52g del batido = 74g total.",tipo:"ok",metaPollo:null},
       {emoji:"🐟",label:"Atún",
         plato:[
           {ing:"Arroz blanco cocido",cant:"150 g",p:4,c:42,g:0,k:185},
@@ -34,7 +36,7 @@ export const comidasA = [
           {ing:"Mantequilla de maní",cant:"15 g",p:4,c:3,g:8,k:95},
           {ing:"Plátano (congelar noche anterior 🧊)",cant:"1 und",p:1,c:23,g:0,k:89},
         ],
-        nota:"🐟 22g proteína en el plato + 52g del batido = 74g total. Sin cocción, abrís la lata.",tipo:"warn",metaPollo:null},
+        nota:"🐟 26g proteína en el plato + 52g del batido = 78g total. Sin cocción, abrís la lata.",tipo:"warn",metaPollo:null},
       {emoji:"🥞",label:"Panqueques",
         plato:[
           {ing:"Avena cruda (base de la masa)",cant:"80 g",p:11,c:54,g:5,k:310},
@@ -61,7 +63,7 @@ export const comidasA = [
         ],
         nota:"🍳 31g proteína en el plato + 52g del batido = 83g total. Pan + huevos revueltos en 5 minutos.",tipo:"ok",metaPollo:null},
     ]},
-  {num:"2",hora:"1:30 pm · Snack rápido",nombre:"SNACK PROTEICO",color:Z,kcal:"~300",metaP:23,
+  {num:"2",hora:"1:30 pm · Snack rápido",nombre:"SNACK PROTEICO",color:Z,metaP:23,
     opciones:[
       {emoji:"🥚",label:"Huevo",
         plato:[
@@ -85,7 +87,7 @@ export const comidasA = [
         ],
         nota:"🐟 22g proteína ≈ misma meta. El más rápido: abrís la lata, en el pan y listo.",tipo:"warn",metaPollo:null},
     ]},
-  {num:"3",hora:"3:00 pm · Almuerzo fuerte",nombre:"PLATO PERUANO",color:N,kcal:"~750",metaP:58,
+  {num:"3",hora:"3:00 pm · Almuerzo fuerte",nombre:"PLATO PERUANO",color:N,metaP:58,
     opciones:[
       {emoji:"🍗",label:"Pollo",
         plato:[
@@ -112,7 +114,7 @@ export const comidasA = [
         ],
         nota:"✅ 58g proteína total — misma meta. Jurel y caballa son baratos y muy proteicos.",tipo:"ok",metaPollo:null},
     ]},
-  {num:"4",hora:"10:00–11:00 pm · Post-entreno",nombre:"CENA NOCTURNA",color:A,kcal:"~600",metaP:57,
+  {num:"4",hora:"10:00–11:00 pm · Post-entreno",nombre:"CENA NOCTURNA",color:A,metaP:57,
     opciones:[
       {emoji:"🍗",label:"Pollo",
         plato:[

@@ -1,9 +1,11 @@
 // Plan B — "Día tardío": 3 comidas desde las 11am.
 // Esquema de cada comida/opción/fila: ver CLAUDE.md → "Modelo de datos".
+// Las kcal de cada tarjeta se calculan sumando las filas; no se escriben a mano.
+// tests/plan.test.js verifica que los totales citados en las notas cuadren.
 import { V, N, A } from "../lib/theme.js";
 
 export const comidasB = [
-  {num:"1",hora:"11:00 am – 12:00 pm · Desayuno-almuerzo",nombre:"ARROZ + HUEVOS + BATIDO",color:V,kcal:"~1,000",
+  {num:"1",hora:"11:00 am – 12:00 pm · Desayuno-almuerzo",nombre:"ARROZ + HUEVOS + BATIDO",color:V,
     opciones:[
       {emoji:"🥚",label:"Huevo",
         plato:[
@@ -19,7 +21,7 @@ export const comidasB = [
           {ing:"Mantequilla de maní",cant:"20 g",p:5,c:4,g:11,k:126},
           {ing:"Plátano mediano",cant:"1 und",p:1,c:23,g:0,k:89},
         ],
-        nota:"✅ 4 huevos = 24g proteína en el plato — misma meta que con pollo. Primera comida del día.",tipo:"ok",metaPollo:null},
+        nota:"✅ 4 huevos = 24g proteína (29g en todo el plato, con el arroz) — misma meta que con pollo. Primera comida del día.",tipo:"ok",metaPollo:null},
       {emoji:"🍗",label:"Pollo",
         plato:[
           {ing:"Arroz blanco cocido",cant:"180 g",p:5,c:50,g:0,k:220},
@@ -76,7 +78,7 @@ export const comidasB = [
         ],
         nota:"🍳 31g proteína en el plato + 54g del batido = 85g total. Rapidísimo — pan + huevos revueltos en 5 minutos.",tipo:"ok",metaPollo:null},
     ]},
-  {num:"2",hora:"3:00 pm – 4:00 pm · Almuerzo fuerte",nombre:"PLATO PERUANO",color:N,kcal:"~850",metaP:51,
+  {num:"2",hora:"3:00 pm – 4:00 pm · Almuerzo fuerte",nombre:"PLATO PERUANO",color:N,metaP:51,
     opciones:[
       {emoji:"🍗",label:"Pollo",
         plato:[
@@ -93,7 +95,7 @@ export const comidasB = [
           {ing:"Menestra (lentejas/frijol)",cant:"1 taza cocida ~150g",p:12,c:28,g:0,k:165},
           {ing:"Ensalada + aceite de oliva",cant:"libre + 1 cdta",p:1,c:5,g:5,k:65},
         ],
-        nota:"✅ 9 huevos = 54g proteína + menestra = 67g total — misma meta que con pollo.",tipo:"warn",metaPollo:null},
+        nota:"✅ 9 huevos = 54g proteína + arroz y menestra = 73g total — misma meta que con pollo.",tipo:"warn",metaPollo:null},
       {emoji:"🐟",label:"Pescado",
         plato:[
           {ing:"Arroz blanco cocido",cant:"220 g",p:6,c:62,g:0,k:270},
@@ -103,7 +105,7 @@ export const comidasB = [
         ],
         nota:"🐟 Jurel y caballa son baratos y casi igual de proteicos que el pollo.",tipo:"ok",metaPollo:null},
     ]},
-  {num:"3",hora:"10:00 pm – 11:00 pm · Post-entreno + pre-sueño",nombre:"CENA NOCTURNA",color:A,kcal:"~700",metaP:41,
+  {num:"3",hora:"10:00 pm – 11:00 pm · Post-entreno + pre-sueño",nombre:"CENA NOCTURNA",color:A,metaP:41,
     opciones:[
       {emoji:"🍗",label:"Pollo",
         plato:[

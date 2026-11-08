@@ -1,10 +1,23 @@
 {
   "name": "plan-nutricional",
   "private": true,
+  "version": "2.0.0",
   "type": "module",
-  "description": "Plan nutricional con tracker de macros. Sin build: HTML + ES modules + React UMD.",
+  "description": "Plan nutricional con tracker diario de macros. React + Vite.",
   "scripts": {
-    "start": "npx --yes serve -l 5173 .",
+    "dev": "vite",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview",
     "test": "node --test"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "4.5.2",
+    "vite": "6.3.5",
+    "vite-plugin-singlefile": "2.2.0"
   }
 }

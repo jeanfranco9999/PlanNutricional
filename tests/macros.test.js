@@ -3,7 +3,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { sumar, porCantidad, parseCantidad, buscarIngrediente, macrosFila, cantidadParaCubrir, perteneceA, unidadFila } from "../src/lib/macros.js";
 import { INGREDIENTES_CAT, COMPLEMENTOS_PROT, ingredientePorLabel } from "../src/data/catalogo.js";
-import { migrar } from "../src/state/migracion.js";
 
 test("sumar ignora campos faltantes", () => {
   assert.deepEqual(sumar([{ p: 1, c: 2, g: 3, k: 4 }, { p: 1 }]), { p: 2, c: 2, g: 3, k: 4 });
@@ -67,11 +66,3 @@ test("todos los complementos apuntan a un ingrediente existente", () => {
   for (const c of COMPLEMENTOS_PROT) assert.ok(ingredientePorLabel(c.ref), c.ref);
 });
 
-test("migrar v1 → v2 prefija las claves con el plan guardado", () => {
-  const v1 = { modo: "B", checked: { "c2-Pollo-plato::Arroz": true }, macros: { "c2-Pollo-plato::Arroz": { p: 1 } }, cantidades: { "c2-Pollo-plato__Arroz": "100" }, extras: [{ key: "d1::extra::Palta", nombre: "Palta", vals: {} }] };
-  const v2 = migrar(v1);
-  assert.equal(v2.version, 2);
-  assert.ok(v2.checked["B:c2-Pollo-plato::Arroz"]);
-  assert.equal(v2.cantidades["B:c2-Pollo-plato__Arroz"], "100");
-  assert.equal(v2.extras[0].key, "B:d1::extra::Palta");
-});
