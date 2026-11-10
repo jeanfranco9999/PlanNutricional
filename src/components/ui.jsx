@@ -1,0 +1,96 @@
+// Piezas visuales reutilizables. Si un patrón se repite en 2+ componentes, va aquí.
+import { useState } from "react";
+import { V, A, alpha } from "../lib/theme.js";
+import { CATEGORIAS } from "../data/catalogo.js";
+
+/** Bloque plegable. `color` null → estilo neutro gris. El contenido se monta solo al abrir. */
+export function Desplegable({ titulo, color, children, inicial = false }) {
+  const [abierto, setAbierto] = useState(inicial);
+  return (
+    <div className="collapsible" style={color ? { borderColor: alpha(color, 0.3) } : undefined}>
+      <button
+        className="collapsible-head"
+        aria-expanded={abierto}
+        onClick={() => setAbierto(!abierto)}
+        style={color ? { background: alpha(color, 0.08), color } : undefined}
+      >
+        <span>{titulo}</span>
+        <span aria-hidden>{abierto ? "▲" : "▼"}</span>
+      </button>
+      {abierto && <div className="collapsible-body">{children}</div>}
+    </div>
+  );
+}
+
+/** Nota informativa con borde lateral. tipo: "ok" (verde) | "warn" (amarillo). */
+export function Nota({ texto, tipo }) {
+  const c = tipo === "ok" ? V : A;
+  return <div className="nota" style={{ borderColor: c, background: alpha(c, 0.07) }}>{texto}</div>;
+}
+
+/** Fila de pastillas: items = [[etiqueta, valor, color], ...] */
+export function Chips({ items, fondo }) {
+  return (
+    <div className="chips">
+      {items.map(([l, v, col]) => (
+        <span key={l} className="chip" style={{ color: col, background: fondo }}>{l} {v}</span>
+      ))}
+    </div>
+  );
+}
+
+/** Barra de progreso fina. pct se recorta a 0–100. */
+export function Barra({ pct, color, grande = false, ancho }) {
+  return (
+    <div className={grande ? "bar lg" : "bar"} style={ancho ? { width: ancho, flexShrink: 0 } : undefined}>
+      <div style={{ width: Math.min(Math.max(pct, 0), 100) + "%", background: color }} />
+    </div>
+  );
+}
+
+/** Pestañas de categorías del catálogo. `children` = botones adicionales al final. */
+export function TabsCategoria({ activa, onChange, children }) {
+  return (
+    <div className="tabs" role="tablist">
+      {CATEGORIAS.map((cat) => (
+        <button key={cat.key} role="tab" aria-selected={activa === cat.key} onClick={() => onChange(cat.key)}>
+          {cat.emoji} {cat.label}
+        </button>
+      ))}
+      {children}
+    </div>
+  );
+}
+
+/** Cabecera de tarjeta de comida: número, horario, nombre y kcal (calculadas). */
+export function CabeceraComida({ c, kcal }) {
+  return (
+    <div className="meal-head">
+      <div className="meal-num" aria-hidden>{c.num}</div>
+      <div className="grow">
+        <div className="meal-hora">{c.hora}</div>
+        <h2 className="meal-nombre" style={{ color: c.color }}>{c.nombre}</h2>
+      </div>
+      <div className="meal-kcal">
+        <div className="meal-kcal-n">{kcal.toLocaleString("es-PE")}</div>
+        <div className="meal-kcal-u">kcal</div>
+      </div>
+    </div>
+  );
+}
+
+/** Input numérico de cantidad + unidad. Selecciona todo al enfocar. */
+export function InputCantidad({ value, onChange, unidad, placeholder, ariaLabel, min = 0, className = "" }) {
+  return (
+    <span className="row" style={{ gap: 3 }}>
+      <input
+        type="number" inputMode="decimal" className={"num-input " + className}
+        min={min} step={unidad === "und" ? 1 : 10} value={value} placeholder={placeholder}
+        aria-label={ariaLabel}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {unidad && <span className="unit">{unidad}</span>}
+    </span>
+  );
+}
