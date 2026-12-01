@@ -127,6 +127,9 @@ h1, h2, h3 { font-size: inherit; font-weight: inherit; }
 .progress-box { background: #141414; border-radius: 10px; padding: 9px 12px; margin-top: 10px; border: 1px solid #1e1e1e; }
 .progress-val { font-size: var(--fs-xs); font-weight: 700; margin-top: 3px; }
 .progress-max { font-size: var(--fs-caps); color: var(--fg6); }
+.faltantes-plato { margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e1e1e; }
+.faltantes-ok { margin-top: 10px; padding: 7px 10px; background: rgba(157,188,110,.08); border-radius: 8px; border: 1px solid rgba(157,188,110,.2); font-size: var(--fs-xs); text-align: center; }
+.sug-grupo { margin-bottom: 8px; }
 
 /* ---------- Desplegables ---------- */
 .collapsible { margin-top: 10px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }

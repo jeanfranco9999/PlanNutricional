@@ -14,7 +14,7 @@ export function App() {
 
   return (
     <DayCtx.Provider value={dia}>
-      <TrackerDia totalComidas={plan.comidas.length} />
+      <TrackerDia />
       <main className="container">
         <div className="top-grid">
           <Cabecera />
