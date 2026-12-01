@@ -10,23 +10,42 @@ const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
 const CAMPOS_LIBRE = [["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
 const cantDefecto = (ing) => (ing.porUnidad ? 1 : 100);
 
-/** Busca en Open Food Facts (por 100g). Devuelve array de { nombre, p, c, g, k }. */
-async function buscarOFF(query) {
-  if (!query || query.trim().length < 2) return [];
-  const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=6&fields=product_name,nutriments`;
-  const res = await fetch(url);
-  if (!res.ok) return [];
-  const data = await res.json();
-  return (data.products || [])
+/** Parsea productos de Open Food Facts a nuestro formato. */
+function parsearOFF(products) {
+  return (products || [])
     .filter((p) => p.product_name && p.nutriments)
     .map((p) => ({
       nombre: p.product_name,
       p: Math.round(p.nutriments["proteins_100g"] ?? 0),
       c: Math.round(p.nutriments["carbohydrates_100g"] ?? 0),
       g: Math.round(p.nutriments["fat_100g"] ?? 0),
-      k: Math.round(p.nutriments["energy-kcal_100g"] ?? (p.nutriments["energy_100g"] ?? 0) / 4.184),
+      k: Math.round(p.nutriments["energy-kcal_100g"] ?? Math.round((p.nutriments["energy_100g"] ?? 0) / 4.184)),
     }))
-    .filter((x) => x.p + x.c + x.g > 0);
+    .filter((x) => x.p + x.c + x.g > 0)
+    .slice(0, 6);
+}
+
+/** Busca en Open Food Facts. Devuelve array de { nombre, p, c, g, k } por 100g. */
+async function buscarOFF(query) {
+  if (!query || query.trim().length < 2) return [];
+  const q = encodeURIComponent(query);
+  // Intentamos primero el endpoint search.pl (el más compatible con CORS)
+  const urls = [
+    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,nutriments`,
+    `https://world.openfoodfacts.org/api/v2/search?search_terms=${q}&page_size=8&fields=product_name,nutriments`,
+  ];
+  for (const url of urls) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+      const data = await res.json();
+      const items = parsearOFF(data.products);
+      if (items.length > 0) return items;
+    } catch {
+      // siguiente URL
+    }
+  }
+  return [];
 }
 
 export function AgregarExtra({ comidaId }) {
