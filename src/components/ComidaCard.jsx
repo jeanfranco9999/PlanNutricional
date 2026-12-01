@@ -7,8 +7,7 @@ import { TablaIngr } from "./TablaIngr.jsx";
 import { BarrasComida } from "./BarrasComida.jsx";
 import { AgregarExtra } from "./AgregarExtra.jsx";
 import { CalcPollo } from "./CalcPollo.jsx";
-import { CalcIngredientes } from "./CalcIngredientes.jsx";
-import { Nota, Chips, CabeceraComida } from "./ui.jsx";
+import { Nota, CabeceraComida } from "./ui.jsx";
 
 export function ComidaCard({ c }) {
   const { modo } = useDia();
@@ -47,7 +46,6 @@ export function ComidaCard({ c }) {
         )}
         <Nota texto={op.nota} tipo={op.tipo} />
         {op.metaPollo && <CalcPollo metaProt={op.metaPollo} />}
-        {c.metaP && <CalcIngredientes meta={meta} />}
         <BarrasComida comidaId={cId} meta={meta} />
         <AgregarExtra comidaId={cId} />
       </div>

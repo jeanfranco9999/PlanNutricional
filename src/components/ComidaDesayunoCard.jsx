@@ -1,13 +1,13 @@
 // Desayuno combinable: se pueden elegir VARIAS opciones a la vez y se suman.
 // Se usa para comidas con `esDesayuno: true` en los datos del plan.
 import { useState } from "react";
-import { V, Z, N, A, alpha } from "../lib/theme.js";
+import { Z, alpha } from "../lib/theme.js";
 import { sumar } from "../lib/macros.js";
 import { useDia } from "../state/dia.jsx";
 import { TablaIngr } from "./TablaIngr.jsx";
 import { BarrasComida } from "./BarrasComida.jsx";
 import { AgregarExtra } from "./AgregarExtra.jsx";
-import { Chips, CabeceraComida } from "./ui.jsx";
+import { CabeceraComida } from "./ui.jsx";
 
 export function ComidaDesayunoCard({ c }) {
   const { modo } = useDia();
@@ -24,8 +24,6 @@ export function ComidaDesayunoCard({ c }) {
 
   const opsSel = c.opciones.filter((o) => sel.has(o.label));
   const total = sumar(opsSel.flatMap((op) => (op.batido ? [...op.plato, ...op.batido] : op.plato)));
-  const metaP = c.metaP || 70;
-  const okP = total.p >= metaP * 0.9;
 
   return (
     <article className="card card-wide">
@@ -71,21 +69,9 @@ export function ComidaDesayunoCard({ c }) {
       </div>
 
       <div style={{ padding: "0 12px 13px" }}>
+        {sel.size > 1 && <div className="caps mb-6" style={{ color: c.color, padding: "0 0 4px" }}>🔀 Combinación: {[...sel].join(" + ")}</div>}
         <AgregarExtra comidaId={baseId} />
         <BarrasComida comidaId={baseId} meta={total} />
-        <div className="mt-10">
-          {sel.size > 1 && <div className="caps mb-6" style={{ color: c.color }}>🔀 Combinación: {[...sel].join(" + ")}</div>}
-          <div className="summary" style={{
-            background: okP ? "rgba(157,188,110,.08)" : "rgba(239,192,67,.06)",
-            borderColor: okP ? "rgba(157,188,110,.25)" : "rgba(239,192,67,.2)",
-          }}>
-            <Chips fondo="var(--bg4)" items={[["Prot:", total.p + "g", V], ["Carbos:", total.c + "g", Z], ["Grasa:", total.g + "g", N], ["Kcal:", total.k, A]]} />
-            <div className="t-sm mt-6" style={{ color: okP ? V : A }}>
-              {okP ? "✅ Meta de proteína alcanzada"
-                : `⚠️ Faltan ${metaP - total.p}g de proteína para llegar a la meta (${metaP}g). Agregá otra opción o combiná.`}
-            </div>
-          </div>
-        </div>
       </div>
     </article>
   );
