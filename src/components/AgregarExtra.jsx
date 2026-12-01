@@ -4,11 +4,22 @@ import { V, Z, N, A } from "../lib/theme.js";
 import { porCantidad } from "../lib/macros.js";
 import { INGREDIENTES_CAT } from "../data/catalogo.js";
 import { useDia } from "../state/dia.jsx";
+import { lsGet, lsSet } from "../lib/storage.js";
 import { Desplegable, TabsCategoria, InputCantidad } from "./ui.jsx";
 
 const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
 const CAMPOS_LIBRE = [["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
 const cantDefecto = (ing) => (ing.porUnidad ? 1 : 100);
+const LS_CUSTOM = "plannut_ingredientes_custom";
+
+/** Lee los ingredientes guardados por el usuario. */
+function leerCustom() { return lsGet(LS_CUSTOM, []); }
+
+/** Guarda un ingrediente personalizado (macros por 100g). Evita duplicados por nombre. */
+function guardarCustom(nombre, por100) {
+  const prev = leerCustom().filter((x) => x.nombre.toLowerCase() !== nombre.toLowerCase());
+  lsSet(LS_CUSTOM, [{ nombre, ...por100 }, ...prev].slice(0, 50));
+}
 
 /** Parsea productos de Open Food Facts a nuestro formato. */
 function parsearOFF(products) {
@@ -68,6 +79,7 @@ function Contenido({ comidaId, extras }) {
   const [cants, setCants] = useState({});
   const [libre, setLibre] = useState(false);
   const [form, setForm] = useState(FORM_VACIO);
+  const [custom, setCustom] = useState(() => leerCustom());
   // búsqueda
   const [sugerencias, setSugerencias] = useState([]);
   const [buscando, setBuscando] = useState(false);
@@ -110,14 +122,24 @@ function Contenido({ comidaId, extras }) {
   function onNombreChange(val) {
     macrosPor100.current = null;
     setForm((p) => ({ ...p, nombre: val, p: "", c: "", g: "", k: "" }));
-    setSugerencias([]);
     setBuscado(false);
     clearTimeout(timerRef.current);
+
+    // Sugerencias locales inmediatas (guardados por el usuario)
+    const q = val.trim().toLowerCase();
+    const locales = q.length >= 1
+      ? custom.filter((x) => x.nombre.toLowerCase().includes(q)).slice(0, 4).map((x) => ({ ...x, esLocal: true }))
+      : [];
+    setSugerencias(locales);
+
     if (val.trim().length < 3) return;
     timerRef.current = setTimeout(async () => {
       setBuscando(true);
       const res = await buscarOFF(val).catch(() => []);
-      setSugerencias(res);
+      // Mezcla: locales primero, luego OFF sin duplicar nombre
+      const nombresLocal = new Set(locales.map((x) => x.nombre.toLowerCase()));
+      const remotos = res.filter((x) => !nombresLocal.has(x.nombre.toLowerCase()));
+      setSugerencias([...locales, ...remotos]);
       setBuscado(true);
       setBuscando(false);
     }, 600);
@@ -137,6 +159,19 @@ function Contenido({ comidaId, extras }) {
     const gr = Number(form.gr) || 100;
     const vals = { p: Number(form.p) || 0, c: Number(form.c) || 0, g: Number(form.g) || 0, k: Number(form.k) || 0 };
     dia.addExtra(comidaId + "::extra::libre::" + form.nombre + Date.now(), `${form.nombre} (${gr}g)`, vals);
+
+    // Guardar los macros por 100g para reutilizar
+    const ref = macrosPor100.current || (gr > 0 ? {
+      p: Math.round((vals.p / gr) * 100),
+      c: Math.round((vals.c / gr) * 100),
+      g: Math.round((vals.g / gr) * 100),
+      k: Math.round((vals.k / gr) * 100),
+    } : null);
+    if (ref && form.nombre.trim()) {
+      guardarCustom(form.nombre.trim(), ref);
+      setCustom(leerCustom());
+    }
+
     setForm(FORM_VACIO);
     macrosPor100.current = null;
     setSugerencias([]);
@@ -186,7 +221,10 @@ function Contenido({ comidaId, extras }) {
               <div className="off-sugerencias">
                 {sugerencias.map((s, i) => (
                   <button key={i} className="off-sug-item" onClick={() => elegirSugerencia(s)}>
-                    <span className="t-sm" style={{ color: "var(--fg2)" }}>{s.nombre}</span>
+                    <div className="row-between" style={{ width: "100%", gap: 6 }}>
+                      <span className="t-sm" style={{ color: "var(--fg2)" }}>{s.nombre}</span>
+                      {s.esLocal && <span className="t-xs" style={{ color: V, flexShrink: 0 }}>⭐ guardado</span>}
+                    </div>
                     <span className="t-xs muted" style={{ whiteSpace: "nowrap" }}>
                       <span style={{ color: V }}>{s.p}g P</span>
                       {" · "}<span style={{ color: Z }}>{s.c}g C</span>
