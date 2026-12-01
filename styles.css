@@ -196,6 +196,11 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 .text-input { width: 100%; padding: 7px 9px; border-radius: 7px; border: 1px solid #333; background: var(--bg3); color: var(--fg); font-size: var(--fs-sm); }
 .field-label { display: block; font-size: var(--fs-caps); color: var(--fg5); margin-bottom: 3px; letter-spacing: .5px; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 6px; }
+.num-input.is-auto { background: rgba(157,188,110,.08); border-color: rgba(157,188,110,.35); color: var(--green); }
+.off-sugerencias { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 20; background: var(--bg2); border: 1px solid #333; border-radius: 10px; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+.off-sug-item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 9px 12px; border-bottom: 1px solid #252525; background: none; text-align: left; cursor: pointer; }
+.off-sug-item:last-child { border-bottom: none; }
+.off-sug-item:hover, .off-sug-item:focus { background: rgba(255,255,255,.05); }
 .check {
   width: 22px; height: 22px; border-radius: 4px; border: 1.5px solid #444; color: var(--green);
   display: inline-flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0;

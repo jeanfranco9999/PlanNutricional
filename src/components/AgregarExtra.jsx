@@ -1,14 +1,33 @@
 // "Agregá lo que comiste de más": suma al tracker ingredientes del catálogo o uno libre.
-import { useState } from "react";
-import { V } from "../lib/theme.js";
+import { useState, useRef, useEffect } from "react";
+import { V, Z, N, A } from "../lib/theme.js";
 import { porCantidad } from "../lib/macros.js";
 import { INGREDIENTES_CAT } from "../data/catalogo.js";
 import { useDia } from "../state/dia.jsx";
 import { Desplegable, TabsCategoria, InputCantidad } from "./ui.jsx";
 
 const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
-const CAMPOS_LIBRE = [["Gramos", "gr"], ["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
+const CAMPOS_LIBRE = [["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
 const cantDefecto = (ing) => (ing.porUnidad ? 1 : 100);
+
+/** Busca en Open Food Facts (por 100g). Devuelve array de { nombre, p, c, g, k }. */
+async function buscarOFF(query) {
+  if (!query || query.trim().length < 2) return [];
+  const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(query)}&search_simple=1&action=process&json=1&page_size=6&fields=product_name,nutriments`;
+  const res = await fetch(url);
+  if (!res.ok) return [];
+  const data = await res.json();
+  return (data.products || [])
+    .filter((p) => p.product_name && p.nutriments)
+    .map((p) => ({
+      nombre: p.product_name,
+      p: Math.round(p.nutriments["proteins_100g"] ?? 0),
+      c: Math.round(p.nutriments["carbohydrates_100g"] ?? 0),
+      g: Math.round(p.nutriments["fat_100g"] ?? 0),
+      k: Math.round(p.nutriments["energy-kcal_100g"] ?? (p.nutriments["energy_100g"] ?? 0) / 4.184),
+    }))
+    .filter((x) => x.p + x.c + x.g > 0);
+}
 
 export function AgregarExtra({ comidaId }) {
   const dia = useDia();
@@ -27,11 +46,66 @@ export function AgregarExtra({ comidaId }) {
 function Contenido({ comidaId, extras }) {
   const dia = useDia();
   const [catTab, setCatTab] = useState("proteina");
-  const [cants, setCants] = useState({}); // { label: string } — puede ser "" mientras edita
+  const [cants, setCants] = useState({});
   const [libre, setLibre] = useState(false);
   const [form, setForm] = useState(FORM_VACIO);
+  // búsqueda
+  const [sugerencias, setSugerencias] = useState([]);
+  const [buscando, setBuscando] = useState(false);
+  const [buscado, setBuscado] = useState(false);
+  const timerRef = useRef(null);
 
   const cantDe = (ing) => Number(cants[ing.label]) || cantDefecto(ing);
+
+  // Recalcula macros al cambiar gramos (si ya hay datos por 100g guardados)
+  const macrosPor100 = useRef(null);
+  function setGr(gr) {
+    const n = Number(gr) || 0;
+    setForm((prev) => {
+      if (!macrosPor100.current) return { ...prev, gr };
+      const f = macrosPor100.current;
+      return {
+        ...prev, gr,
+        p: n > 0 ? String(Math.round((f.p / 100) * n)) : "",
+        c: n > 0 ? String(Math.round((f.c / 100) * n)) : "",
+        g: n > 0 ? String(Math.round((f.g / 100) * n)) : "",
+        k: n > 0 ? String(Math.round((f.k / 100) * n)) : "",
+      };
+    });
+  }
+
+  function elegirSugerencia(s) {
+    macrosPor100.current = { p: s.p, c: s.c, g: s.g, k: s.k };
+    const gr = Number(form.gr) || 100;
+    setForm({
+      nombre: s.nombre,
+      gr: String(gr),
+      p: String(Math.round((s.p / 100) * gr)),
+      c: String(Math.round((s.c / 100) * gr)),
+      g: String(Math.round((s.g / 100) * gr)),
+      k: String(Math.round((s.k / 100) * gr)),
+    });
+    setSugerencias([]);
+  }
+
+  function onNombreChange(val) {
+    macrosPor100.current = null;
+    setForm((p) => ({ ...p, nombre: val, p: "", c: "", g: "", k: "" }));
+    setSugerencias([]);
+    setBuscado(false);
+    clearTimeout(timerRef.current);
+    if (val.trim().length < 3) return;
+    timerRef.current = setTimeout(async () => {
+      setBuscando(true);
+      const res = await buscarOFF(val).catch(() => []);
+      setSugerencias(res);
+      setBuscado(true);
+      setBuscando(false);
+    }, 600);
+  }
+
+  // Limpiar timer al desmontar
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
   function addIng(ing) {
     const cant = cantDe(ing);
@@ -45,8 +119,13 @@ function Contenido({ comidaId, extras }) {
     const vals = { p: Number(form.p) || 0, c: Number(form.c) || 0, g: Number(form.g) || 0, k: Number(form.k) || 0 };
     dia.addExtra(comidaId + "::extra::libre::" + form.nombre + Date.now(), `${form.nombre} (${gr}g)`, vals);
     setForm(FORM_VACIO);
+    macrosPor100.current = null;
+    setSugerencias([]);
+    setBuscado(false);
     setLibre(false);
   }
+
+  const macrosOk = form.p !== "" || form.c !== "" || form.g !== "";
 
   return (
     <div>
@@ -70,22 +149,65 @@ function Contenido({ comidaId, extras }) {
       {libre ? (
         <div className="box">
           <div className="caps mb-8" style={{ color: "var(--blue)" }}>Ingrediente personalizado</div>
-          <input
-            className="text-input mb-8" placeholder="Nombre (ej. Proteína en polvo)" value={form.nombre}
-            onChange={(e) => setForm((p) => ({ ...p, nombre: e.target.value }))}
-          />
+
+          {/* Campo nombre con búsqueda */}
+          <div style={{ position: "relative", marginBottom: 8 }}>
+            <input
+              className="text-input" placeholder="Nombre (ej. Chocochips)" value={form.nombre}
+              onChange={(e) => onNombreChange(e.target.value)}
+              autoComplete="off"
+            />
+            {buscando && (
+              <div className="t-xs muted" style={{ marginTop: 4 }}>🔍 Buscando en base de alimentos…</div>
+            )}
+            {!buscando && buscado && sugerencias.length === 0 && (
+              <div className="t-xs muted" style={{ marginTop: 4 }}>Sin resultados — completá los macros manualmente.</div>
+            )}
+            {sugerencias.length > 0 && (
+              <div className="off-sugerencias">
+                {sugerencias.map((s, i) => (
+                  <button key={i} className="off-sug-item" onClick={() => elegirSugerencia(s)}>
+                    <span className="t-sm" style={{ color: "var(--fg2)" }}>{s.nombre}</span>
+                    <span className="t-xs muted" style={{ whiteSpace: "nowrap" }}>
+                      <span style={{ color: V }}>{s.p}g P</span>
+                      {" · "}<span style={{ color: Z }}>{s.c}g C</span>
+                      {" · "}<span style={{ color: N }}>{s.g}g G</span>
+                      {" · "}<span style={{ color: A }}>{s.k} kcal</span>
+                      {" /100g"}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Gramos + macros autocalculados */}
           <div className="form-grid mb-8">
+            <label>
+              <span className="field-label">Gramos</span>
+              <input
+                type="number" inputMode="decimal" min={1} className="num-input wide"
+                value={form.gr} onChange={(e) => setGr(e.target.value)}
+                onFocus={(e) => e.target.select()}
+              />
+            </label>
             {CAMPOS_LIBRE.map(([lbl, field]) => (
               <label key={field}>
                 <span className="field-label">{lbl}</span>
                 <input
-                  type="number" inputMode="decimal" min={0} className="num-input wide" value={form[field]}
-                  onChange={(e) => setForm((p) => ({ ...p, [field]: e.target.value }))}
+                  type="number" inputMode="decimal" min={0} className={`num-input wide${macrosPor100.current ? " is-auto" : ""}`}
+                  value={form[field]} placeholder="0"
+                  onChange={(e) => { macrosPor100.current = null; setForm((p) => ({ ...p, [field]: e.target.value })); }}
                   onFocus={(e) => e.target.select()}
                 />
               </label>
             ))}
           </div>
+
+          {macrosPor100.current && (
+            <div className="t-xs muted mb-8">✨ Macros calculados automáticamente · editá si necesitás ajustar</div>
+          )}
+
           <button className="btn-primary" onClick={addLibre} disabled={!form.nombre.trim()}>＋ Agregar al tracker</button>
         </div>
       ) : (
