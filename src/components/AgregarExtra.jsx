@@ -21,7 +21,56 @@ function guardarCustom(nombre, por100) {
   lsSet(LS_CUSTOM, [{ nombre, ...por100 }, ...prev].slice(0, 50));
 }
 
-/** Parsea productos de Open Food Facts a nuestro formato. */
+/** Catálogo base de ingredientes comunes en español (macros por 100g). */
+const CATALOGO_BASE = [
+  { nombre:"Carne molida (res)",       p:17, c:0,  g:14, k:198 },
+  { nombre:"Pechuga de pollo",         p:23, c:0,  g:2,  k:110 },
+  { nombre:"Muslo de pollo",           p:17, c:0,  g:11, k:165 },
+  { nombre:"Lomo de res",              p:21, c:0,  g:7,  k:149 },
+  { nombre:"Atún en agua",             p:26, c:0,  g:1,  k:116 },
+  { nombre:"Salmón",                   p:20, c:0,  g:13, k:208 },
+  { nombre:"Huevo entero",             p:13, c:1,  g:10, k:143 },
+  { nombre:"Claras de huevo",          p:11, c:0,  g:0,  k:52  },
+  { nombre:"Leche entera",             p:3,  c:5,  g:4,  k:63  },
+  { nombre:"Leche descremada",         p:3,  c:5,  g:0,  k:34  },
+  { nombre:"Yogur griego",             p:9,  c:4,  g:0,  k:59  },
+  { nombre:"Queso fresco",             p:18, c:2,  g:14, k:210 },
+  { nombre:"Arroz blanco cocido",      p:3,  c:28, g:0,  k:130 },
+  { nombre:"Arroz integral cocido",    p:3,  c:23, g:1,  k:112 },
+  { nombre:"Papa amarilla cocida",     p:2,  c:18, g:0,  k:80  },
+  { nombre:"Camote cocido",            p:1,  c:23, g:0,  k:90  },
+  { nombre:"Fideos cocidos",           p:4,  c:28, g:1,  k:131 },
+  { nombre:"Pan blanco",               p:9,  c:50, g:3,  k:265 },
+  { nombre:"Pan integral",             p:8,  c:42, g:3,  k:220 },
+  { nombre:"Avena",                    p:13, c:67, g:7,  k:389 },
+  { nombre:"Palta / Aguacate",         p:2,  c:9,  g:15, k:160 },
+  { nombre:"Aceite de oliva",          p:0,  c:0,  g:100,k:884 },
+  { nombre:"Mantequilla de maní",      p:25, c:20, g:50, k:588 },
+  { nombre:"Plátano",                  p:1,  c:23, g:0,  k:89  },
+  { nombre:"Manzana",                  p:0,  c:14, g:0,  k:52  },
+  { nombre:"Naranja",                  p:1,  c:12, g:0,  k:47  },
+  { nombre:"Fresa",                    p:1,  c:8,  g:0,  k:32  },
+  { nombre:"Arándanos",                p:1,  c:14, g:0,  k:57  },
+  { nombre:"Lenteja cocida",           p:9,  c:20, g:0,  k:116 },
+  { nombre:"Frejoles cocidos",         p:7,  c:20, g:0,  k:110 },
+  { nombre:"Zanahoria",                p:1,  c:10, g:0,  k:41  },
+  { nombre:"Brócoli",                  p:3,  c:7,  g:0,  k:34  },
+  { nombre:"Espinaca",                 p:2,  c:4,  g:0,  k:23  },
+  { nombre:"Proteína whey (polvo)",    p:80, c:5,  g:5,  k:385 },
+  { nombre:"Chocolate negro 70%",      p:8,  c:46, g:43, k:598 },
+  { nombre:"Chocochips",              p:5,  c:60, g:30, k:530 },
+  { nombre:"Miel",                     p:0,  c:82, g:0,  k:304 },
+  { nombre:"Mayonesa",                 p:1,  c:1,  g:75, k:680 },
+  { nombre:"Ketchup",                  p:1,  c:27, g:0,  k:112 },
+];
+
+/** Busca en el catálogo base local por nombre (insensible a mayúsculas). */
+function buscarLocal(query) {
+  const q = query.trim().toLowerCase();
+  return CATALOGO_BASE.filter((x) => x.nombre.toLowerCase().includes(q));
+}
+
+/** Parsea productos de Open Food Facts filtrando por idioma español. */
 function parsearOFF(products) {
   return (products || [])
     .filter((p) => p.product_name && p.nutriments)
@@ -33,17 +82,27 @@ function parsearOFF(products) {
       k: Math.round(p.nutriments["energy-kcal_100g"] ?? Math.round((p.nutriments["energy_100g"] ?? 0) / 4.184)),
     }))
     .filter((x) => x.p + x.c + x.g > 0)
-    .slice(0, 6);
+    .slice(0, 4);
 }
 
-/** Busca en Open Food Facts. Devuelve array de { nombre, p, c, g, k } por 100g. */
+/** Filtra productos OFF: el nombre debe contener al menos una palabra del query. */
+function filtrarPorRelevancia(items, query) {
+  const palabras = query.trim().toLowerCase().split(/\s+/).filter((p) => p.length >= 3);
+  if (palabras.length === 0) return items;
+  return items.filter((x) => {
+    const nombre = x.nombre.toLowerCase();
+    return palabras.some((p) => nombre.includes(p));
+  });
+}
+
+/** Busca en Open Food Facts con preferencia por resultados en español. */
 async function buscarOFF(query) {
   if (!query || query.trim().length < 2) return [];
   const q = encodeURIComponent(query);
-  // Intentamos primero el endpoint search.pl (el más compatible con CORS)
+  // Busca primero con filtro de idioma español, luego sin filtro
   const urls = [
-    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,nutriments`,
-    `https://world.openfoodfacts.org/api/v2/search?search_terms=${q}&page_size=8&fields=product_name,nutriments`,
+    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=10&fields=product_name,nutriments&lc=es`,
+    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${q}&search_simple=1&action=process&json=1&page_size=10&fields=product_name,nutriments`,
   ];
   for (const url of urls) {
     try {
@@ -51,10 +110,10 @@ async function buscarOFF(query) {
       if (!res.ok) continue;
       const data = await res.json();
       const items = parsearOFF(data.products);
-      if (items.length > 0) return items;
-    } catch {
-      // siguiente URL
-    }
+      // Filtrar por relevancia del nombre — evita que "Fromage Blanc" aparezca al buscar "Carne"
+      const relevantes = filtrarPorRelevancia(items, query);
+      if (relevantes.length > 0) return relevantes;
+    } catch { /* siguiente */ }
   }
   return [];
 }
@@ -125,11 +184,19 @@ function Contenido({ comidaId, extras }) {
     setBuscado(false);
     clearTimeout(timerRef.current);
 
-    // Sugerencias locales inmediatas (guardados por el usuario)
     const q = val.trim().toLowerCase();
-    const locales = q.length >= 1
-      ? custom.filter((x) => x.nombre.toLowerCase().includes(q)).slice(0, 4).map((x) => ({ ...x, esLocal: true }))
-      : [];
+    if (q.length < 1) { setSugerencias([]); return; }
+
+    // Sugerencias locales inmediatas: guardados ⭐ primero, luego catálogo base
+    const guardados = custom
+      .filter((x) => x.nombre.toLowerCase().includes(q))
+      .slice(0, 3)
+      .map((x) => ({ ...x, esLocal: true }));
+    const nombresGuardados = new Set(guardados.map((x) => x.nombre.toLowerCase()));
+    const delCatalogo = buscarLocal(q)
+      .filter((x) => !nombresGuardados.has(x.nombre.toLowerCase()))
+      .slice(0, 4);
+    const locales = [...guardados, ...delCatalogo];
     setSugerencias(locales);
 
     if (val.trim().length < 3) return;
