@@ -1,4 +1,4 @@
-// Progreso de una comida + sugerencias de lo que falta para cerrar el día.
+// Progreso de una comida + sugerencias de lo que falta para ESE plato y para el día.
 import { V, Z, N, A, ROJO, COLOR_MACRO } from "../lib/theme.js";
 import { perteneceA, sumar, cantidadParaCubrir, kcalDeMacros } from "../lib/macros.js";
 import { SUGERENCIAS_FALTANTES } from "../data/catalogo.js";
@@ -13,11 +13,19 @@ export function BarrasComida({ comidaId, meta }) {
   const consumido = sumar(claves.map((k) => dia.macros[k] || {}));
   const hayMarcas = claves.length > 0;
 
+  // Lo que falta para completar ESTE plato
+  const faltaPlato = Object.fromEntries(
+    ["p", "c", "g", "k"].map((k) => [k, Math.max(0, meta[k] - consumido[k])])
+  );
+  const hayFaltaPlato = faltaPlato.p > 5 || faltaPlato.c > 10 || faltaPlato.g > 5;
+  const platoCompleto = hayMarcas && !hayFaltaPlato;
+
   // Lo que falta para cerrar el DÍA (meta del día - total consumido hasta ahora)
   const faltaDia = Object.fromEntries(
     ["p", "c", "g", "k"].map((k) => [k, Math.max(0, dia.meta[k] - dia.consumed[k])])
   );
   const hayFaltaDia = faltaDia.p > 5 || faltaDia.c > 10 || faltaDia.g > 5;
+  const diaCompleto = !hayFaltaDia && dia.consumed.p + dia.consumed.c > 0;
 
   const bars = [
     { label: "P", k: "p", color: V, unit: "g" },
@@ -43,9 +51,30 @@ export function BarrasComida({ comidaId, meta }) {
         })}
       </div>
 
-      {/* Sugerencias: aparecen solo si ya marcaste algo y aún falta para el día */}
-      {hayMarcas && hayFaltaDia && (
+      {/* ── Bloque 1: falta para completar ESTE plato ── */}
+      {hayMarcas && hayFaltaPlato && (
         <div className="faltantes-plato">
+          <div className="caps mb-8" style={{ color: V }}>
+            🍽️ Para completar este plato, aún te falta:
+          </div>
+          <div className="sugerencias">
+            {["p", "c", "g"].map((macro) => {
+              const grupo = SUGERENCIAS_FALTANTES[macro];
+              const falta = faltaPlato[macro];
+              return falta > grupo.umbral
+                ? <GrupoSugerencias key={macro} macro={macro} grupo={grupo} falta={falta} />
+                : null;
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── Bloque 2: plato completo pero falta para el día ── */}
+      {hayMarcas && platoCompleto && hayFaltaDia && (
+        <div className="faltantes-plato">
+          <div className="faltantes-ok" style={{ marginTop: 0, marginBottom: 10 }}>
+            <span style={{ color: V, fontWeight: 600 }}>✅ Este plato: completado</span>
+          </div>
           <div className="caps mb-8" style={{ color: A }}>
             🔔 Para cerrar el día, en tu próximo plato agregá:
           </div>
@@ -61,8 +90,8 @@ export function BarrasComida({ comidaId, meta }) {
         </div>
       )}
 
-      {/* Si ya cumpliste todas las metas del día */}
-      {hayMarcas && !hayFaltaDia && dia.consumed.p + dia.consumed.c > 0 && (
+      {/* ── Bloque 3: todo completado (plato y día) ── */}
+      {hayMarcas && diaCompleto && (
         <div className="faltantes-ok">
           <span style={{ color: V, fontWeight: 600 }}>✅ ¡Meta del día cumplida!</span>
         </div>
