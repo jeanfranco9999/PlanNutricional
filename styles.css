@@ -207,6 +207,28 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 }
 .check[aria-checked="true"] { border-color: var(--green); background: rgba(157,188,110,.25); }
 
+/* ---------- Alerta calórica (exceso / déficit / en meta) ---------- */
+.kcal-alerta {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin-top: 8px; padding: 8px 11px; border-radius: 9px;
+  border: 1px solid; font-size: var(--fs-xs); line-height: 1.4;
+}
+.kcal-alerta-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.kcal-alerta-titulo { font-weight: 700; font-size: var(--fs-sm); }
+.kcal-alerta-detalle { color: var(--fg4); margin-top: 1px; }
+.kcal-exceso {
+  background: rgba(224,80,80,.08); border-color: rgba(224,80,80,.25);
+}
+.kcal-exceso .kcal-alerta-titulo { color: var(--red); }
+.kcal-deficit {
+  background: rgba(157,188,110,.07); border-color: rgba(157,188,110,.2);
+}
+.kcal-deficit .kcal-alerta-titulo { color: var(--green); }
+.kcal-ok {
+  background: rgba(239,192,67,.07); border-color: rgba(239,192,67,.2);
+}
+.kcal-ok .kcal-alerta-titulo { color: var(--yellow); }
+
 /* ---------- Tracker fijo ---------- */
 .tracker {
   position: sticky; top: 0; z-index: 99;
