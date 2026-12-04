@@ -58,7 +58,7 @@ const CATALOGO_BASE = [
   { nombre:"Espinaca",                 p:2,  c:4,  g:0,  k:23  },
   { nombre:"Proteína whey (polvo)",    p:80, c:5,  g:5,  k:385 },
   { nombre:"Chocolate negro 70%",      p:8,  c:46, g:43, k:598 },
-  { nombre:"Chocochips",              p:5,  c:60, g:30, k:530 },
+  { nombre:"Chocochips",               p:8,  c:74, g:5,  k:401 },
   { nombre:"Miel",                     p:0,  c:82, g:0,  k:304 },
   { nombre:"Mayonesa",                 p:1,  c:1,  g:75, k:680 },
   { nombre:"Ketchup",                  p:1,  c:27, g:0,  k:112 },
