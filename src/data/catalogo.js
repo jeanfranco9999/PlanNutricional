@@ -12,6 +12,8 @@ export const INGREDIENTES_CAT = {
     { label:"Pescado (jurel/bonito)",emoji:"🐠", p:20, c:0,   g:4,    k:115 },
     { label:"Queso fresco",          emoji:"🧀", p:18, c:2,   g:14,   k:210 },
     { label:"Yogur Quark",           emoji:"🥛", p:12, c:3.7, g:0.25, k:66 },
+    // Etiqueta Yoleit griego (P&D Andina): por 100 g → 53 kcal, 6.3 P, 6.6 C, 0 G. Porción = 200 g (1 vaso).
+    { label:"Yogur griego Yoleit",   emoji:"🥛", p:6.3, c:6.6, g:0,   k:53 },
   ],
   carbo: [
     { label:"Arroz cocido",   emoji:"🍚", p:3, c:28, g:0, k:130 },

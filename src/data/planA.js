@@ -41,12 +41,13 @@ export const comidasA = [
         plato:[
           {ing:"Avena cruda (base de la masa)",cant:"80 g",p:11,c:54,g:5,k:310},
           {ing:"Yogur Quark (cremosidad + proteína)",cant:"150 g",p:18,c:6,g:0,k:99},
+          {ing:"Yogur griego Yoleit",cant:"100 g",p:6,c:7,g:0,k:53},
           {ing:"Leche entera",cant:"100 ml",p:3,c:5,g:4,k:63},
           {ing:"Huevos enteros (liga la masa)",cant:"2 und",p:12,c:1,g:10,k:148},
           {ing:"Plátano maduro (endulza natural 🍌)",cant:"1 und ~100g",p:1,c:23,g:0,k:89},
           {ing:"Arándanos frescos/congelados 🫐",cant:"80 g",p:1,c:14,g:0,k:57},
         ],
-        nota:"🥞 46g proteína todo en uno — sin batido aparte. Avena molida + yogur + leche + huevos + plátano pisado → sartén sin aceite → arándanos encima.",tipo:"ok",metaPollo:null},
+        nota:"🥞 52g proteína todo en uno — sin batido aparte. Avena molida + yogur Quark + yogur griego Yoleit + leche + huevos + plátano pisado → sartén sin aceite → arándanos encima.",tipo:"ok",metaPollo:null},
       {emoji:"🍳",label:"Revuelto",
         plato:[
           {ing:"Pan integral",cant:"3 rebanadas ~90g",p:7,c:38,g:3,k:198},
