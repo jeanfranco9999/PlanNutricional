@@ -156,11 +156,11 @@ export function VistaComida({ idx, ir }) {
 
       <footer className="bottombar">
         <div className="container">
-          <FaltaDia meta={dia.meta} consumido={dia.consumed} esHoy={dia.esHoy} />
+          <FaltaComida plan={plan} comido={comido} />
           <div className="bottombar-inner">
             <div className="bottombar-info t-xs soft">
-              Esta comida: <b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b>
-              <span className="nowrap"> · plan {plan.p}g P · {plan.k} kcal</span>
+              Comiste <b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b>
+              <span className="nowrap"> de {plan.p}g P · {plan.k} kcal del plato</span>
             </div>
             <div className="row">
               {idx > 0 && <button className="btn-sec" onClick={() => ir(`/comida/${idx - 1}`)} aria-label="Comida anterior">‹</button>}
@@ -182,18 +182,26 @@ const MACROS_FALTA = [
   { k: "k", label: "Kcal", color: A, u: "" },
 ];
 
-/** Lo que le falta al día en los 4 macros (se actualiza al marcar). Si te pasaste: "+X de más" en rojo. */
-function FaltaDia({ meta, consumido, esHoy }) {
-  const f = faltante(meta, consumido);
+/**
+ * Lo que le falta a ESTA comida para completar su plato (plan de la opción elegida − lo que
+ * marcaste aquí, extras incluidos). Lo del día completo se ve en la pantalla principal.
+ * Si te pasaste: "+X de más" en rojo.
+ */
+function FaltaComida({ plan, comido }) {
+  const f = faltante(plan, comido);
+  const completa = comido.k > 0 && f.p <= 2 && f.k <= 25;
+  const titulo = f.k < -25 ? "Te pasaste del plato" : completa ? "Plato completo ✓" : "Faltan en este plato";
   return (
     <div className="falta-dia" aria-live="polite">
-      <div className="falta-titulo">{esHoy ? "Faltan hoy" : "Faltan ese día"}</div>
+      <div className="falta-titulo">{titulo}</div>
       {MACROS_FALTA.map(({ k, label, color, u }) => {
-        const de_mas = f[k] < 0;
+        const deMas = f[k] < 0;
+        // Pasarse de proteína no es un problema: se muestra en su color, no en rojo.
+        const alerta = deMas && k !== "p";
         return (
           <div key={k} className="falta-celda">
-            <b style={{ color: de_mas ? ROJO : color }}>{de_mas ? "+" : ""}{Math.abs(f[k]).toLocaleString("es-PE")}{u}</b>
-            <span>{de_mas ? "de más" : label}</span>
+            <b style={{ color: alerta ? ROJO : color }}>{deMas ? "+" : ""}{Math.abs(f[k]).toLocaleString("es-PE")}{u}</b>
+            <span>{deMas ? "de más" : label}</span>
           </div>
         );
       })}

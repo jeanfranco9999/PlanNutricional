@@ -49,8 +49,9 @@ tests/                  macros, estado, plan (coherencia de datos), navegacion (
 
 ## Principios de UX (no romperlos)
 - Una comida por pantalla; la pantalla del día es solo un resumen y un índice.
-- Lo que falta del día: arriba en Inicio y una línea en la barra inferior de la comida. Las sugerencias
-  van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato.
+- Cada pantalla muestra lo suyo: lo que falta del DÍA va solo en Inicio; en la pantalla de una comida,
+  la barra inferior muestra lo que falta de ESE PLATO (plan de la opción elegida − lo marcado + extras).
+  Las sugerencias van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato.
 - Todo día anterior se puede abrir y corregir (‹ › en Inicio o desde Progreso).
 - Personalización: "⭐ Guardar como mi plato" crea una opción propia para esa comida (`misPlatos`).
 
