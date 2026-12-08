@@ -100,3 +100,8 @@ export function cantidadParaCubrir(falta, por100, paso = 10) {
 export function perteneceA(clave, id) {
   return clave.startsWith(id + "-") || clave.startsWith(id + "::");
 }
+
+/** Lo que falta para la meta (negativo = te pasaste). */
+export function faltante(meta, consumido) {
+  return { p: meta.p - consumido.p, c: meta.c - consumido.c, g: meta.g - consumido.g, k: meta.k - consumido.k };
+}

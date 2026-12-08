@@ -82,3 +82,8 @@ test("los panqueques de ambos planes llevan Yoleit y suman 49 g de proteína", a
     assert.equal(sumar(panq.plato).p, 49, plan.id);
   }
 });
+
+test("faltante: lo que falta del día (negativo si te pasaste)", async () => {
+  const { faltante } = await import("../src/lib/macros.js");
+  assert.deepEqual(faltante({ p: 180, c: 250, g: 65, k: 2300 }, { p: 33, c: 260, g: 20, k: 400 }), { p: 147, c: -10, g: 45, k: 1900 });
+});

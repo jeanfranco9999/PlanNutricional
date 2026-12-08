@@ -2,8 +2,8 @@
 // 2) marcá lo que comiste y ajustá cantidades, 3) agregá lo que comiste aparte,
 // 4) "✓ Listo" cierra la comida y pasa a la siguiente.
 import { useState } from "react";
-import { V, Z, A, alpha } from "../lib/theme.js";
-import { sumar } from "../lib/macros.js";
+import { V, Z, N, A, ROJO, alpha } from "../lib/theme.js";
+import { sumar, faltante } from "../lib/macros.js";
 import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio } from "../lib/comidas.js";
 import { etiquetaDia } from "../lib/fechas.js";
 import { useDia } from "../state/dia.jsx";
@@ -41,12 +41,12 @@ export function VistaComida({ idx, ir }) {
     const base = `${id}-${op.label}`;
     return [...filasConMacros(op.plato, base + "-plato", dia.cantidades), ...(op.batido ? filasConMacros(op.batido, base + "-batido", dia.cantidades) : [])];
   });
-  const plan = sumar(filas.map((f) => f.m));
+  // Lo que dice el plan (cantidades originales), para comparar con lo que comiste.
+  const plan = sumar(ops.flatMap((o) => [...o.plato, ...(o.batido || [])]));
   const comido = consumidoComida(dia, id);
   const extras = dia.extras.filter((e) => e.key.startsWith(id + "::extra::"));
   const hecha = !!dia.hechas[id];
   const todas = filas.length > 0 && filas.every((f) => dia.checked[f.key]);
-  const faltaDia = { p: dia.meta.p - dia.consumed.p, k: dia.meta.k - dia.consumed.k };
   // Lo marcado en opciones que NO estás viendo (sigue sumando: avisamos para que no se pierda).
   const ocultas = opciones.filter((o) => !elegidas.includes(o.label)).map((o) => {
     const keys = Object.keys(dia.checked).filter((k) => dia.checked[k] && k.startsWith(`${id}-${o.label}-`));
@@ -155,22 +155,48 @@ export function VistaComida({ idx, ir }) {
       </main>
 
       <footer className="bottombar">
-        <div className="container bottombar-inner">
-          <div className="bottombar-info">
-            <div className="t-sm"><b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b> <span className="soft">en esta comida</span></div>
-            <div className="t-xs soft">
-              Plan: {plan.p}g P · {plan.k} kcal ·{" "}
-              {faltaDia.p > 0 ? <>al día le faltan <b style={{ color: V }}>{faltaDia.p}g P</b></> : <b style={{ color: V }}>proteína del día cumplida ✓</b>}
+        <div className="container">
+          <FaltaDia meta={dia.meta} consumido={dia.consumed} esHoy={dia.esHoy} />
+          <div className="bottombar-inner">
+            <div className="bottombar-info t-xs soft">
+              Esta comida: <b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b>
+              <span className="nowrap"> · plan {plan.p}g P · {plan.k} kcal</span>
             </div>
-          </div>
-          <div className="row">
-            {idx > 0 && <button className="btn-sec" onClick={() => ir(`/comida/${idx - 1}`)} aria-label="Comida anterior">‹</button>}
-            <button className="btn-main" onClick={listo}>
-              {idx + 1 < comidas.length ? `✓ Listo · ${nombreCorto(comidas[idx + 1]).split(" ")[0]} ›` : "✓ Listo · Ver mi día"}
-            </button>
+            <div className="row">
+              {idx > 0 && <button className="btn-sec" onClick={() => ir(`/comida/${idx - 1}`)} aria-label="Comida anterior">‹</button>}
+              <button className="btn-main" onClick={listo}>
+                {idx + 1 < comidas.length ? `✓ Listo · ${nombreCorto(comidas[idx + 1]).split(" ")[0]} ›` : "✓ Listo · Ver mi día"}
+              </button>
+            </div>
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+const MACROS_FALTA = [
+  { k: "p", label: "Proteína", color: V, u: "g" },
+  { k: "c", label: "Carbos", color: Z, u: "g" },
+  { k: "g", label: "Grasa", color: N, u: "g" },
+  { k: "k", label: "Kcal", color: A, u: "" },
+];
+
+/** Lo que le falta al día en los 4 macros (se actualiza al marcar). Si te pasaste: "+X de más" en rojo. */
+function FaltaDia({ meta, consumido, esHoy }) {
+  const f = faltante(meta, consumido);
+  return (
+    <div className="falta-dia" aria-live="polite">
+      <div className="falta-titulo">{esHoy ? "Faltan hoy" : "Faltan ese día"}</div>
+      {MACROS_FALTA.map(({ k, label, color, u }) => {
+        const de_mas = f[k] < 0;
+        return (
+          <div key={k} className="falta-celda">
+            <b style={{ color: de_mas ? ROJO : color }}>{de_mas ? "+" : ""}{Math.abs(f[k]).toLocaleString("es-PE")}{u}</b>
+            <span>{de_mas ? "de más" : label}</span>
+          </div>
+        );
+      })}
     </div>
   );
 }
