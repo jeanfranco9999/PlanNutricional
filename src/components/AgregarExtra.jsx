@@ -6,6 +6,7 @@ import { INGREDIENTES_CAT } from "../data/catalogo.js";
 import { useDia } from "../state/dia.jsx";
 import { lsGet, lsSet } from "../lib/storage.js";
 import { Desplegable, TabsCategoria, InputCantidad } from "./ui.jsx";
+import { FotoEtiqueta } from "./FotoEtiqueta.jsx";
 
 const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
 const CAMPOS_LIBRE = [["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
@@ -137,6 +138,7 @@ function Contenido({ comidaId, extras }) {
   const [catTab, setCatTab] = useState("proteina");
   const [cants, setCants] = useState({});
   const [libre, setLibre] = useState(false);
+  const [foto, setFoto] = useState(false);
   const [form, setForm] = useState(FORM_VACIO);
   const [custom, setCustom] = useState(() => leerCustom());
   // búsqueda
@@ -246,6 +248,16 @@ function Contenido({ comidaId, extras }) {
     setLibre(false);
   }
 
+  /** Producto leído de una foto de etiqueta: se agrega y se guarda como ⭐ para reutilizarlo. */
+  function agregarDesdeFoto({ nombre, gramos, por100 }) {
+    const f = gramos / 100;
+    const vals = { p: Math.round(por100.p * f), c: Math.round(por100.c * f), g: Math.round(por100.g * f), k: Math.round(por100.k * f) };
+    dia.addExtra(comidaId + "::extra::foto::" + nombre + Date.now(), `${nombre} (${gramos}g)`, vals);
+    guardarCustom(nombre, por100);
+    setCustom(leerCustom());
+    setFoto(false);
+  }
+
   const macrosOk = form.p !== "" || form.c !== "" || form.g !== "";
 
   return (
@@ -263,11 +275,14 @@ function Contenido({ comidaId, extras }) {
         </div>
       )}
 
-      <TabsCategoria activa={libre ? null : catTab} onChange={(k) => { setCatTab(k); setLibre(false); }}>
-        <button className="tab-libre" aria-pressed={libre} onClick={() => setLibre(!libre)}>✏️ Libre</button>
+      <TabsCategoria activa={libre || foto ? null : catTab} onChange={(k) => { setCatTab(k); setLibre(false); setFoto(false); }}>
+        <button className="tab-libre" aria-pressed={libre} onClick={() => { setLibre(!libre); setFoto(false); }}>✏️ Libre</button>
+        <button className="tab-libre" aria-pressed={foto} onClick={() => { setFoto(!foto); setLibre(false); }}>📷 Etiqueta</button>
       </TabsCategoria>
 
-      {libre ? (
+      {foto ? (
+        <FotoEtiqueta onAgregar={agregarDesdeFoto} />
+      ) : libre ? (
         <div className="box">
           <div className="caps mb-8" style={{ color: "var(--blue)" }}>Ingrediente personalizado</div>
 
