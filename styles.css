@@ -335,6 +335,8 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 .falta-celda b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .falta-celda span { font-size: var(--fs-caps); color: var(--fg5); text-transform: uppercase; letter-spacing: .5px; }
 .nowrap { white-space: nowrap; }
+/* En celulares el detalle "de … del plato" no entra al lado de los botones. */
+@media (max-width: 520px) { .bottombar-info .nowrap { display: none; } }
 .btn-main { background: var(--green); color: #11160b; font-weight: 800; font-size: var(--fs-md); padding: 12px 16px; border-radius: 12px; white-space: nowrap; }
 .btn-main:disabled { opacity: .4; }
 .btn-sec { background: var(--bg5); color: var(--fg2); font-size: 20px; width: 44px; height: 44px; border-radius: 12px; }
@@ -375,6 +377,11 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 .foto-link.ampliada .foto-mini { width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
 .foto-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .foto-campo.dudoso .num-input { border-color: rgba(239,192,67,.6); background: rgba(239,192,67,.07); }
+.foto-campos.cuatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.porcion-def { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.porcion-def .text-input { padding: 6px 8px; }
+.foto-suma { font-size: var(--fs-md); }
+@media (max-width: 374px) { .foto-campos.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .foto-avisos { margin: 10px 0 0 16px; font-size: var(--fs-xs); color: var(--yellow); line-height: 1.5; }
 
 /* Historial como lista tocable */
@@ -405,7 +412,6 @@ button.hist-row:hover { background: var(--bg4); }
 
 /* ---------- Teléfonos muy chicos (iPhone SE, Android compactos) ---------- */
 @media (max-width: 374px) {
-  .bottombar-info .nowrap { display: none; }
   .stepper > input { width: 38px; }
   .stepper > button { width: 28px; }
   .ing-row { gap: 5px; grid-template-columns: auto minmax(0, 1fr) auto 36px; }

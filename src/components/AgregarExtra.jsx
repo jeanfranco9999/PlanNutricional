@@ -248,12 +248,12 @@ function Contenido({ comidaId, extras }) {
     setLibre(false);
   }
 
-  /** Producto leído de una foto de etiqueta: se agrega y se guarda como ⭐ para reutilizarlo. */
-  function agregarDesdeFoto({ nombre, gramos, por100 }) {
+  /** Producto de la etiqueta (foto o escrita a mano): se agrega y se guarda como ⭐ para reutilizarlo. */
+  function agregarDesdeFoto({ nombre, gramos, por100, detalle, porcion }) {
     const f = gramos / 100;
     const vals = { p: Math.round(por100.p * f), c: Math.round(por100.c * f), g: Math.round(por100.g * f), k: Math.round(por100.k * f) };
-    dia.addExtra(comidaId + "::extra::foto::" + nombre + Date.now(), `${nombre} (${gramos}g)`, vals);
-    guardarCustom(nombre, por100);
+    dia.addExtra(comidaId + "::extra::foto::" + nombre + Date.now(), `${nombre} (${detalle || gramos + "g"})`, vals);
+    guardarCustom(nombre, { ...por100, ...(porcion ? { porcion } : {}) });
     setCustom(leerCustom());
     setFoto(false);
   }
