@@ -362,6 +362,21 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 
 .hint-descanso { flex-basis: 100%; font-size: var(--fs-xs); color: var(--fg3); background: rgba(192,157,192,.08); border: 1px solid rgba(192,157,192,.3); border-radius: 10px; padding: 8px 10px; line-height: 1.5; }
 
+/* Foto de etiqueta */
+.foto-botones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-foto { padding: 12px 8px; border-radius: 10px; background: rgba(95,159,212,.2); color: var(--blue); font-weight: 700; font-size: var(--fs-sm); }
+.btn-foto.sec { background: var(--bg5); color: var(--fg2); }
+.foto-leyendo, .foto-revisar { display: flex; gap: 12px; align-items: flex-start; }
+.foto-mini { width: 64px; height: 84px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; }
+.foto-mini.grande { width: 96px; height: 128px; }
+.foto-link { display: flex; flex-direction: column; align-items: center; gap: 4px; flex-shrink: 0; }
+.foto-revisar:has(.foto-link.ampliada) { flex-direction: column; }
+.foto-link.ampliada { width: 100%; }
+.foto-link.ampliada .foto-mini { width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+.foto-campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.foto-campo.dudoso .num-input { border-color: rgba(239,192,67,.6); background: rgba(239,192,67,.07); }
+.foto-avisos { margin: 10px 0 0 16px; font-size: var(--fs-xs); color: var(--yellow); line-height: 1.5; }
+
 /* Historial como lista tocable */
 button.hist-row { width: 100%; text-align: left; }
 button.hist-row:hover { background: var(--bg4); }

@@ -30,6 +30,11 @@ src/lib/                Lógica PURA (sin React, testeada)
                           filasDePlatoPropio ("Mis platos")
   metas.js                metasEfectivas (defecto + Ajustes), textoPerfil, proteinaPorKg
   fechas.js               fechaISO (hora local), fechaCorta, sumarDias, etiquetaDia ("Hoy"/"Ayer")
+  etiqueta.js             Foto de etiqueta → valores por 100 g: preprocesar() (umbral adaptativo) y leerEtiqueta()
+                          (filas por altura, columna "100 g", decimales perdidos, unidad pegada "249"→24,
+                          kJ/kcal, proteína deducida por posición). Puro; casos reales en tests/fixtures/ocr-*.json
+  ocr.js                  (navegador, no puro) Tesseract.js cargado a demanda; dos lecturas (original psm 3 y
+                          preprocesada psm 11) y se queda con la mejor. Motor e idioma desde cdn.jsdelivr.net
   theme.js                Colores para estilos inline dinámicos (V verde=prot, Z azul=carb, N naranja=grasa, A amarillo=kcal)
   storage.js              localStorage seguro
 src/state/
@@ -41,10 +46,12 @@ src/components/
   VistaComida.jsx         UNA comida por pantalla: 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
-  AgregarExtra.jsx        Extras: catálogo, Open Food Facts, libre, ingredientes propios
+  AgregarExtra.jsx        Extras: catálogo, Open Food Facts, libre, 📷 etiqueta, ingredientes propios
+  FotoEtiqueta.jsx        Tomar/elegir foto → progreso → revisar valores (⚠️ dudosos) → agregar y guardar ⭐
   Paginas.jsx             Progreso (historial, tocar un día lo abre) y Ajustes (+ reglas de oro)
   Sugerencias.jsx · CalcPollo.jsx · Historial.jsx · Ajustes.jsx · ui.jsx (piezas comunes)
-tests/                  macros, estado, plan (coherencia de datos), navegacion (días, comidas, Mis platos)
+tests/                  macros, estado, plan (coherencia de datos), navegacion (días, comidas, Mis platos),
+                        etiqueta (lectura de etiquetas con salidas OCR reales en fixtures/)
 ```
 
 ## Principios de UX (no romperlos)
@@ -91,5 +98,7 @@ Si cambiás la forma del estado: subí `VERSION`, agregá el paso en `migrar()` 
   El orden de los @media importa: los de max-width van después de `pointer:coarse`.
 - Si cambiás la estrategia de caché en `public/sw.js`, subí su `VERSION`.
 - Contraste: grises de texto `--fg3…--fg6` ≥ 4.5:1 sobre los fondos.
+- OCR: nunca agregar valores leídos sin pasar por la pantalla de revisión. No agrandar fotos chicas
+  (empeora el OCR); solo achicar las de más de 2000 px. Si cambiás etiqueta.js, corré los tests de fixtures.
 - Verificación visual: `npm run build && npm run preview` y abrir con Playwright (Chromium preinstalado)
   a 320px, 390px y 1440px; comprobar que no haya scroll horizontal ni `.ing-row` desbordadas.
