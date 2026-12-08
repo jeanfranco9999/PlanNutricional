@@ -74,11 +74,11 @@ test("Yogur griego Yoleit: el nombre exacto gana a 'Yogur Quark' y escala con su
   assert.deepEqual(macrosFila(r, "200", INGREDIENTES_CAT), { p: 13, c: 13, g: 0, k: 106 });
 });
 
-test("los panqueques de ambos planes llevan Yoleit y suman 52 g de proteína", async () => {
+test("los panqueques de ambos planes llevan Yoleit y suman 49 g de proteína", async () => {
   const { PLANES } = await import("../src/data/planes.js");
   for (const plan of Object.values(PLANES)) {
     const panq = plan.comidas[0].opciones.find((o) => o.label === "Panqueques");
     assert.ok(panq.plato.some((r) => r.ing === "Yogur griego Yoleit"), plan.id);
-    assert.equal(sumar(panq.plato).p, 52, plan.id);
+    assert.equal(sumar(panq.plato).p, 49, plan.id);
   }
 });

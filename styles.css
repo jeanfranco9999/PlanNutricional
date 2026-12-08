@@ -353,6 +353,8 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 
 .aviso { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-xs); color: var(--yellow); background: rgba(239,192,67,.08); border: 1px solid rgba(239,192,67,.3); border-radius: 10px; padding: 8px 10px; }
 
+.hint-descanso { flex-basis: 100%; font-size: var(--fs-xs); color: var(--fg3); background: rgba(192,157,192,.08); border: 1px solid rgba(192,157,192,.3); border-radius: 10px; padding: 8px 10px; line-height: 1.5; }
+
 /* Historial como lista tocable */
 button.hist-row { width: 100%; text-align: left; }
 button.hist-row:hover { background: var(--bg4); }
