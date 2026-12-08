@@ -56,9 +56,16 @@ const palabras = (s) => s.toLowerCase().split(/[\s/()+,~]+/).filter(Boolean);
  * primera palabra del ingrediente ("Huevos sancochados" → "Huevo entero").
  */
 export function buscarIngrediente(nombre, catalogo) {
+  const listas = Object.values(catalogo);
+  // 1) nombre exacto en cualquier categoría (ej. "Yogur griego Yoleit" no debe caer en "Yogur Quark")
+  for (const lista of listas) {
+    const f = lista.find((x) => x.label === nombre);
+    if (f) return f;
+  }
+  // 2) aproximado por primera palabra
   const ws = palabras(nombre);
-  for (const lista of Object.values(catalogo)) {
-    const f = lista.find((x) => x.label === nombre || ws.some((w) => w.startsWith(palabras(x.label)[0])));
+  for (const lista of listas) {
+    const f = lista.find((x) => ws.some((w) => w.startsWith(palabras(x.label)[0])));
     if (f) return f;
   }
   return null;

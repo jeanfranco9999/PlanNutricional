@@ -1,0 +1,101 @@
+// Utilidades sobre las comidas de un plan: ids, horario, estado y "Mis platos". Puro y testeado.
+import { sumar, perteneceA, parseCantidad, unidadFila } from "./macros.js";
+
+/** Id de una comida con el plan como prefijo: "A:c3" (o "A:d1" para desayunos combinables). */
+export function idComida(modo, c) {
+  return `${modo}:${c.esDesayuno ? "d" : "c"}${c.num}`;
+}
+
+/** Clave de una comida sin el plan: "c3" / "d1" (para "Mis platos", que valen para cualquier día). */
+export const claveComida = (c) => `${c.esDesayuno ? "d" : "c"}${c.num}`;
+
+/**
+ * Minutos desde la medianoche de la hora de inicio de una comida.
+ * "10:00 am · Desayuno" → 600 · "10:00–11:00 pm · Cena" → 1320 · "11:00 am – 12:00 pm" → 660
+ */
+export function minutosInicio(hora) {
+  const m = String(hora).match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const resto = String(hora).slice(m.index + m[0].length);
+  const ampm = (resto.match(/\b(am|pm)\b/i) || [])[1]?.toLowerCase();
+  let h = Number(m[1]) % 12;
+  if (ampm === "pm") h += 12;
+  return h * 60 + Number(m[2]);
+}
+
+/** La comida "de ahora": la última cuya hora de inicio (menos 60 min de margen) ya pasó. */
+export function indiceComidaActual(comidas, minutosAhora, margen = 60) {
+  let idx = 0;
+  comidas.forEach((c, i) => {
+    const ini = minutosInicio(c.hora);
+    if (ini !== null && minutosAhora >= ini - margen) idx = i;
+  });
+  return idx;
+}
+
+export const minutosDe = (d = new Date()) => d.getHours() * 60 + d.getMinutes();
+
+/** "10:00 am · Desayuno completo" → "Desayuno completo" */
+export function nombreCorto(c) {
+  return String(c.hora).split("·")[1]?.trim() || c.nombre.charAt(0) + c.nombre.slice(1).toLowerCase();
+}
+
+/** "10:00 am · Desayuno completo" → "10:00 am" */
+export function horaCorta(c) {
+  return String(c.hora).split("·")[0].trim();
+}
+
+/** Macros marcados como comidos en la comida `id` (filas del plan + extras). */
+export function consumidoComida(dia, id) {
+  const claves = Object.keys(dia.checked || {}).filter((k) => dia.checked[k] && perteneceA(k, id));
+  return sumar(claves.map((k) => dia.macros?.[k] || {}));
+}
+
+/**
+ * Estado de una comida en un día:
+ *  "hecha"    → la cerraste con "Listo" y comiste algo
+ *  "saltada"  → la cerraste sin marcar nada
+ *  "en-curso" → hay algo marcado pero no la cerraste
+ *  "pendiente"
+ */
+export function estadoComida(dia, id) {
+  const comido = consumidoComida(dia, id);
+  const algo = comido.k > 0 || comido.p > 0;
+  if (dia.hechas?.[id]) return algo ? "hecha" : "saltada";
+  return algo ? "en-curso" : "pendiente";
+}
+
+/** Índice de la próxima comida sin cerrar a partir de `desde` (o null si están todas cerradas). */
+export function siguientePendiente(comidas, dia, modo, desde = 0) {
+  for (let i = desde; i < comidas.length; i++) if (!dia.hechas?.[idComida(modo, comidas[i])]) return i;
+  for (let i = 0; i < desde; i++) if (!dia.hechas?.[idComida(modo, comidas[i])]) return i;
+  return null;
+}
+
+/** "Palta (100g)" → { nombre: "Palta", cant: "100 g" } */
+function partirNombreExtra(nombre) {
+  const m = String(nombre).match(/^(.*?)\s*\((\d+(?:[.,]\d+)?)\s*(g|und|ml)\)\s*$/i);
+  return m ? { nombre: m[1], cant: `${m[2]} ${m[3].toLowerCase()}` } : { nombre: String(nombre), cant: "1 porción" };
+}
+
+/**
+ * Arma un plato propio ("Mis platos") con lo que marcaste en una comida:
+ * filas del plan marcadas (con la cantidad que pusiste) + extras.
+ * filas = [{ r, key, keyCant }] de las opciones elegidas. Devuelve las filas del plato nuevo.
+ */
+export function filasDePlatoPropio(filas, dia, extras) {
+  const out = [];
+  for (const { r, key, keyCant } of filas) {
+    if (!dia.checked?.[key]) continue;
+    const m = dia.macros?.[key] || r;
+    const editado = dia.cantidades?.[keyCant];
+    const cant = editado !== undefined && editado !== "" && parseCantidad(r.cant).valor !== null
+      ? `${editado} ${unidadFila(r)}` : r.cant;
+    out.push({ ing: r.ing, cant, p: m.p, c: m.c, g: m.g, k: m.k });
+  }
+  for (const e of extras) {
+    const { nombre, cant } = partirNombreExtra(e.nombre);
+    out.push({ ing: nombre, cant, p: e.vals.p, c: e.vals.c, g: e.vals.g, k: e.vals.k });
+  }
+  return out;
+}

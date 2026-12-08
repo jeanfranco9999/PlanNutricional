@@ -9,7 +9,8 @@
 :root {
   --bg: #0f0f0f; --bg2: #181818; --bg3: #111; --bg4: #1a1a1a; --bg5: #222;
   --border: #2a2a2a; --border2: #222; --border3: #1a1a1a;
-  --fg: #f4efe6; --fg2: #ddd; --fg3: #aaa; --fg4: #888; --fg5: #777; --fg6: #666;
+  /* Grises de texto: todos ≥ 4.5:1 de contraste sobre los fondos. */
+  --fg: #f4efe6; --fg2: #ddd; --fg3: #bdbdbd; --fg4: #a8a8a8; --fg5: #9a9a9a; --fg6: #8c8c8c;
   --green: #9dbc6e; --orange: #e07a50; --yellow: #efc043; --blue: #5f9fd4; --red: #e05050;
   --fs-caps: 10px; --fs-xs: 11px; --fs-sm: 12px; --fs-md: 13px; --fs-base: 14px;
   --gutter: 12px;
@@ -264,7 +265,101 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 .warn-text { font-size: var(--fs-xs); color: var(--yellow); line-height: 1.5; }
 
 /* ---------- Pantallas táctiles: objetivos más grandes, sin zoom en iOS ---------- */
+/* ==========================================================================
+   Pantallas: Inicio (día) · Comida (una por pantalla) · Progreso · Ajustes
+   ========================================================================== */
+.screen { min-height: 100vh; }
+.screen-body { padding-top: 12px; padding-bottom: 24px; }
+.topbar { position: sticky; top: 0; z-index: 50; background: rgba(15,15,15,.96); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-bottom: 1px solid var(--border2); padding-top: env(safe-area-inset-top, 0px); }
+.topbar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; }
+.brand { font-weight: 800; font-size: var(--fs-base); }
+.topbar-title { font-weight: 700; font-size: var(--fs-base); }
+.topbar-date { font-size: var(--fs-xs); color: var(--fg4); min-width: 48px; text-align: right; }
+.btn-icon { width: 40px; height: 40px; border-radius: 10px; font-size: 20px; color: var(--fg2); display: inline-flex; align-items: center; justify-content: center; }
+.btn-icon:hover:not(:disabled) { background: var(--bg5); }
+.btn-icon:disabled { opacity: .25; }
+.btn-back { font-size: var(--fs-md); font-weight: 600; color: var(--fg2); padding: 8px 6px; min-width: 48px; text-align: left; }
+.steps { display: flex; gap: 6px; align-items: center; }
+.step { width: 26px; height: 6px; border-radius: 3px; background: #333; }
+.step.done { background: var(--green); }
+.step.now { background: var(--fg); }
+
+/* Inicio */
+.daynav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.daynav-label { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.daynav-label b { font-size: 18px; }
+.resumen { padding: 14px; }
+.resumen-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.resumen-num { font-size: clamp(30px, 9vw, 40px); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.resumen-num small { font-size: .5em; margin-left: 2px; }
+.config-dia { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.btn-cta { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; padding: 14px 16px; border-radius: 14px; background: var(--green); color: #11160b; font-size: 18px; }
+.btn-cta b { display: block; font-size: 19px; }
+.btn-cta > span:last-child { font-size: 30px; line-height: 1; }
+.cta-done { padding: 14px 16px; border-radius: 14px; background: rgba(157,188,110,.12); border: 1px solid rgba(157,188,110,.35); color: var(--green); font-weight: 600; }
+.meal-list { display: flex; flex-direction: column; gap: 8px; }
+.meal-row { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--border); }
+.meal-row:hover { border-color: #3a3a3a; }
+.meal-row.is-now { border-color: #555; box-shadow: 0 0 0 1px #555; }
+.meal-row.est-hecha, .meal-row.est-saltada { opacity: .85; }
+.meal-dot { width: 32px; height: 32px; border-radius: 50%; border: 2px solid; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; flex-shrink: 0; color: #11160b; }
+.meal-row-top { display: flex; align-items: center; gap: 8px; }
+.meal-row-name { font-weight: 700; font-size: var(--fs-md); color: var(--fg); }
+.meal-row-sub { display: block; font-size: var(--fs-xs); color: var(--fg4); margin-top: 2px; }
+.meal-row-chev { color: var(--fg6); font-size: 22px; }
+.badge-now { font-size: var(--fs-caps); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+/* Pantalla de comida */
+.meal-title { margin-bottom: 6px; }
+.meal-title h1 { font-size: clamp(24px, 7vw, 32px); font-weight: 800; line-height: 1.1; margin-top: 2px; }
+.chip-estado { display: inline-block; margin-top: 6px; font-size: var(--fs-xs); font-weight: 700; padding: 3px 10px; border-radius: 12px; }
+.chip-estado.ok { background: rgba(157,188,110,.15); color: var(--green); }
+.paso { margin-top: 18px; }
+.paso-titulo { display: flex; align-items: center; gap: 8px; font-size: var(--fs-base); font-weight: 700; margin-bottom: 8px; }
+.paso-num { width: 22px; height: 22px; border-radius: 50%; background: var(--bg5); color: var(--fg2); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.opcion { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg2); min-width: 0; }
+.opcion-emoji { font-size: 24px; }
+.opcion-label { font-size: var(--fs-sm); color: var(--fg2); font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+.opcion.is-on .opcion-label { color: var(--fg); }
+.opcion-kcal { font-size: var(--fs-xs); color: var(--fg5); }
+.btn-chip { padding: 7px 12px; border-radius: 16px; background: rgba(157,188,110,.16); color: var(--green); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; }
+.guardar { margin-bottom: 8px; }
+.bottombar { position: sticky; bottom: 0; z-index: 50; background: rgba(20,20,20,.97); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bottombar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+.bottombar-info { min-width: 0; line-height: 1.35; }
+.btn-main { background: var(--green); color: #11160b; font-weight: 800; font-size: var(--fs-md); padding: 12px 16px; border-radius: 12px; white-space: nowrap; }
+.btn-main:disabled { opacity: .4; }
+.btn-sec { background: var(--bg5); color: var(--fg2); font-size: 20px; width: 44px; height: 44px; border-radius: 12px; }
+
+/* Ingredientes */
+.ing-list { display: flex; flex-direction: column; }
+.ing-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 42px; gap: 8px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--border2); }
+.ing-main { cursor: pointer; min-width: 0; }
+.ing-row:not(.is-on) .ing-name { color: var(--fg4); }
+.ing-name { font-size: var(--fs-md); color: var(--fg); line-height: 1.3; }
+.ing-macros { font-size: var(--fs-xs); color: var(--fg5); margin-top: 2px; }
+.ing-kcal { text-align: right; font-weight: 700; color: var(--yellow); font-size: var(--fs-md); line-height: 1.1; }
+.ing-kcal small { display: block; font-size: var(--fs-caps); color: var(--fg6); font-weight: 400; }
+.ing-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; padding: 8px 0 2px; font-size: var(--fs-sm); }
+.btn-reset { font-size: var(--fs-xs); color: var(--blue); margin-top: 2px; }
+.stepper { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.stepper > button { width: 28px; height: 30px; border-radius: 7px; background: var(--bg5); color: var(--fg2); font-size: 16px; line-height: 1; }
+.stepper > input { width: 46px; height: 30px; border-radius: 7px; border: 1px solid #333; background: var(--bg3); color: var(--fg); font-size: var(--fs-sm); text-align: center; padding: 0 2px; }
+.stepper > .unit { min-width: 22px; margin-left: 2px; }
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 3px; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 3px; max-width: 100%; }
+.segmented > button { padding: 7px 10px; border-radius: 7px; font-size: var(--fs-xs); color: var(--fg5); border: 1px solid transparent; white-space: nowrap; }
+.segmented > button[aria-checked="true"] { background: var(--bg5); color: var(--fg); border-color: #3a3a3a; font-weight: 600; }
+
+.aviso { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: var(--fs-xs); color: var(--yellow); background: rgba(239,192,67,.08); border: 1px solid rgba(239,192,67,.3); border-radius: 10px; padding: 8px 10px; }
+
+/* Historial como lista tocable */
+button.hist-row { width: 100%; text-align: left; }
+button.hist-row:hover { background: var(--bg4); }
+
 @media (pointer: coarse) {
+  .stepper > input { font-size: 16px; height: 36px; }
+  .stepper > button { width: 34px; height: 36px; }
   .check { width: 28px; height: 28px; font-size: 14px; }
   .num-input, .text-input { font-size: 16px; }
   .num-input { width: 60px; }
@@ -286,6 +381,11 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 
 /* ---------- Teléfonos muy chicos (iPhone SE, Android compactos) ---------- */
 @media (max-width: 374px) {
+  .stepper > input { width: 38px; }
+  .stepper > button { width: 28px; }
+  .ing-row { gap: 5px; grid-template-columns: auto minmax(0, 1fr) auto 36px; }
+  .btn-main { padding: 12px 10px; font-size: var(--fs-sm); }
+  .steps .step { width: 16px; }
   :root { --gutter: 8px; }
   .totales { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .num-input { width: 46px; }
@@ -321,3 +421,6 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Las pantallas son de una columna: en escritorio se centran con un ancho cómodo. */
+.screen .container { max-width: 760px; }
