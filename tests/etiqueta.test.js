@@ -86,3 +86,44 @@ test("kcal mal leídas: se usan las calculadas con los macros y se marcan", () =
   assert.equal(r.deducidos.k, true);
   assert.match(r.avisos.join(" "), /calculadas \(52\)/);
 });
+
+test("describirPorcion: unidades y gramos de la porción", async () => {
+  const { describirPorcion } = await import("../src/lib/etiqueta.js");
+  assert.deepEqual(describirPorcion("Tamaño de Porción: 2 piezas 56 g\nPorciones por paquete: 5"), { g: 56, cant: 2, unidad: "piezas" });
+  assert.deepEqual(describirPorcion("Tamaño de Porción: 2 piegas 56 g"), { g: 56, cant: 2, unidad: "piezas" }); // error típico de OCR
+  assert.deepEqual(describirPorcion("Porción: 200 g (1 vaso)"), { g: 200, cant: 1, unidad: "vaso" });
+  assert.deepEqual(describirPorcion("Tamaño de porción: 1 scoop (30 g)"), { g: 30, cant: 1, unidad: "scoop" });
+  assert.deepEqual(describirPorcion("Porción: 30 g"), { g: 30, cant: 1, unidad: "porción" });
+  assert.equal(describirPorcion("sin datos"), null);
+});
+
+test("base de la etiqueta: por 100 g o por porción", () => {
+  const yoleit = mejorLectura([leer("yoleit-raw3"), leer("yoleit-pre11")]);
+  assert.equal(yoleit.base, "100g");
+  assert.deepEqual(yoleit.porcionInfo, { g: 200, cant: 1, unidad: "porción" });
+  const whey = mejorLectura([leer("whey-raw3"), leer("whey-pre11")]);
+  assert.equal(whey.base, "porcion");
+  assert.deepEqual(whey.porcionInfo, { g: 30, cant: 1, unidad: "scoop" });
+});
+
+test("Rapiditas: valores por porción (2 piezas = 56 g) → por 100 g, y lo comido en piezas", async () => {
+  const { aPor100, desdePor100, gramosComidos, macrosDeGramos } = await import("../src/lib/etiqueta.js");
+  const porcion = { g: 56, cant: 2, unidad: "piezas" };
+  const etiqueta = { k: 120.5, g: 0.5, c: 24, p: 5 };            // por porción, como en el paquete
+  const por100 = aPor100(etiqueta, "porcion", 56);
+  assert.deepEqual(por100, { p: 8.9, c: 42.9, g: 0.9, k: 215.2 });
+  assert.deepEqual(desdePor100(por100, "porcion", 56), { p: 5, c: 24, g: 0.5, k: 120.5 });
+  assert.equal(gramosComidos(1, "porcion", porcion), 56);       // 1 porción = 2 tortillas
+  assert.equal(gramosComidos(3, "pieza", porcion), 84);         // 3 tortillas
+  assert.equal(gramosComidos(80, "g", porcion), 80);
+  assert.deepEqual(macrosDeGramos(por100, 56), { p: 5, c: 24, g: 1, k: 121 });
+  assert.deepEqual(aPor100(etiqueta, "100g", 56), etiqueta);
+});
+
+test("Rapiditas (OCR real): porción partida en líneas y \"56 g\" leído como \"569\"; etiqueta por porción", () => {
+  const texto = "Información Nutricional\nTamaño de Porción:\n569\nporciones por paquete:\n2 plezos\nCantidad por Porción\nvalor energético:\n120,5 kcal";
+  assert.equal(porcionDe(texto), 56);
+  const r = leerEtiqueta([], texto);
+  assert.equal(r.base, "porcion");
+  assert.deepEqual(r.porcionInfo, { g: 56, cant: 2, unidad: "piezas" });
+});

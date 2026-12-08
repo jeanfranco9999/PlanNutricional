@@ -74,9 +74,14 @@ const centroX = (b) => (b.x0 + b.x1) / 2;
 
 /** Tamaño de la porción ("Porción: 200 g (1 vaso)") o null. */
 export function porcionDe(texto) {
-  // "Porción: 200 g" · "Tamaño de porción: 1 scoop (30 g)" (el OCR puede leer la g como "q" o "9")
-  const m = norm(texto).match(/porcion[^\n]{0,40}?(\d+(?:[.,]\d+)?)\s*(g|gr|ml|q|9)\b/);
-  return m ? Number(m[1].replace(",", ".")) : null;
+  // "Porción: 200 g" · "Tamaño de porción: 1 scoop (30 g)" (el OCR puede leer la g como "q" o "9").
+  // El OCR suele partir la línea, así que se mira el texto que sigue a "porción" (hasta 3 líneas).
+  const zona = (norm(texto).match(/porcion(?!es)[^\n]*(?:\n[^\n]*){0,3}/) || [""])[0];
+  const m = zona.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|ml|q)\b/) || zona.match(/(?:^|\s)(\d+(?:[.,]\d+)?)\s+9\b/);
+  if (m) return Number(m[1].replace(",", "."));
+  // "56 g" leído como "569" (unidad pegada): número de 2–3 cifras terminado en 9, solo en la zona de la porción.
+  const pegado = zona.match(/(?:^|[\s:])(\d{1,3})9(?=\s|$)/);
+  return pegado ? Number(pegado[1]) : null;
 }
 
 /** Palabras que marcan el fin de los macros (minerales, vitaminas, notas al pie). */
@@ -85,6 +90,26 @@ const FIN_MACROS = /^(calcio|hierro|fosforo|potasio|magnesio|zinc|vitamin|colest
 const OTRAS_FILAS = /^(sodio|azucar|fibra|lactosa|grasa|trans|saturad|colesterol|energ|carbo|hidrat)/;
 
 const mediana = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : 0; };
+
+/**
+ * Descripción de la porción de la etiqueta: cuántas unidades y cuántos gramos.
+ *   "Tamaño de Porción: 2 piezas 56 g" → { g: 56, cant: 2, unidad: "piezas" }
+ *   "Porción: 200 g (1 vaso)"          → { g: 200, cant: 1, unidad: "vaso" }
+ *   "1 scoop (30 g)"                   → { g: 30, cant: 1, unidad: "scoop" }
+ * Devuelve null si no hay gramos de porción.
+ */
+export function describirPorcion(texto) {
+  const linea = (norm(texto).match(/porcion(?!es)[^\n]*(?:\n[^\n]*){0,3}/) || [""])[0]
+    .replace(/^porcion/, "").replace(/porciones por [^\n]*/g, "");
+  const g = porcionDe(texto);
+  if (!g) return null;
+  // número + palabra que no sea una unidad de peso: "2 piezas", "1 vaso", "6 galletas"
+  const m = linea.match(/(\d+(?:[.,]\d+)?)\s*([a-zñ]{3,})/);
+  if (!m || /^(g|gr|grs|gramos?|ml|kcal|kj|por|porciones|paquete|envase)$/.test(m[2])) return { g, cant: 1, unidad: "porción" };
+  let unidad = m[2];
+  if (/^(pie|ple|pza)/.test(unidad)) unidad = Number(m[1]) === 1 ? "pieza" : "piezas"; // OCR: "piegas", "plezos"
+  return { g, cant: Number(m[1].replace(",", ".")) || 1, unidad };
+}
 
 /**
  * Reconstruye la tabla nutricional.
@@ -97,6 +122,8 @@ export function leerEtiqueta(words, texto = "") {
   const altoTipico = mediana(nums.map(({ w }) => w.bbox.y1 - w.bbox.y0)) || 30;
   const tol = altoTipico * 0.6;
   const avisos = [];
+  // "Cantidad por porción" / "Por porción": la etiqueta trae los valores por porción.
+  const dicePorPorcion = /(por|cantidad por)\s+porcion/.test(norm(texto));
 
   // Encabezado de columnas: "100 g" (el OCR suele leer "1008" o "100£").
   const cab100 = ws.find((w) => /^100(g|8|£|ml)?$/.test(w.n.replace(/\s/g, "")));
@@ -237,9 +264,13 @@ export function leerEtiqueta(words, texto = "") {
   else if (faltan.length) avisos.unshift("No encontré: " + faltan.map((m) => nombre[m]).join(", ") + ". Completalo a mano.");
   const ded = ["p", "g"].filter((m) => deducidos[m]);
   if (ded.length) avisos.push("Deduje " + ded.map((m) => nombre[m]).join(" y ") + " (no se leía el nombre de la fila): verificalo con la foto.");
-  if (!cab100 && !porcion) avisos.push("No vi la columna “100 g”: confirmá que los valores sean por 100 g.");
+  if (!cab100 && !porcion && !dicePorPorcion) avisos.push("No vi la columna “100 g”: confirmá que los valores sean por 100 g.");
 
-  return { por100, encontrados, deducidos, porcion, avisos };
+  // Cómo viene la etiqueta: por 100 g (columna "100 g") o por porción.
+  const base = cab100 ? "100g" : porcion || dicePorPorcion ? "porcion" : "100g";
+  const desc = describirPorcion(texto);
+  const porcionInfo = porcion ? { g: porcion, cant: desc?.g === porcion ? desc.cant : 1, unidad: desc?.g === porcion ? desc.unidad : "porción" } : null;
+  return { por100, encontrados, deducidos, porcion, porcionInfo, base, avisos };
 }
 
 /** Puntaje de una lectura (para elegir entre dos variantes de preprocesado): más campos leídos, mejor. */
@@ -254,4 +285,32 @@ export function puntajeLectura(r) {
 /** De varias lecturas (distintos preprocesados / modos de OCR), la de mejor puntaje. */
 export function mejorLectura(lecturas) {
   return lecturas.reduce((m, r) => (puntajeLectura(r) > puntajeLectura(m) ? r : m));
+}
+
+const MACROS = ["p", "c", "g", "k"];
+const r1 = (x) => Math.round(x * 10) / 10;
+
+/** Valores de la etiqueta (por porción de `porcionG` g, o por 100 g) → por 100 g. */
+export function aPor100(valores, base, porcionG) {
+  const f = base === "porcion" && porcionG > 0 ? 100 / porcionG : 1;
+  return Object.fromEntries(MACROS.map((k) => [k, r1((Number(valores[k]) || 0) * f)]));
+}
+
+/** Por 100 g → como en la etiqueta (por porción o por 100 g). */
+export function desdePor100(por100, base, porcionG) {
+  const f = base === "porcion" && porcionG > 0 ? porcionG / 100 : 1;
+  return Object.fromEntries(MACROS.map((k) => [k, r1((por100[k] || 0) * f)]));
+}
+
+/** Gramos comidos: `cantidad` de porciones, piezas (unidades de la porción) o gramos. */
+export function gramosComidos(cantidad, unidad, porcion) {
+  const n = Number(cantidad) || 0;
+  if (unidad === "porcion" && porcion?.g) return n * porcion.g;
+  if (unidad === "pieza" && porcion?.g && porcion.cant > 0) return (n * porcion.g) / porcion.cant;
+  return n;
+}
+
+/** Macros de `gramos` de un alimento con `por100`. */
+export function macrosDeGramos(por100, gramos) {
+  return Object.fromEntries(MACROS.map((k) => [k, Math.round(((por100[k] || 0) * gramos) / 100)]));
 }
