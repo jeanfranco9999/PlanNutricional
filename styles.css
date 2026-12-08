@@ -328,6 +328,13 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 .bottombar { position: sticky; bottom: 0; z-index: 50; background: rgba(20,20,20,.97); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .bottombar-inner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
 .bottombar-info { min-width: 0; line-height: 1.35; }
+.bottombar-inner { padding-top: 6px; }
+.falta-dia { display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); gap: 6px; align-items: center; padding-top: 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border2); }
+.falta-titulo { font-size: var(--fs-caps); letter-spacing: 1px; text-transform: uppercase; color: var(--fg4); line-height: 1.2; max-width: 52px; }
+.falta-celda { display: flex; flex-direction: column; align-items: center; line-height: 1.15; min-width: 0; }
+.falta-celda b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.falta-celda span { font-size: var(--fs-caps); color: var(--fg5); text-transform: uppercase; letter-spacing: .5px; }
+.nowrap { white-space: nowrap; }
 .btn-main { background: var(--green); color: #11160b; font-weight: 800; font-size: var(--fs-md); padding: 12px 16px; border-radius: 12px; white-space: nowrap; }
 .btn-main:disabled { opacity: .4; }
 .btn-sec { background: var(--bg5); color: var(--fg2); font-size: 20px; width: 44px; height: 44px; border-radius: 12px; }
