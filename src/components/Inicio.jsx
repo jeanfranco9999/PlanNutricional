@@ -126,6 +126,12 @@ function ConfigDia() {
         opciones={Object.values(PLANES).map((p) => ({ key: p.id, label: `${p.emoji} ${p.nombre}`, color: p.color }))} />
       <Segmentado ariaLabel="Actividad del día" valor={act} onChange={setAct}
         opciones={[{ key: "gym", label: "🏋️ Gym", color: Z }, { key: "rest", label: "🛌 Descanso", color: LILA }]} />
+      {act === "rest" && (
+        <div className="hint-descanso">
+          🛌 Día de descanso: comé <b>la mitad</b> de arroz, camote, pan y avena, y sin plátano en el batido
+          (≈ −400 kcal). La proteína, igual.
+        </div>
+      )}
     </div>
   );
 }

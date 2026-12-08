@@ -48,3 +48,19 @@ test("hay metas para cada plan y actividad", () => {
     for (const k of ["p", "c", "g", "k"]) assert.ok(METAS[id][act][k] > 0, `${id}.${act}.${k}`);
   }
 });
+
+test("el plan de un día de gym (primera opción de cada comida) cuadra con la meta (±10%)", () => {
+  for (const plan of Object.values(PLANES)) {
+    const dia = sumar(plan.comidas.flatMap((c) => [...c.opciones[0].plato, ...(c.opciones[0].batido || [])]));
+    const m = METAS[plan.id].gym;
+    assert.ok(Math.abs(dia.k - m.k) <= m.k * 0.1, `${plan.id}: plan ${dia.k} kcal vs meta ${m.k}`);
+    assert.ok(dia.p >= m.p * 0.95, `${plan.id}: plan ${dia.p} g P vs meta ${m.p}`);
+  }
+});
+
+test("las metas por defecto cuadran con 4/4/9 (±3%)", () => {
+  for (const id of Object.keys(METAS)) for (const act of ["gym", "rest"]) {
+    const m = METAS[id][act];
+    assert.ok(Math.abs(m.p * 4 + m.c * 4 + m.g * 9 - m.k) <= m.k * 0.03, `${id}.${act}`);
+  }
+});

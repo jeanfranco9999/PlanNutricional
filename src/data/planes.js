@@ -5,12 +5,15 @@ import { comidasB } from "./planB.js";
 import { V, A } from "../lib/theme.js";
 
 /** Perfil por defecto; el usuario lo puede cambiar en Ajustes. */
-export const PERFIL_DEFECTO = { altura: "1.78", peso: "84", diasGym: "4-5", entreno: "Entreno nocturno" };
+export const PERFIL_DEFECTO = { altura: "1.78", peso: "89", diasGym: "4-5", entreno: "Entreno nocturno" };
 
 /** Metas diarias por defecto, por plan y tipo de día (gym / rest). Editables en Ajustes. */
 export const METAS = {
-  A: { gym: { p:178, c:290, g:88, k:2800 }, rest: { p:178, c:220, g:88, k:2400 } },
-  B: { gym: { p:175, c:280, g:85, k:2750 }, rest: { p:175, c:215, g:85, k:2350 } },
+  // 28 años · 1.78 m · 89 kg · trabajo sentado + gym 4–5×/semana → gasto estimado ~2,450–2,600 kcal/día.
+  // Objetivo: bajar grasa conservando/ganando músculo → déficit moderado (~15%, promedio ~2,150 kcal/día).
+  // Proteína 180 g (~2 g/kg) · grasa 65 g (~0.75 g/kg) · carbos = el resto (más en días de gym).
+  A: { gym: { p:180, c:250, g:65, k:2300 }, rest: { p:180, c:150, g:65, k:1900 } },
+  B: { gym: { p:180, c:250, g:65, k:2300 }, rest: { p:180, c:150, g:65, k:1900 } },
 };
 
 export const PLANES = {
