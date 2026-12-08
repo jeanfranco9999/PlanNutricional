@@ -314,3 +314,16 @@ export function gramosComidos(cantidad, unidad, porcion) {
 export function macrosDeGramos(por100, gramos) {
   return Object.fromEntries(MACROS.map((k) => [k, Math.round(((por100[k] || 0) * gramos) / 100)]));
 }
+
+/** Texto de lo comido: "3 piezas · 84 g", "1 porción · 56 g", "120 g". */
+export function textoCantidad(cantidad, unidad, porcion) {
+  const n = Number(cantidad) || 0;
+  const g = Math.round(gramosComidos(n, unidad, porcion));
+  if (unidad === "pieza" && porcion?.g) {
+    const u = porcion.unidad || "piezas";
+    const nombre = n === 1 ? u.replace(/es$/, "").replace(/s$/, "") : /s$/.test(u) ? u : u + "s";
+    return `${n} ${nombre} · ${g} g`;
+  }
+  if (unidad === "porcion" && porcion?.g) return `${n} ${n === 1 ? "porción" : "porciones"} · ${g} g`;
+  return `${g} g`;
+}

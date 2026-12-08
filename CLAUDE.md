@@ -46,7 +46,10 @@ src/components/
   VistaComida.jsx         UNA comida por pantalla: 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
-  AgregarExtra.jsx        Extras: catálogo, Open Food Facts, libre, 📷 etiqueta, ingredientes propios
+  AgregarExtra.jsx        Extras: ⭐ Mis productos (arriba, si hay), catálogo, Open Food Facts, libre, 📷 etiqueta.
+                          Productos guardados en localStorage `plannut_ingredientes_custom`:
+                          [{ nombre, p, c, g, k (por 100 g), porcion?: { g, cant, unidad } }]
+  MisProductos.jsx        Lista de productos guardados: agregar con un toque en porciones/piezas/g, borrar
   FotoEtiqueta.jsx        Tomar/elegir foto (o escribir la etiqueta a mano) → revisar TAL COMO VIENE en el paquete
                           (por porción "2 piezas = 56 g" o por 100 g) → cuánto comiste en porciones/piezas/gramos
                           → agregar y guardar ⭐. Conversiones en etiqueta.js (aPor100, gramosComidos…)

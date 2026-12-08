@@ -127,3 +127,14 @@ test("Rapiditas (OCR real): porción partida en líneas y \"56 g\" leído como \
   assert.equal(r.base, "porcion");
   assert.deepEqual(r.porcionInfo, { g: 56, cant: 2, unidad: "piezas" });
 });
+
+test("textoCantidad", async () => {
+  const { textoCantidad } = await import("../src/lib/etiqueta.js");
+  const rap = { g: 56, cant: 2, unidad: "piezas" };
+  assert.equal(textoCantidad(3, "pieza", rap), "3 piezas · 84 g");
+  assert.equal(textoCantidad(1, "pieza", rap), "1 pieza · 28 g");
+  assert.equal(textoCantidad(1, "porcion", rap), "1 porción · 56 g");
+  assert.equal(textoCantidad(2, "porcion", rap), "2 porciones · 112 g");
+  assert.equal(textoCantidad(120, "g", rap), "120 g");
+  assert.equal(textoCantidad(1, "porcion", null), "1 g");
+});
