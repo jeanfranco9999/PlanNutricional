@@ -1,35 +1,43 @@
-// Estado de la app: tracking del día, plan/actividad, historial y ajustes.
-// Se persiste en localStorage. Los componentes lo leen con useDia().
+// Estado de la app: registro por día (hoy y días anteriores), plan/actividad, "Mis platos",
+// historial y ajustes. Se persiste en localStorage. Los componentes lo leen con useDia().
+//
+// Todas las acciones de registro actúan sobre el DÍA QUE SE ESTÁ VIENDO (fechaVista),
+// que puede ser hoy o un día anterior (ver aplicarEnDia en migracion.js).
 //
 // Formato de claves (todas llevan el plan como prefijo para no mezclar planes):
 //   fila marcada:  "A:c3-Pollo-plato::Arroz blanco cocido"
-//   extra:         "A:c3-Pollo::extra::Palta"
+//   extra:         "A:c3::extra::Palta"            (por comida, no por opción)
 //   cantidad:      "A:c3-Pollo-plato__Arroz blanco cocido"
 import { useState, useEffect, useCallback, createContext, useContext, useMemo } from "react";
 import { lsGet, lsSet } from "../lib/storage.js";
 import { fechaISO } from "../lib/fechas.js";
 import { metasEfectivas, textoPerfil } from "../lib/metas.js";
 import { METAS, PERFIL_DEFECTO } from "../data/planes.js";
-import { LS_KEY, VERSION, DIA_VACIO, migrar, cerrarDiaSiCambio, consumidoDelPlan } from "./migracion.js";
+import {
+  LS_KEY, VERSION, DIA_VACIO, migrar, cerrarDiaSiCambio, consumidoDelPlan,
+  registroDelDia, aplicarEnDia, soloResumen,
+} from "./migracion.js";
 
 export const DayCtx = createContext(null);
 /** Hook para leer el estado desde cualquier componente. */
 export const useDia = () => useContext(DayCtx);
 
 const quitar = (obj, key) => { const n = { ...obj }; delete n[key]; return n; };
+const metaDeEstado = (e) => { const m = metasEfectivas(METAS, e.config?.metas); return (pl, a) => m[pl][a]; };
 
 function estadoInicial() {
   const hoy = fechaISO();
   const base = migrar(lsGet(LS_KEY, null), hoy) || {
-    version: VERSION, fecha: hoy, modo: "A", act: "gym", ...DIA_VACIO, historial: [], config: { perfil: {}, metas: {} },
+    version: VERSION, fecha: hoy, modo: "A", act: "gym", ...DIA_VACIO,
+    dias: {}, historial: [], misPlatos: {}, config: { perfil: {}, metas: {} },
   };
-  const metas = metasEfectivas(METAS, base.config?.metas);
-  return cerrarDiaSiCambio(base, hoy, (m, a) => metas[m][a]);
+  return cerrarDiaSiCambio(base, hoy, metaDeEstado(base));
 }
 
 export function useDiaState() {
   const [estado, setEstado] = useState(estadoInicial);
-  const { modo, act, checked, macros, extras, cantidades, historial, config } = estado;
+  const [fechaVista, setFechaVista] = useState(() => estado.fecha);
+  const { historial, config, misPlatos = {} } = estado;
 
   useEffect(() => { lsSet(LS_KEY, estado); }, [estado]);
 
@@ -39,8 +47,9 @@ export function useDiaState() {
   // Cambio de día con la app abierta (pasada la medianoche o al volver a la pestaña).
   useEffect(() => {
     const revisar = () => setEstado((e) => {
-      const m = metasEfectivas(METAS, e.config.metas);
-      return cerrarDiaSiCambio(e, fechaISO(), (pl, a) => m[pl][a]);
+      const n = cerrarDiaSiCambio(e, fechaISO(), metaDeEstado(e));
+      if (n !== e) setFechaVista((f) => (f === e.fecha ? n.fecha : f)); // si mirabas "hoy", seguís en hoy
+      return n;
     });
     const id = setInterval(revisar, 60_000);
     document.addEventListener("visibilitychange", revisar);
@@ -48,49 +57,68 @@ export function useDiaState() {
   }, []);
 
   const set = useCallback((cambio) => setEstado((e) => ({ ...e, ...(typeof cambio === "function" ? cambio(e) : cambio) })), []);
+  /** Cambia el registro del día que se está viendo. */
+  const setDia = useCallback((cambio) => setEstado((e) => aplicarEnDia(e, fechaVista, cambio, metaDeEstado(e))), [fechaVista]);
 
   const acciones = useMemo(() => ({
-    setModo: (modo) => set({ modo }),
-    setAct: (act) => set({ act }),
+    setFechaVista,
+    setModo: (modo) => setDia(() => ({ modo })),
+    setAct: (act) => setDia(() => ({ act })),
     /** Marca/desmarca una fila guardando sus macros en ese momento. */
-    toggle: (key, vals) => set((e) => e.checked[key]
-      ? { checked: quitar(e.checked, key), macros: quitar(e.macros, key) }
-      : { checked: { ...e.checked, [key]: true }, macros: { ...e.macros, [key]: vals } }),
+    toggle: (key, vals) => setDia((d) => d.checked[key]
+      ? { checked: quitar(d.checked, key), macros: quitar(d.macros, key) }
+      : { checked: { ...d.checked, [key]: true }, macros: { ...d.macros, [key]: vals } }),
+    /** Marca o desmarca varias filas a la vez. lista = [{ key, vals }] */
+    setMarcas: (lista, on) => setDia((d) => {
+      const checked = { ...d.checked }, macros = { ...d.macros };
+      for (const { key, vals } of lista) {
+        if (on) { checked[key] = true; macros[key] = vals; } else { delete checked[key]; delete macros[key]; }
+      }
+      return { checked, macros };
+    }),
     /** Actualiza los macros de una fila ya marcada (cuando cambia la cantidad). */
-    updateMacro: (key, vals) => set((e) => ({ macros: { ...e.macros, [key]: vals } })),
-    setCantidad: (key, valor) => set((e) => ({ cantidades: { ...e.cantidades, [key]: valor } })),
-    addExtra: (key, nombre, vals) => set((e) => ({
-      extras: e.extras.some((x) => x.key === key) ? e.extras : [...e.extras, { key, nombre, vals }],
-      macros: { ...e.macros, [key]: vals }, checked: { ...e.checked, [key]: true },
+    updateMacro: (key, vals) => setDia((d) => ({ macros: { ...d.macros, [key]: vals } })),
+    setCantidad: (key, valor) => setDia((d) => ({ cantidades: { ...d.cantidades, [key]: valor } })),
+    addExtra: (key, nombre, vals) => setDia((d) => ({
+      extras: d.extras.some((x) => x.key === key) ? d.extras : [...d.extras, { key, nombre, vals }],
+      macros: { ...d.macros, [key]: vals }, checked: { ...d.checked, [key]: true },
     })),
-    removeExtra: (key) => set((e) => ({
-      extras: e.extras.filter((x) => x.key !== key), macros: quitar(e.macros, key), checked: quitar(e.checked, key),
+    removeExtra: (key) => setDia((d) => ({
+      extras: d.extras.filter((x) => x.key !== key), macros: quitar(d.macros, key), checked: quitar(d.checked, key),
     })),
-    /** Vacía el día actual sin guardarlo en el historial. */
-    reset: () => set({ ...DIA_VACIO }),
-    borrarHistorial: () => set({ historial: [] }),
+    /** Opciones elegidas en una comida (labels). */
+    setEleccion: (id, labels) => setDia((d) => ({ eleccion: { ...d.eleccion, [id]: labels } })),
+    /** Cierra ("Listo") o reabre una comida. */
+    setHecha: (id, on) => setDia((d) => ({ hechas: on ? { ...d.hechas, [id]: true } : quitar(d.hechas, id) })),
+    /** Vacía el registro del día que se está viendo. */
+    reset: () => setDia(() => ({ ...DIA_VACIO })),
+    borrarHistorial: () => set({ historial: [], dias: {} }),
+    /** Guarda un plato propio para una comida (clave sin plan: "c3", "d1"). */
+    guardarPlato: (clave, plato) => set((e) => ({
+      misPlatos: { ...e.misPlatos, [clave]: [plato, ...((e.misPlatos || {})[clave] || []).filter((p) => p.label !== plato.label)] },
+    })),
+    borrarPlato: (clave, id) => set((e) => ({
+      misPlatos: { ...e.misPlatos, [clave]: ((e.misPlatos || {})[clave] || []).filter((p) => p.id !== id) },
+    })),
     setPerfil: (campo, valor) => set((e) => ({ config: { ...e.config, perfil: { ...e.config.perfil, [campo]: valor } } })),
     setMeta: (plan, act, macro, valor) => set((e) => {
       const ms = e.config.metas || {};
       return { config: { ...e.config, metas: { ...ms, [plan]: { ...ms[plan], [act]: { ...ms[plan]?.[act], [macro]: valor } } } } };
     }),
     restaurarAjustes: () => set((e) => ({ config: { ...e.config, perfil: {}, metas: {} } })),
-  }), [set]);
+  }), [set, setDia]);
 
-  const consumed = useMemo(() => consumidoDelPlan(macros, modo), [macros, modo]);
-  const comidasConMarcas = useMemo(() => {
-    const nums = new Set();
-    Object.keys(checked).forEach((k) => {
-      const m = k.match(/^([AB]):[cd](\d+)/);
-      if (m && m[1] === modo) nums.add(m[2]);
-    });
-    return nums.size;
-  }, [checked, modo]);
+  const reg = useMemo(() => registroDelDia(estado, fechaVista), [estado, fechaVista]);
+  const consumed = useMemo(() => consumidoDelPlan(reg.macros, reg.modo), [reg]);
 
   return {
     ...acciones,
-    modo, act, checked, macros, extras, cantidades, historial, config,
-    metas, meta: metas[modo][act], perfil, perfilTexto: textoPerfil(perfil),
-    consumed, comidasConMarcas,
+    hoy: estado.fecha, fechaVista, esHoy: fechaVista === estado.fecha,
+    soloResumen: soloResumen(estado, fechaVista),
+    resumenVista: historial.find((h) => h.fecha === fechaVista) || null,
+    ...reg, // modo, act, checked, macros, extras, cantidades, eleccion, hechas del día visto
+    historial, config, misPlatos, dias: estado.dias || {},
+    metas, meta: metas[reg.modo][reg.act], perfil, perfilTexto: textoPerfil(perfil),
+    consumed,
   };
 }

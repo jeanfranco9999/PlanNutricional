@@ -6,25 +6,14 @@ import { fechaCorta } from "../lib/fechas.js";
 import { resumenHistorial } from "../state/migracion.js";
 import { PLANES } from "../data/planes.js";
 import { useDia } from "../state/dia.jsx";
-import { Desplegable, Barra } from "./ui.jsx";
+import { Barra } from "./ui.jsx";
 
-const MACROS = [["p", V], ["c", Z], ["g", N], ["k", A]];
+const MACROS = [["p", V, "P"], ["c", Z, "C"], ["g", N, "G"], ["k", A, "kcal"]];
 const POR_PAGINA = 14;
 
-export function Historial() {
-  const { historial } = useDia();
-  const titulo = historial.length ? `📅 Historial · ${historial.length} día${historial.length > 1 ? "s" : ""}` : "📅 Historial";
-  return (
-    <section className="panel">
-      <Desplegable titulo={titulo} color={Z}>
-        <Contenido />
-      </Desplegable>
-    </section>
-  );
-}
-
-function Contenido() {
-  const { historial, borrarHistorial } = useDia();
+/** Lista de días anteriores. Tocar un día lo abre (completo y editable si se guardó entero). */
+export function Historial({ onAbrir }) {
+  const { historial, borrarHistorial, dias } = useDia();
   const [verTodo, setVerTodo] = useState(false);
   const [confirmar, setConfirmar] = useState(false);
 
@@ -42,29 +31,29 @@ function Contenido() {
         <Dato valor={r.promP + "g"} label="Prom. proteína" color={V} />
       </div>
       <div className="caps mb-4" style={{ display: "grid", gridTemplateColumns: "74px 1fr auto", gap: 10 }}>
-        <span>Día</span><span>P · C · G · kcal (% de la meta)</span><span />
+        <span>Día</span><span>% de la meta</span><span />
       </div>
       {lista.map((h) => {
         const okP = h.consumido.p >= h.meta.p * 0.9;
         return (
-          <div key={h.fecha} className="hist-row">
+          <button key={h.fecha} className="hist-row" onClick={() => onAbrir(h.fecha)} aria-label={`Abrir ${fechaCorta(h.fecha)}`}>
             <div>
               <div className="hist-date">{fechaCorta(h.fecha)}</div>
               <div className="t-xs muted">{PLANES[h.modo]?.emoji} {h.act === "gym" ? "🏋️" : "🛌"}</div>
             </div>
             <div className="hist-bars">
-              {MACROS.map(([k, color]) => {
+              {MACROS.map(([k, color, l]) => {
                 const pct = h.meta[k] > 0 ? Math.round((h.consumido[k] / h.meta[k]) * 100) : 0;
                 return (
                   <div key={k} title={`${h.consumido[k]} / ${h.meta[k]}`}>
                     <Barra pct={pct} color={pct > 110 ? ROJO : color} />
-                    <div className="t-xs" style={{ color, marginTop: 2 }}>{pct}%</div>
+                    <div className="t-xs" style={{ color, marginTop: 2, whiteSpace: "nowrap" }}>{l} {pct}%</div>
                   </div>
                 );
               })}
             </div>
-            <div className="hist-ok" aria-label={okP ? "Meta de proteína cumplida" : "Meta de proteína no cumplida"}>{okP ? "✅" : "—"}</div>
-          </div>
+            <div className="hist-ok" aria-label={okP ? "Meta de proteína cumplida" : "Meta de proteína no cumplida"}>{okP ? "✅" : "—"}<span className="meal-row-chev">{dias[h.fecha] ? " ›" : ""}</span></div>
+          </button>
         );
       })}
       <div className="row-between mt-8">

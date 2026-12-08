@@ -94,3 +94,43 @@ export function InputCantidad({ value, onChange, unidad, placeholder, ariaLabel,
     </span>
   );
 }
+
+/** Control segmentado (2–4 opciones excluyentes). opciones = [{ key, label, color? }] */
+export function Segmentado({ opciones, valor, onChange, ariaLabel }) {
+  return (
+    <div className="segmented" role="radiogroup" aria-label={ariaLabel}>
+      {opciones.map((o) => {
+        const on = valor === o.key;
+        return (
+          <button
+            key={o.key} role="radio" aria-checked={on} onClick={() => onChange(o.key)}
+            style={on && o.color ? { background: alpha(o.color, 0.16), color: o.color, borderColor: alpha(o.color, 0.5) } : undefined}
+          >{o.label}</button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Cantidad con botones − / +. `value` "" = sin editar (muestra `base`).
+ * Paso: 10 para g/ml, 1 para unidades.
+ */
+export function Stepper({ value, base, onChange, unidad, ariaLabel, placeholder }) {
+  const paso = /^(g|ml)$/.test(unidad) ? 10 : 1;
+  const actual = value === "" || value === undefined ? base ?? "" : value;
+  const mover = (d) => onChange(String(Math.max(0, Math.round(((Number(actual) || 0) + d * paso) * 10) / 10)));
+  return (
+    <span className="stepper">
+      <button type="button" aria-label={"Menos " + ariaLabel} onClick={() => mover(-1)}>−</button>
+      <input
+        type="number" inputMode="decimal" min={0} value={actual} placeholder={placeholder ?? unidad}
+        aria-label={`${ariaLabel} (${unidad})`}
+        onFocus={(e) => e.target.select()}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      <button type="button" aria-label={"Más " + ariaLabel} onClick={() => mover(1)}>+</button>
+      <span className="unit">{unidad}</span>
+    </span>
+  );
+}

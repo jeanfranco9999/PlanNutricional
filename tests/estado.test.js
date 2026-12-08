@@ -18,10 +18,10 @@ test("migrar v1 → actual prefija claves con el plan y conserva lo del día", (
   assert.deepEqual(s.historial, []);
 });
 
-test("migrar v2 → v3 no toca las claves", () => {
+test("migrar v2 → actual no toca las claves de filas", () => {
   const s = migrar({ version: 2, modo: "A", checked: { "A:c1-x::y": true }, macros: {}, extras: [], cantidades: {} }, "2026-11-08");
   assert.ok(s.checked["A:c1-x::y"]);
-  assert.equal(s.version, 3);
+  assert.equal(s.version, VERSION);
 });
 
 test("consumidoDelPlan solo suma el plan pedido", () => {

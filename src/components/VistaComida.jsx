@@ -1,0 +1,212 @@
+// Pantalla de UNA comida. Flujo: 1) elegí qué comiste (opción del plan o uno de "Mis platos"),
+// 2) marcá lo que comiste y ajustá cantidades, 3) agregá lo que comiste aparte,
+// 4) "✓ Listo" cierra la comida y pasa a la siguiente.
+import { useState } from "react";
+import { V, Z, A, alpha } from "../lib/theme.js";
+import { sumar } from "../lib/macros.js";
+import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio } from "../lib/comidas.js";
+import { etiquetaDia } from "../lib/fechas.js";
+import { useDia } from "../state/dia.jsx";
+import { ListaIngr, filasConMacros } from "./ListaIngr.jsx";
+import { AgregarExtra } from "./AgregarExtra.jsx";
+import { CalcPollo } from "./CalcPollo.jsx";
+
+/** Opciones de una comida: las del plan + "Mis platos" guardados para esa comida. */
+export function opcionesDe(c, misPlatos) {
+  return [...c.opciones, ...((misPlatos || {})[claveComida(c)] || [])];
+}
+
+/** Nombre visible de una opción ("⭐ Mi almuerzo" se muestra como "Mi almuerzo" junto a su ⭐). */
+export const nombreOpcion = (o) => (o.propio ? o.label.replace(/^⭐\s*/, "") : o.label);
+
+/** Labels elegidos en una comida (por defecto la primera opción). */
+export function eleccionDe(dia, c, id) {
+  const opts = opcionesDe(c, dia.misPlatos).map((o) => o.label);
+  const elegidas = (dia.eleccion?.[id] || []).filter((l) => opts.includes(l));
+  return elegidas.length ? elegidas : [opts[0]];
+}
+
+export function VistaComida({ idx, ir }) {
+  const dia = useDia();
+  const comidas = dia.plan.comidas;
+  const c = comidas[idx];
+  if (!c) return <div className="container"><div className="empty">Esa comida no existe en este plan.</div></div>;
+
+  const id = idComida(dia.modo, c);
+  const opciones = opcionesDe(c, dia.misPlatos);
+  const elegidas = eleccionDe(dia, c, id);
+  const multiple = !!c.esDesayuno;
+  const ops = opciones.filter((o) => elegidas.includes(o.label));
+  const filas = ops.flatMap((op) => {
+    const base = `${id}-${op.label}`;
+    return [...filasConMacros(op.plato, base + "-plato", dia.cantidades), ...(op.batido ? filasConMacros(op.batido, base + "-batido", dia.cantidades) : [])];
+  });
+  const plan = sumar(filas.map((f) => f.m));
+  const comido = consumidoComida(dia, id);
+  const extras = dia.extras.filter((e) => e.key.startsWith(id + "::extra::"));
+  const hecha = !!dia.hechas[id];
+  const todas = filas.length > 0 && filas.every((f) => dia.checked[f.key]);
+  const faltaDia = { p: dia.meta.p - dia.consumed.p, k: dia.meta.k - dia.consumed.k };
+  // Lo marcado en opciones que NO estás viendo (sigue sumando: avisamos para que no se pierda).
+  const ocultas = opciones.filter((o) => !elegidas.includes(o.label)).map((o) => {
+    const keys = Object.keys(dia.checked).filter((k) => dia.checked[k] && k.startsWith(`${id}-${o.label}-`));
+    return { o, keys, m: sumar(keys.map((k) => dia.macros[k] || {})) };
+  }).filter((x) => x.keys.length);
+
+  function elegir(label) {
+    if (multiple) {
+      const s = new Set(elegidas);
+      if (s.has(label)) { if (s.size > 1) s.delete(label); } else s.add(label);
+      dia.setEleccion(id, [...s]);
+    } else dia.setEleccion(id, [label]);
+  }
+
+  function listo() {
+    dia.setHecha(id, true);
+    ir(idx + 1 < comidas.length ? `/comida/${idx + 1}` : "/");
+  }
+
+  return (
+    <div className="screen">
+      <header className="topbar">
+        <div className="container topbar-inner">
+          <button className="btn-back" onClick={() => ir("/")} aria-label="Volver al resumen del día">‹ Día</button>
+          <div className="steps" aria-label={`Comida ${idx + 1} de ${comidas.length}`}>
+            {comidas.map((cc, i) => {
+              const cid = idComida(dia.modo, cc);
+              const est = dia.hechas[cid] ? "done" : i === idx ? "now" : "";
+              return <button key={cid} className={"step " + est} aria-label={nombreCorto(cc)} aria-current={i === idx} onClick={() => ir(`/comida/${i}`)} />;
+            })}
+          </div>
+          <span className="topbar-date">{etiquetaDia(dia.fechaVista, dia.hoy)}</span>
+        </div>
+      </header>
+
+      <main className="container screen-body">
+        <div className="meal-title">
+          <div className="caps">{idx + 1} de {comidas.length} · {horaCorta(c)}</div>
+          <h1 style={{ color: c.color }}>{nombreCorto(c)}</h1>
+          {hecha && <span className="chip-estado ok">✓ Comida cerrada</span>}
+        </div>
+
+        <section className="paso">
+          <h2 className="paso-titulo"><span className="paso-num">1</span> ¿Qué comiste?{multiple && <span className="soft t-xs"> · podés elegir varias</span>}</h2>
+          <div className="opciones">
+            {opciones.map((o) => {
+              const on = elegidas.includes(o.label);
+              return (
+                <button key={o.label} className={"opcion" + (on ? " is-on" : "")} aria-pressed={on} onClick={() => elegir(o.label)}
+                  style={on ? { borderColor: c.color, background: alpha(c.color, 0.14) } : undefined}>
+                  <span className="opcion-emoji">{o.emoji}</span>
+                  <span className="opcion-label">{nombreOpcion(o)}</span>
+                  <span className="opcion-kcal">{sumar([...o.plato, ...(o.batido || [])]).p}g P</span>
+                </button>
+              );
+            })}
+          </div>
+          {ops.some((o) => o.propio) && (
+            <div className="t-xs soft mt-6">⭐ = plato tuyo guardado. {ops.filter((o) => o.propio).map((o) => (
+              <button key={o.id} className="btn-link" onClick={() => { dia.borrarPlato(claveComida(c), o.id); dia.setEleccion(id, []); }}>🗑 Borrar “{o.label.replace(/^⭐\s*/, "")}”</button>
+            ))}</div>
+          )}
+        </section>
+
+        <section className="paso">
+          <div className="row-between">
+            <h2 className="paso-titulo"><span className="paso-num">2</span> Marcá lo que comiste</h2>
+            <button className="btn-chip" onClick={() => dia.setMarcas(filas.map((f) => ({ key: f.key, vals: f.m })), !todas)}>
+              {todas ? "Desmarcar todo" : "✓ Comí todo"}
+            </button>
+          </div>
+          <div className="t-xs soft mb-6">¿Comiste menos o más? Cambiá la cantidad con − / +.</div>
+          {ocultas.map(({ o, keys, m }) => (
+            <div key={o.label} className="aviso mb-8">
+              <span>También marcaste en <b>{o.emoji} {nombreOpcion(o)}</b>: {m.p}g P · {m.k} kcal (cuenta en el total).</span>
+              <span className="row">
+                <button className="btn-link" onClick={() => elegir(o.label)}>Ver</button>
+                <button className="btn-link" onClick={() => dia.setMarcas(keys.map((key) => ({ key })), false)}>Quitar</button>
+              </span>
+            </div>
+          ))}
+          {ops.map((op) => {
+            const base = `${id}-${op.label}`;
+            return (
+              <div key={op.label} className="subpanel mb-8">
+                {ops.length > 1 && <div className="section-label" style={{ color: c.color }}>{op.emoji} {op.label}</div>}
+                {op.batido && <div className="section-label">🍳 Plato</div>}
+                <ListaIngr rows={op.plato} comidaId={base + "-plato"} />
+                {op.batido && <>
+                  <div className="section-label spaced" style={{ color: Z }}>🥤 Batido</div>
+                  <ListaIngr rows={op.batido} comidaId={base + "-batido"} />
+                </>}
+                {op.nota && <div className="t-xs soft mt-6">{op.nota}</div>}
+              </div>
+            );
+          })}
+          {ops.map((op) => op.metaPollo && <CalcPollo key={op.label} metaProt={op.metaPollo} />)}
+        </section>
+
+        <section className="paso">
+          <h2 className="paso-titulo"><span className="paso-num">3</span> ¿Comiste algo más?</h2>
+          <AgregarExtra comidaId={id} />
+        </section>
+
+        <GuardarPlato c={c} filas={filas} extras={extras} />
+      </main>
+
+      <footer className="bottombar">
+        <div className="container bottombar-inner">
+          <div className="bottombar-info">
+            <div className="t-sm"><b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b> <span className="soft">en esta comida</span></div>
+            <div className="t-xs soft">
+              Plan: {plan.p}g P · {plan.k} kcal ·{" "}
+              {faltaDia.p > 0 ? <>al día le faltan <b style={{ color: V }}>{faltaDia.p}g P</b></> : <b style={{ color: V }}>proteína del día cumplida ✓</b>}
+            </div>
+          </div>
+          <div className="row">
+            {idx > 0 && <button className="btn-sec" onClick={() => ir(`/comida/${idx - 1}`)} aria-label="Comida anterior">‹</button>}
+            <button className="btn-main" onClick={listo}>
+              {idx + 1 < comidas.length ? `✓ Listo · ${nombreCorto(comidas[idx + 1]).split(" ")[0]} ›` : "✓ Listo · Ver mi día"}
+            </button>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+/** "⭐ Guardar como mi plato": guarda lo que marcaste (con tus cantidades) + extras como opción propia. */
+function GuardarPlato({ c, filas, extras }) {
+  const dia = useDia();
+  const [abierto, setAbierto] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const [ok, setOk] = useState(null);
+  const plato = filasDePlatoPropio(filas, dia, extras);
+  if (!plato.length) return null;
+
+  function guardar() {
+    const label = "⭐ " + nombre.trim();
+    dia.guardarPlato(claveComida(c), { id: String(Date.now()), label, emoji: "⭐", propio: true, tipo: "ok", nota: "Tu plato guardado.", plato });
+    setOk(label); setAbierto(false); setNombre("");
+  }
+
+  return (
+    <section className="paso guardar">
+      {ok && <div className="t-sm mb-6" style={{ color: V }}>✓ Guardado. La próxima vez elegilo en “¿Qué comiste?”.</div>}
+      {!abierto ? (
+        <button className="btn-link" onClick={() => setAbierto(true)}>⭐ ¿Siempre comés así? Guardalo como tu plato ({plato.length} alimentos)</button>
+      ) : (
+        <div className="box">
+          <div className="t-sm mb-6">Se guarda lo que marcaste, con tus cantidades, y lo que agregaste aparte.</div>
+          <div className="row">
+            <input className="text-input grow" autoFocus placeholder="Nombre (ej. Mi almuerzo de siempre)" value={nombre}
+              aria-label="Nombre del plato" onChange={(e) => setNombre(e.target.value)} onKeyDown={(e) => e.key === "Enter" && nombre.trim() && guardar()} />
+            <button className="btn-main" style={{ flex: "0 0 auto" }} disabled={!nombre.trim()} onClick={guardar}>Guardar</button>
+          </div>
+          <button className="btn-link mt-6" onClick={() => setAbierto(false)}>Cancelar</button>
+        </div>
+      )}
+    </section>
+  );
+}
+

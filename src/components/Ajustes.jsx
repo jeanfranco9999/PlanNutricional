@@ -4,7 +4,6 @@ import { V, Z, N, A } from "../lib/theme.js";
 import { kcalSegunMacros } from "../lib/metas.js";
 import { METAS, PERFIL_DEFECTO, PLANES } from "../data/planes.js";
 import { useDia } from "../state/dia.jsx";
-import { Desplegable } from "./ui.jsx";
 
 const CAMPOS_PERFIL = [
   ["altura", "Altura (m)", "decimal"], ["peso", "Peso (kg)", "decimal"],
@@ -14,13 +13,7 @@ const MACROS = [["p", "Prot g", V], ["c", "Carb g", Z], ["g", "Grasa g", N], ["k
 const ACTS = [["gym", "🏋️ Gym"], ["rest", "🛌 Descanso"]];
 
 export function Ajustes() {
-  return (
-    <section className="panel">
-      <Desplegable titulo="⚙️ Ajustes · perfil y metas" color={null}>
-        <Contenido />
-      </Desplegable>
-    </section>
-  );
+  return <section className="panel"><Contenido /></section>;
 }
 
 function Contenido() {
