@@ -4,7 +4,7 @@
 // escribir la etiqueta a mano con el mismo formulario.
 import { useState, useRef, useEffect } from "react";
 import { V, Z, N, A } from "../lib/theme.js";
-import { aPor100, desdePor100, gramosComidos, macrosDeGramos } from "../lib/etiqueta.js";
+import { aPor100, desdePor100, gramosComidos, macrosDeGramos, textoCantidad } from "../lib/etiqueta.js";
 import { Segmentado, Stepper } from "./ui.jsx";
 
 const CAMPOS = [["k", "Kcal", A, ""], ["p", "Proteína", V, "g"], ["c", "Carbos", Z, "g"], ["g", "Grasa", N, "g"]];
@@ -93,9 +93,7 @@ export function FotoEtiqueta({ onAgregar }) {
   }
 
   function agregar() {
-    const textoCant = unidadEf === "g" ? `${Math.round(gramos)} g`
-      : unidadEf === "pieza" ? `${num(cuanto)} ${porcionObj.unidad.replace(/s$/, "")}${num(cuanto) === 1 ? "" : "s"} · ${Math.round(gramos)} g`
-        : `${num(cuanto)} porción${num(cuanto) === 1 ? "" : "es"} · ${Math.round(gramos)} g`;
+    const textoCant = textoCantidad(cuanto, unidadEf, porcionObj);
     onAgregar({ nombre: nombre.trim(), gramos: Math.round(gramos), por100, detalle: textoCant, porcion: hayPorcion ? porcionObj : null });
     setEstado("inicio"); setNombre(""); setValores(VACIO); setLectura(null);
   }
@@ -207,7 +205,7 @@ export function FotoEtiqueta({ onAgregar }) {
         <input ref={refNombre} className="text-input" placeholder="Ej: Tortillas Rapiditas" value={nombre} onChange={(e) => setNombre(e.target.value)} />
       </label>
       <button className="btn-primary mt-8" disabled={!listo} onClick={agregar}>＋ Agregar a esta comida</button>
-      <div className="t-xs soft mt-6">Se guarda como ⭐: la próxima vez lo encontrás escribiendo su nombre en ✏️ Libre.</div>
+      <div className="t-xs soft mt-6">Queda guardado en ⭐ Mis productos: la próxima vez lo agregás con un toque, sin foto.</div>
       <div className="row mt-6" style={{ flexWrap: "wrap" }}>
         <button className="btn-link" onClick={() => camara.current?.click()}>📷 {foto ? "Otra foto" : "Sacar foto"}</button>
         <button className="btn-link" onClick={() => { setEstado("inicio"); setLectura(null); }}>Cancelar</button>

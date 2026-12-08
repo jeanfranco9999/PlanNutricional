@@ -7,6 +7,7 @@ import { useDia } from "../state/dia.jsx";
 import { lsGet, lsSet } from "../lib/storage.js";
 import { Desplegable, TabsCategoria, InputCantidad } from "./ui.jsx";
 import { FotoEtiqueta } from "./FotoEtiqueta.jsx";
+import { MisProductos } from "./MisProductos.jsx";
 
 const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
 const CAMPOS_LIBRE = [["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
@@ -15,6 +16,11 @@ const LS_CUSTOM = "plannut_ingredientes_custom";
 
 /** Lee los ingredientes guardados por el usuario. */
 function leerCustom() { return lsGet(LS_CUSTOM, []); }
+
+/** Borra un ingrediente guardado por nombre. */
+function borrarCustom(nombre) {
+  lsSet(LS_CUSTOM, leerCustom().filter((x) => x.nombre.toLowerCase() !== nombre.toLowerCase()));
+}
 
 /** Guarda un ingrediente personalizado (macros por 100g). Evita duplicados por nombre. */
 function guardarCustom(nombre, por100) {
@@ -125,7 +131,9 @@ export function AgregarExtra({ comidaId }) {
   const n = extras.length;
   const titulo = n > 0
     ? `＋ ${n} extra${n > 1 ? "s" : ""} agregado${n > 1 ? "s" : ""}`
-    : "＋ Agregá lo que comiste de más o diferente";
+    : leerCustom().length > 0
+      ? `＋ Agregá algo más · ⭐ ${leerCustom().length} producto${leerCustom().length === 1 ? "" : "s"} guardado${leerCustom().length === 1 ? "" : "s"}`
+      : "＋ Agregá lo que comiste de más o diferente";
   return (
     <Desplegable titulo={titulo} color={null}>
       <Contenido comidaId={comidaId} extras={extras} />
@@ -258,6 +266,13 @@ function Contenido({ comidaId, extras }) {
     setFoto(false);
   }
 
+  /** Producto de "⭐ Mis productos": se agrega sin volver a guardarlo. */
+  function agregarGuardado({ nombre, gramos, por100, detalle }) {
+    const f = gramos / 100;
+    const vals = { p: Math.round(por100.p * f), c: Math.round(por100.c * f), g: Math.round(por100.g * f), k: Math.round(por100.k * f) };
+    dia.addExtra(comidaId + "::extra::mio::" + nombre + Date.now(), `${nombre} (${detalle})`, vals);
+  }
+
   const macrosOk = form.p !== "" || form.c !== "" || form.g !== "";
 
   return (
@@ -275,6 +290,11 @@ function Contenido({ comidaId, extras }) {
         </div>
       )}
 
+      {custom.length > 0 && (
+        <MisProductos items={custom} onAgregar={agregarGuardado}
+          onBorrar={(n) => { borrarCustom(n); setCustom(leerCustom()); }} />
+      )}
+      {custom.length > 0 && <div className="caps mb-6">O agregá otra cosa</div>}
       <TabsCategoria activa={libre || foto ? null : catTab} onChange={(k) => { setCatTab(k); setLibre(false); setFoto(false); }}>
         <button className="tab-libre" aria-pressed={libre} onClick={() => { setLibre(!libre); setFoto(false); }}>✏️ Libre</button>
         <button className="tab-libre" aria-pressed={foto} onClick={() => { setFoto(!foto); setLibre(false); }}>📷 Etiqueta</button>
