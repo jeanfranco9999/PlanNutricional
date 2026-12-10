@@ -10,9 +10,7 @@ export default defineConfig(({ mode }) => {
     base: "./", // rutas relativas: funciona en /PlanNutricional/ de GitHub Pages
     plugins: [react(), single && viteSingleFile()].filter(Boolean),
     define: { __SINGLE_FILE__: JSON.stringify(single) },
-    build: single
-      ? { outDir: "dist-single", copyPublicDir: false, rollupOptions: { external: ["tesseract.js"] } }
-      : { outDir: "dist", rollupOptions: { external: ["tesseract.js"] } },
+    build: single ? { outDir: "dist-single", copyPublicDir: false } : { outDir: "dist" },
     server: { port: 5173 },
     preview: { port: 4173 },
   };
