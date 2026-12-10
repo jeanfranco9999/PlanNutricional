@@ -17,7 +17,7 @@ export const MAX_HISTORIAL = 120;
 export const MAX_DIAS_COMPLETOS = 60;
 
 /** Registro de un día vacío. eleccion = opciones elegidas por comida; hechas = comidas cerradas. */
-export const DIA_VACIO = Object.freeze({ checked: {}, macros: {}, extras: [], cantidades: {}, eleccion: {}, hechas: {} });
+export const DIA_VACIO = Object.freeze({ checked: {}, macros: {}, extras: [], cantidades: {}, eleccion: {}, hechas: {}, omitidas: [] });
 const CAMPOS_DIA = ["modo", "act", ...Object.keys(DIA_VACIO)];
 
 /** Toma solo los campos de registro de un día. */

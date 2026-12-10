@@ -106,6 +106,12 @@ export function useDiaState() {
       return { config: { ...e.config, metas: { ...ms, [plan]: { ...ms[plan], [act]: { ...ms[plan]?.[act], [macro]: valor } } } } };
     }),
     restaurarAjustes: () => set((e) => ({ config: { ...e.config, perfil: {}, metas: {} } })),
+    /** Marca una comida como omitida (no la hice hoy) o la reactiva. */
+    toggleOmitida: (comidaId) => setDia((d) => {
+      const omitidas = new Set(d.omitidas || []);
+      if (omitidas.has(comidaId)) omitidas.delete(comidaId); else omitidas.add(comidaId);
+      return { omitidas: [...omitidas] };
+    }),
   }), [set, setDia]);
 
   const reg = useMemo(() => registroDelDia(estado, fechaVista), [estado, fechaVista]);
@@ -116,7 +122,7 @@ export function useDiaState() {
     hoy: estado.fecha, fechaVista, esHoy: fechaVista === estado.fecha,
     soloResumen: soloResumen(estado, fechaVista),
     resumenVista: historial.find((h) => h.fecha === fechaVista) || null,
-    ...reg, // modo, act, checked, macros, extras, cantidades, eleccion, hechas del día visto
+    ...reg, // modo, act, checked, macros, extras, cantidades, eleccion, hechas, omitidas del día visto
     historial, config, misPlatos, dias: estado.dias || {},
     metas, meta: metas[reg.modo][reg.act], perfil, perfilTexto: textoPerfil(perfil),
     consumed,

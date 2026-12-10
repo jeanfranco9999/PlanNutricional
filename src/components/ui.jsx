@@ -62,18 +62,30 @@ export function TabsCategoria({ activa, onChange, children }) {
   );
 }
 
-/** Cabecera de tarjeta de comida: número, horario, nombre y kcal (calculadas). */
-export function CabeceraComida({ c, kcal }) {
+/** Cabecera de tarjeta de comida: número, horario, nombre, kcal y botón omitir. */
+export function CabeceraComida({ c, kcal, omitida = false, onOmitir }) {
   return (
-    <div className="meal-head">
+    <div className={`meal-head${omitida ? " meal-omitida" : ""}`}>
       <div className="meal-num" aria-hidden>{c.num}</div>
       <div className="grow">
         <div className="meal-hora">{c.hora}</div>
-        <h2 className="meal-nombre" style={{ color: c.color }}>{c.nombre}</h2>
+        <h2 className="meal-nombre" style={{ color: omitida ? "var(--fg6)" : c.color }}>
+          {omitida ? <s>{c.nombre}</s> : c.nombre}
+        </h2>
+        {omitida && <div className="t-xs" style={{ color: "var(--fg5)", marginTop: 2 }}>No registrada hoy</div>}
       </div>
-      <div className="meal-kcal">
-        <div className="meal-kcal-n">{kcal.toLocaleString("es-PE")}</div>
-        <div className="meal-kcal-u">kcal</div>
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+        {!omitida && (
+          <div className="meal-kcal">
+            <div className="meal-kcal-n">{kcal.toLocaleString("es-PE")}</div>
+            <div className="meal-kcal-u">kcal</div>
+          </div>
+        )}
+        {onOmitir && (
+          <button className="btn-omitir" onClick={onOmitir} title={omitida ? "Reactivar comida" : "No la hice hoy"}>
+            {omitida ? "↩ Reactivar" : "✕ Omitir"}
+          </button>
+        )}
       </div>
     </div>
   );
