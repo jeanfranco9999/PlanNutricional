@@ -133,9 +133,25 @@ h1, h2, h3 { font-size: inherit; font-weight: inherit; }
 .btn-omitir {
   font-size: var(--fs-caps); letter-spacing: .6px; padding: 3px 8px;
   border-radius: 5px; border: 1px solid #333; color: var(--fg5);
-  background: var(--bg4); white-space: nowrap;
+  background: var(--bg4); white-space: nowrap; cursor: pointer;
 }
 .btn-omitir:hover { border-color: var(--red); color: var(--red); }
+.btn-omitir.reactivar { border-color: var(--green); color: var(--green); }
+.btn-omitir.reactivar:hover { background: rgba(157,188,110,.12); }
+
+/* Cabecera de comida con badges y botón omitir */
+.meal-title-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.screen-omitida .paso { opacity: 0.5; pointer-events: none; }
+.screen-omitida .guardar { opacity: 0.5; pointer-events: none; }
+.screen-omitida footer { opacity: 0.5; pointer-events: none; }
+
+/* Fila omitida en Inicio */
+.meal-row.est-omitida { opacity: .65; }
+.badge-skip {
+  font-size: var(--fs-caps); letter-spacing: .5px; padding: 1px 7px;
+  border-radius: 10px; background: rgba(224,80,80,.12); color: var(--red);
+  font-weight: 600;
+}
 
 /* Exceso de macro en un plato */
 .exceso-grupo { }
@@ -143,6 +159,15 @@ h1, h2, h3 { font-size: inherit; font-weight: inherit; }
   display: flex; justify-content: space-between; align-items: center;
   padding: 3px 8px; background: rgba(224,80,80,.06); border-radius: 5px;
   margin-bottom: 2px; gap: 8px;
+}
+/* Ingredientes culpables del exceso (en falta-celda) */
+.exceso-culpables {
+  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px;
+  font-size: var(--fs-caps); letter-spacing: .4px;
+}
+.exceso-culpable {
+  background: rgba(224,80,80,.1); border-radius: 4px; padding: 1px 5px;
+  white-space: nowrap;
 }
 
 .faltantes-plato { margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e1e1e; }
@@ -331,6 +356,7 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 .meal-title h1 { font-size: clamp(24px, 7vw, 32px); font-weight: 800; line-height: 1.1; margin-top: 2px; }
 .chip-estado { display: inline-block; margin-top: 6px; font-size: var(--fs-xs); font-weight: 700; padding: 3px 10px; border-radius: 12px; }
 .chip-estado.ok { background: rgba(157,188,110,.15); color: var(--green); }
+.chip-estado.skip { background: rgba(224,80,80,.1); color: var(--red); }
 .paso { margin-top: 18px; }
 .paso-titulo { display: flex; align-items: center; gap: 8px; font-size: var(--fs-base); font-weight: 700; margin-bottom: 8px; }
 .paso-num { width: 22px; height: 22px; border-radius: 50%; background: var(--bg5); color: var(--fg2); font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }

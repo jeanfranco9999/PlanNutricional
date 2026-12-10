@@ -19,7 +19,17 @@ const MACROS = [
 export function Inicio({ ir }) {
   const dia = useDia();
   const comidas = dia.plan.comidas;
-  const proxima = siguientePendiente(comidas, dia, dia.modo, dia.esHoy ? dia.actualIdx : 0);
+  // La próxima es la primera sin cerrar y no omitida
+  const omitidas = dia.omitidas || [];
+  const proximaIdx = siguientePendiente(comidas, dia, dia.modo, dia.esHoy ? dia.actualIdx : 0);
+  // Si la siguiente pendiente está omitida, buscamos la próxima que no lo esté
+  const proxima = (() => {
+    for (let i = proximaIdx ?? 0; i < comidas.length; i++) {
+      const cid = idComida(dia.modo, comidas[i]);
+      if (!dia.hechas?.[cid] && !omitidas.includes(cid)) return i;
+    }
+    return null;
+  })();
 
   return (
     <div className="screen">
@@ -139,25 +149,43 @@ function ConfigDia() {
 function FilaComida({ c, i, ir }) {
   const dia = useDia();
   const id = idComida(dia.modo, c);
+  const omitida = (dia.omitidas || []).includes(id);
   const est = estadoComida(dia, id);
   const comido = consumidoComida(dia, id);
-  const ahora = dia.esHoy && i === dia.actualIdx && est !== "hecha" && est !== "saltada";
+  const ahora = dia.esHoy && i === dia.actualIdx && est !== "hecha" && est !== "saltada" && !omitida;
   const elegidas = eleccionDe(dia, c, id);
   const opciones = opcionesDe(c, dia.misPlatos).filter((o) => elegidas.includes(o.label));
-  const icono = { hecha: "✓", saltada: "–", "en-curso": "…", pendiente: String(i + 1) }[est];
+  const icono = omitida ? "✕" : { hecha: "✓", saltada: "–", "en-curso": "…", pendiente: String(i + 1) }[est];
   return (
-    <button className={`meal-row est-${est}${ahora ? " is-now" : ""}`} onClick={() => ir(`/comida/${i}`)}>
-      <span className="meal-dot" style={est === "hecha" ? { background: c.color, borderColor: c.color } : { borderColor: c.color, color: c.color }}>{icono}</span>
+    <button
+      className={`meal-row est-${est}${ahora ? " is-now" : ""}${omitida ? " est-omitida" : ""}`}
+      onClick={() => ir(`/comida/${i}`)}
+    >
+      <span
+        className="meal-dot"
+        style={omitida
+          ? { borderColor: "var(--fg3)", color: "var(--fg3)" }
+          : est === "hecha"
+          ? { background: c.color, borderColor: c.color }
+          : { borderColor: c.color, color: c.color }}
+      >{icono}</span>
       <span className="grow">
         <span className="meal-row-top">
-          <span className="meal-row-name">{nombreCorto(c)}</span>
+          <span className="meal-row-name" style={omitida ? { textDecoration: "line-through", color: "var(--fg3)" } : undefined}>
+            {nombreCorto(c)}
+          </span>
           {ahora && <span className="badge-now" style={{ color: c.color }}>● Ahora</span>}
+          {omitida && <span className="badge-skip">No la hice</span>}
         </span>
         <span className="meal-row-sub">
-          {horaCorta(c)} · {est === "pendiente"
-            ? `Plan: ${opciones.map((o) => o.emoji).join("")} ${opciones.map(nombreOpcion).join(" + ")}`
-            : est === "saltada" ? "No registraste nada"
-              : <><b style={{ color: V }}>{comido.p}g P</b> · {comido.k} kcal{est === "en-curso" ? " · sin cerrar" : ""}</>}
+          {omitida
+            ? "Omitida · no cuenta en el total"
+            : horaCorta(c) + " · " + (est === "pendiente"
+              ? `Plan: ${opciones.map((o) => o.emoji).join("")} ${opciones.map(nombreOpcion).join(" + ")}`
+              : est === "saltada" ? "No registraste nada"
+              : "")}
+          {!omitida && est !== "pendiente" && est !== "saltada" &&
+            <><b style={{ color: V }}>{comido.p}g P</b> · {comido.k} kcal{est === "en-curso" ? " · sin cerrar" : ""}</>}
         </span>
       </span>
       <span className="meal-row-chev" aria-hidden>›</span>

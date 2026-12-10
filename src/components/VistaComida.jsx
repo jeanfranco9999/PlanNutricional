@@ -33,6 +33,8 @@ export function VistaComida({ idx, ir }) {
   if (!c) return <div className="container"><div className="empty">Esa comida no existe en este plan.</div></div>;
 
   const id = idComida(dia.modo, c);
+  const omitidas = dia.omitidas || [];
+  const omitida = omitidas.includes(id);
   const opciones = opcionesDe(c, dia.misPlatos);
   const elegidas = eleccionDe(dia, c, id);
   const multiple = !!c.esDesayuno;
@@ -67,14 +69,14 @@ export function VistaComida({ idx, ir }) {
   }
 
   return (
-    <div className="screen">
+    <div className={`screen${omitida ? " screen-omitida" : ""}`}>
       <header className="topbar">
         <div className="container topbar-inner">
           <button className="btn-back" onClick={() => ir("/")} aria-label="Volver al resumen del día">‹ Día</button>
           <div className="steps" aria-label={`Comida ${idx + 1} de ${comidas.length}`}>
             {comidas.map((cc, i) => {
               const cid = idComida(dia.modo, cc);
-              const est = dia.hechas[cid] ? "done" : i === idx ? "now" : "";
+              const est = dia.hechas[cid] ? "done" : (dia.omitidas || []).includes(cid) ? "skip" : i === idx ? "now" : "";
               return <button key={cid} className={"step " + est} aria-label={nombreCorto(cc)} aria-current={i === idx} onClick={() => ir(`/comida/${i}`)} />;
             })}
           </div>
@@ -85,9 +87,26 @@ export function VistaComida({ idx, ir }) {
       <main className="container screen-body">
         <div className="meal-title">
           <div className="caps">{idx + 1} de {comidas.length} · {horaCorta(c)}</div>
-          <h1 style={{ color: c.color }}>{nombreCorto(c)}</h1>
-          {hecha && <span className="chip-estado ok">✓ Comida cerrada</span>}
+          <h1 style={{ color: omitida ? "var(--fg3)" : c.color }}>{nombreCorto(c)}</h1>
+          <div className="meal-title-badges">
+            {hecha && !omitida && <span className="chip-estado ok">✓ Comida cerrada</span>}
+            {omitida && <span className="chip-estado skip">✕ No la hice hoy</span>}
+            <button
+              className={`btn-omitir${omitida ? " reactivar" : ""}`}
+              onClick={() => dia.toggleOmitida(id)}
+              aria-pressed={omitida}
+            >
+              {omitida ? "↩ Reactivar" : "✕ Omitir"}
+            </button>
+          </div>
         </div>
+
+        {omitida && (
+          <div className="aviso mb-10">
+            <span>Esta comida está marcada como no realizada. No cuenta en el total del día.</span>
+          </div>
+        )}
+
 
         <section className="paso">
           <h2 className="paso-titulo"><span className="paso-num">1</span> ¿Qué comiste?{multiple && <span className="soft t-xs"> · podés elegir varias</span>}</h2>
@@ -156,7 +175,7 @@ export function VistaComida({ idx, ir }) {
 
       <footer className="bottombar">
         <div className="container">
-          <FaltaComida plan={plan} comido={comido} />
+          <FaltaComida plan={plan} comido={comido} comidaId={id} />
           <div className="bottombar-inner">
             <div className="bottombar-info t-xs soft">
               Comiste <b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b>
@@ -183,14 +202,33 @@ const MACROS_FALTA = [
 ];
 
 /**
+ * Devuelve los 2 ingredientes marcados en esta comida que más aportan al macro excedido.
+ * macrosComida = { [key]: { p, c, g, k } } — solo las marcadas en esta comida.
+ */
+function topExcesos(macrosComida, macro, n = 2) {
+  return Object.entries(macrosComida)
+    .map(([key, m]) => ({ nombre: key.split("::").pop().split("__").pop(), val: m[macro] || 0 }))
+    .filter((x) => x.val > 0)
+    .sort((a, b) => b.val - a.val)
+    .slice(0, n);
+}
+
+/**
  * Lo que le falta a ESTA comida para completar su plato (plan de la opción elegida − lo que
  * marcaste aquí, extras incluidos). Lo del día completo se ve en la pantalla principal.
- * Si te pasaste: "+X de más" en rojo.
+ * Si te pasaste: "+X de más" en rojo, con detalle de los ingredientes que más aportan.
  */
-function FaltaComida({ plan, comido }) {
+function FaltaComida({ plan, comido, comidaId }) {
+  const dia = useDia();
   const f = faltante(plan, comido);
   const completa = comido.k > 0 && f.p <= 2 && f.k <= 25;
   const titulo = f.k < -25 ? "Te pasaste del plato" : completa ? "Plato completo ✓" : "Faltan en este plato";
+
+  // Macros de las filas marcadas en ESTA comida (para el análisis de exceso)
+  const macrosComida = Object.fromEntries(
+    Object.entries(dia.macros).filter(([k]) => k.startsWith(comidaId))
+  );
+
   return (
     <div className="falta-dia" aria-live="polite">
       <div className="falta-titulo">{titulo}</div>
@@ -198,10 +236,17 @@ function FaltaComida({ plan, comido }) {
         const deMas = f[k] < 0;
         // Pasarse de proteína no es un problema: se muestra en su color, no en rojo.
         const alerta = deMas && k !== "p";
+        const exceso = deMas ? Math.abs(f[k]) : 0;
+        const tops = alerta && exceso > 5 ? topExcesos(macrosComida, k) : [];
         return (
           <div key={k} className="falta-celda">
             <b style={{ color: alerta ? ROJO : color }}>{deMas ? "+" : ""}{Math.abs(f[k]).toLocaleString("es-PE")}{u}</b>
             <span>{deMas ? "de más" : label}</span>
+            {tops.length > 0 && (
+              <div className="exceso-culpables" style={{ color: ROJO }}>
+                {tops.map((t) => <span key={t.nombre} className="exceso-culpable">{t.nombre} ({t.val}{u})</span>)}
+              </div>
+            )}
           </div>
         );
       })}

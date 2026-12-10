@@ -115,7 +115,18 @@ export function useDiaState() {
   }), [set, setDia]);
 
   const reg = useMemo(() => registroDelDia(estado, fechaVista), [estado, fechaVista]);
-  const consumed = useMemo(() => consumidoDelPlan(reg.macros, reg.modo), [reg]);
+  // Excluir macros de comidas omitidas del total consumido del día
+  const consumed = useMemo(() => {
+    const omitidas = reg.omitidas || [];
+    if (!omitidas.length) return consumidoDelPlan(reg.macros, reg.modo);
+    // Filtrar claves que pertenezcan a alguna comida omitida
+    const macrosFiltrados = Object.fromEntries(
+      Object.entries(reg.macros || {}).filter(([k]) =>
+        !omitidas.some((id) => k.startsWith(id + "-") || k.startsWith(id + "::"))
+      )
+    );
+    return consumidoDelPlan(macrosFiltrados, reg.modo);
+  }, [reg]);
 
   return {
     ...acciones,
