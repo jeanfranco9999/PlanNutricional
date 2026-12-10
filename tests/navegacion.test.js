@@ -3,7 +3,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { migrar, cerrarDiaSiCambio, registroDelDia, aplicarEnDia, soloResumen, VERSION, DIA_VACIO } from "../src/state/migracion.js";
 import { sumarDias, etiquetaDia } from "../src/lib/fechas.js";
-import { idComida, claveComida, minutosInicio, indiceComidaActual, estadoComida, siguientePendiente, filasDePlatoPropio, nombreCorto, horaCorta } from "../src/lib/comidas.js";
+import { idComida, claveComida, minutosInicio, indiceComidaActual, estadoComida, siguientePendiente, filasDePlatoPropio, nombreCorto, horaCorta, topAportes, topComidas } from "../src/lib/comidas.js";
+import { macrosExcedidos } from "../src/lib/macros.js";
 import { PLANES } from "../src/data/planes.js";
 
 const meta = () => ({ p: 100, c: 200, g: 50, k: 2000 });
@@ -105,4 +106,24 @@ test("filasDePlatoPropio: solo lo marcado, con la cantidad editada, más los ext
     { ing: "Palta", cant: "50 g", p: 1, c: 5, g: 8, k: 80 },
     { ing: "Chicha", cant: "1 porción", p: 0, c: 24, g: 0, k: 96 },
   ]);
+});
+
+test("topAportes: suma el mismo alimento entre comidas y ordena de mayor a menor", () => {
+  const dia = { checked: { "A:c1-X-plato::Arroz": true, "A:c2-X-plato::Arroz": true, "A:c2::extra::Palta": true, "A:c10-X-plato::Pollo": true },
+    macros: { "A:c1-X-plato::Arroz": { g: 2 }, "A:c2-X-plato::Arroz": { g: 3 }, "A:c2::extra::Palta": { g: 15 }, "A:c10-X-plato::Pollo": { g: 40 } } };
+  assert.deepEqual(topAportes(dia, ["A:c1", "A:c2"], "g"), [{ nombre: "Palta", val: 15 }, { nombre: "Arroz", val: 5 }]); // c10 no se cuela en c1
+  assert.deepEqual(topAportes(dia, ["A:c2"], "g", 1), [{ nombre: "Palta", val: 15 }]);
+});
+
+test("topComidas ignora las omitidas", () => {
+  const comidas = PLANES.A.comidas.slice(0, 2);
+  const [a, b] = comidas.map((c) => idComida("A", c));
+  const dia = { checked: { [`${a}-X::Y`]: true, [`${b}-X::Z`]: true }, macros: { [`${a}-X::Y`]: { k: 300 }, [`${b}-X::Z`]: { k: 500 } }, omitidas: [b] };
+  assert.deepEqual(topComidas(dia, comidas, "A", "k"), [{ nombre: nombreCorto(comidas[0]), val: 300 }]);
+});
+
+test("macrosExcedidos: kcal solo si no es por carbos o grasa; la proteína no cuenta", () => {
+  assert.deepEqual(macrosExcedidos({ p: -30, c: -2, g: -15, k: -200 }), [{ k: "g", exceso: 15 }]);
+  assert.deepEqual(macrosExcedidos({ p: 0, c: 2, g: 1, k: -80 }), [{ k: "k", exceso: 80 }]);
+  assert.deepEqual(macrosExcedidos({ p: -50, c: 10, g: 10, k: 10 }), []);
 });

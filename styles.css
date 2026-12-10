@@ -131,13 +131,13 @@ h1, h2, h3 { font-size: inherit; font-weight: inherit; }
 /* Tarjeta omitida */
 .card-omitida { opacity: .55; }
 .btn-omitir {
-  font-size: var(--fs-caps); letter-spacing: .6px; padding: 3px 8px;
-  border-radius: 5px; border: 1px solid #333; color: var(--fg5);
-  background: var(--bg4); white-space: nowrap; cursor: pointer;
+  min-height: 44px; padding: 0 18px; border-radius: 22px; cursor: pointer; white-space: nowrap;
+  font-size: var(--fs-base); font-weight: 700; color: var(--red);
+  border: 1.5px solid var(--red); background: rgba(224,80,80,.12);
 }
-.btn-omitir:hover { border-color: var(--red); color: var(--red); }
-.btn-omitir.reactivar { border-color: var(--green); color: var(--green); }
-.btn-omitir.reactivar:hover { background: rgba(157,188,110,.12); }
+.btn-omitir:hover { background: rgba(224,80,80,.22); }
+.btn-omitir.reactivar { border-color: var(--green); color: var(--green); background: rgba(157,188,110,.14); }
+.btn-omitir.reactivar:hover { background: rgba(157,188,110,.24); }
 
 /* Cabecera de comida con badges y botón omitir */
 .meal-title-badges { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
@@ -160,15 +160,10 @@ h1, h2, h3 { font-size: inherit; font-weight: inherit; }
   padding: 3px 8px; background: rgba(224,80,80,.06); border-radius: 5px;
   margin-bottom: 2px; gap: 8px;
 }
-/* Ingredientes culpables del exceso (en falta-celda) */
-.exceso-culpables {
-  display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px;
-  font-size: var(--fs-caps); letter-spacing: .4px;
-}
-.exceso-culpable {
-  background: rgba(224,80,80,.1); border-radius: 4px; padding: 1px 5px;
-  white-space: nowrap;
-}
+/* "Te pasaste": una línea por macro con los alimentos que más aportan */
+.exceso-por { display: flex; flex-direction: column; gap: 3px; padding: 6px 0 2px; font-size: var(--fs-xs); line-height: 1.35; color: var(--fg4); overflow-wrap: anywhere; }
+.exceso-detalle { color: var(--fg4); }
+.resumen .exceso-por { padding: 8px 0 0; font-size: var(--fs-sm); }
 
 .faltantes-plato { margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e1e1e; }
 .faltantes-ok { margin-top: 10px; padding: 7px 10px; background: rgba(157,188,110,.08); border-radius: 8px; border: 1px solid rgba(157,188,110,.2); font-size: var(--fs-xs); text-align: center; }

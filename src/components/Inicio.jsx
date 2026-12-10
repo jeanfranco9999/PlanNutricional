@@ -2,10 +2,11 @@
 // la lista de comidas (cada una abre su propia pantalla) y, plegado, "¿qué como?".
 import { V, Z, N, A, ROJO, LILA } from "../lib/theme.js";
 import { etiquetaDia, fechaCorta, sumarDias } from "../lib/fechas.js";
-import { idComida, nombreCorto, horaCorta, consumidoComida, estadoComida, siguientePendiente } from "../lib/comidas.js";
+import { idComida, nombreCorto, horaCorta, consumidoComida, estadoComida, siguientePendiente, topAportes, topComidas } from "../lib/comidas.js";
 import { PLANES } from "../data/planes.js";
 import { useDia } from "../state/dia.jsx";
-import { Barra, Segmentado, Desplegable } from "./ui.jsx";
+import { Barra, Segmentado, Desplegable, ExcesoPor } from "./ui.jsx";
+import { faltante, macrosExcedidos } from "../lib/macros.js";
 import { SugerenciasFalta } from "./Sugerencias.jsx";
 import { eleccionDe, opcionesDe, nombreOpcion } from "./VistaComida.jsx";
 
@@ -92,7 +93,15 @@ function NavDia() {
 }
 
 function ResumenDia() {
-  const { consumed, meta, esHoy, hechas, plan, modo } = useDia();
+  const dia = useDia();
+  const { consumed, meta, esHoy, hechas, plan, modo } = dia;
+  const idsActivos = plan.comidas.map((c) => idComida(modo, c)).filter((id) => !(dia.omitidas || []).includes(id));
+  const excesos = macrosExcedidos(faltante(meta, consumed)).map(({ k, exceso }) => {
+    const m = MACROS.find((x) => x.k === k);
+    const comidaTop = topComidas(dia, plan.comidas, modo, k, 1)[0];
+    return { k, label: m.label, color: ROJO, u: m.u, exceso, tops: topAportes(dia, idsActivos, k),
+      extra: comidaTop ? `más en ${comidaTop.nombre} (${comidaTop.val}${m.u})` : null };
+  });
   const todasCerradas = plan.comidas.every((c) => hechas[idComida(modo, c)]);
   const dif = consumed.k - meta.k;
   return (
@@ -119,6 +128,7 @@ function ResumenDia() {
           );
         })}
       </div>
+      <ExcesoPor items={excesos} />
       {(todasCerradas || !esHoy) && consumed.k > 0 && (
         <div className="t-xs mt-8" style={{ color: dif > 50 ? ROJO : V }}>
           {dif > 50 ? `⚠️ Te pasaste ${dif} kcal` : dif < -50 ? `Cerraste con ${-dif} kcal debajo de la meta` : "✅ Calorías en meta"}

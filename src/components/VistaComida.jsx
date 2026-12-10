@@ -3,13 +3,14 @@
 // 4) "✓ Listo" cierra la comida y pasa a la siguiente.
 import { useState } from "react";
 import { V, Z, N, A, ROJO, alpha } from "../lib/theme.js";
-import { sumar, faltante } from "../lib/macros.js";
-import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio } from "../lib/comidas.js";
+import { sumar, faltante, macrosExcedidos } from "../lib/macros.js";
+import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio, topAportes } from "../lib/comidas.js";
 import { etiquetaDia } from "../lib/fechas.js";
 import { useDia } from "../state/dia.jsx";
 import { ListaIngr, filasConMacros } from "./ListaIngr.jsx";
 import { AgregarExtra } from "./AgregarExtra.jsx";
 import { CalcPollo } from "./CalcPollo.jsx";
+import { ExcesoPor } from "./ui.jsx";
 
 /** Opciones de una comida: las del plan + "Mis platos" guardados para esa comida. */
 export function opcionesDe(c, misPlatos) {
@@ -202,55 +203,37 @@ const MACROS_FALTA = [
 ];
 
 /**
- * Devuelve los 2 ingredientes marcados en esta comida que más aportan al macro excedido.
- * macrosComida = { [key]: { p, c, g, k } } — solo las marcadas en esta comida.
- */
-function topExcesos(macrosComida, macro, n = 2) {
-  return Object.entries(macrosComida)
-    .map(([key, m]) => ({ nombre: key.split("::").pop().split("__").pop(), val: m[macro] || 0 }))
-    .filter((x) => x.val > 0)
-    .sort((a, b) => b.val - a.val)
-    .slice(0, n);
-}
-
-/**
  * Lo que le falta a ESTA comida para completar su plato (plan de la opción elegida − lo que
  * marcaste aquí, extras incluidos). Lo del día completo se ve en la pantalla principal.
- * Si te pasaste: "+X de más" en rojo, con detalle de los ingredientes que más aportan.
+ * Si te pasaste: "+X de más" en rojo y, debajo, qué alimentos lo causan.
  */
 function FaltaComida({ plan, comido, comidaId }) {
   const dia = useDia();
   const f = faltante(plan, comido);
   const completa = comido.k > 0 && f.p <= 2 && f.k <= 25;
   const titulo = f.k < -25 ? "Te pasaste del plato" : completa ? "Plato completo ✓" : "Faltan en este plato";
-
-  // Macros de las filas marcadas en ESTA comida (para el análisis de exceso)
-  const macrosComida = Object.fromEntries(
-    Object.entries(dia.macros).filter(([k]) => k.startsWith(comidaId))
-  );
-
+  const excesos = macrosExcedidos(f).map(({ k, exceso }) => {
+    const m = MACROS_FALTA.find((x) => x.k === k);
+    return { k, label: m.label, color: ROJO, u: m.u, exceso, tops: topAportes(dia, [comidaId], k) };
+  });
   return (
-    <div className="falta-dia" aria-live="polite">
-      <div className="falta-titulo">{titulo}</div>
-      {MACROS_FALTA.map(({ k, label, color, u }) => {
-        const deMas = f[k] < 0;
-        // Pasarse de proteína no es un problema: se muestra en su color, no en rojo.
-        const alerta = deMas && k !== "p";
-        const exceso = deMas ? Math.abs(f[k]) : 0;
-        const tops = alerta && exceso > 5 ? topExcesos(macrosComida, k) : [];
-        return (
-          <div key={k} className="falta-celda">
-            <b style={{ color: alerta ? ROJO : color }}>{deMas ? "+" : ""}{Math.abs(f[k]).toLocaleString("es-PE")}{u}</b>
-            <span>{deMas ? "de más" : label}</span>
-            {tops.length > 0 && (
-              <div className="exceso-culpables" style={{ color: ROJO }}>
-                {tops.map((t) => <span key={t.nombre} className="exceso-culpable">{t.nombre} ({t.val}{u})</span>)}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <>
+      <div className="falta-dia" aria-live="polite">
+        <div className="falta-titulo">{titulo}</div>
+        {MACROS_FALTA.map(({ k, label, color, u }) => {
+          const deMas = f[k] < 0;
+          // Pasarse de proteína no es un problema: se muestra en su color, no en rojo.
+          const alerta = deMas && k !== "p";
+          return (
+            <div key={k} className="falta-celda">
+              <b style={{ color: alerta ? ROJO : color }}>{deMas ? "+" : ""}{Math.abs(f[k]).toLocaleString("es-PE")}{u}</b>
+              <span>{deMas ? "de más" : label}</span>
+            </div>
+          );
+        })}
+      </div>
+      <ExcesoPor items={excesos} />
+    </>
   );
 }
 

@@ -146,3 +146,22 @@ export function Stepper({ value, base, onChange, unidad, ariaLabel, placeholder 
     </span>
   );
 }
+
+/**
+ * "Te pasaste": una línea por macro excedido con los alimentos que más aportan.
+ * items = [{ k, label, color, u, exceso, tops: [{ nombre, val }], extra? }]
+ */
+export function ExcesoPor({ items }) {
+  if (!items.length) return null;
+  return (
+    <div className="exceso-por" role="status">
+      {items.map(({ k, label, color, u, exceso, tops, extra }) => (
+        <div key={k} className="exceso-fila">
+          <b style={{ color }}>{label} +{exceso.toLocaleString("es-PE")}{u}</b>
+          {tops.length > 0 && <span className="exceso-detalle"> · por {tops.map((t) => `${t.nombre} (${t.val}${u})`).join(", ")}</span>}
+          {extra && <span className="exceso-detalle"> · {extra}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}

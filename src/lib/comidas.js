@@ -51,6 +51,31 @@ export function consumidoComida(dia, id) {
   return sumar(claves.map((k) => dia.macros?.[k] || {}));
 }
 
+/** Nombre legible de una clave de fila o extra: "A:c3-Pollo-plato::Arroz blanco cocido" → "Arroz blanco cocido". */
+export const nombreDeClave = (k) => k.split("::").pop();
+
+/**
+ * Alimentos marcados en las comidas `ids` que más aportan a un macro. El mismo alimento en varias
+ * comidas se suma. → [{ nombre, val }] de mayor a menor.
+ */
+export function topAportes(dia, ids, macro, n = 2) {
+  const por = {};
+  for (const k of Object.keys(dia.checked || {})) {
+    if (!dia.checked[k] || !ids.some((id) => perteneceA(k, id))) continue;
+    const val = dia.macros?.[k]?.[macro] || 0;
+    if (val > 0) por[nombreDeClave(k)] = (por[nombreDeClave(k)] || 0) + val;
+  }
+  return Object.entries(por).map(([nombre, val]) => ({ nombre, val: Math.round(val) })).sort((a, b) => b.val - a.val).slice(0, n);
+}
+
+/** Comidas (sin las omitidas) que más aportan a un macro del día. → [{ nombre, val }] de mayor a menor. */
+export function topComidas(dia, comidas, modo, macro, n = 2) {
+  return comidas
+    .filter((c) => !(dia.omitidas || []).includes(idComida(modo, c)))
+    .map((c) => ({ nombre: nombreCorto(c), val: Math.round(consumidoComida(dia, idComida(modo, c))[macro] || 0) }))
+    .filter((x) => x.val > 0).sort((a, b) => b.val - a.val).slice(0, n);
+}
+
 /**
  * Estado de una comida en un día:
  *  "hecha"    → la cerraste con "Listo" y comiste algo

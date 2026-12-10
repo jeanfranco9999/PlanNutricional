@@ -105,3 +105,13 @@ export function perteneceA(clave, id) {
 export function faltante(meta, consumido) {
   return { p: meta.p - consumido.p, c: meta.c - consumido.c, g: meta.g - consumido.g, k: meta.k - consumido.k };
 }
+
+/**
+ * Macros en que te pasaste de la meta (carbos, grasa y, solo si no es por ellos, kcal).
+ * `f` = faltante(meta, consumido) (negativo = de más). → [{ k, exceso }]. La proteína no cuenta.
+ */
+export function macrosExcedidos(f) {
+  const lista = ["c", "g"].filter((k) => f[k] < -5).map((k) => ({ k, exceso: Math.round(-f[k]) }));
+  if (!lista.length && f.k < -25) lista.push({ k: "k", exceso: Math.round(-f.k) });
+  return lista;
+}
