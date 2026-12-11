@@ -10,10 +10,13 @@ export const CERO = Object.freeze({ p: 0, c: 0, g: 0, k: 0 });
 
 /** Suma una lista de objetos macros (los campos faltantes cuentan 0). */
 export function sumar(lista) {
-  return lista.reduce(
+  const t = lista.reduce(
     (t, m) => ({ p: t.p + (m.p || 0), c: t.c + (m.c || 0), g: t.g + (m.g || 0), k: t.k + (m.k || 0) }),
     { ...CERO },
   );
+  // Redondeo a 1 decimal: evita 36.3000000000001 por error de coma flotante.
+  const r = (x) => Math.round(x * 10) / 10;
+  return { p: r(t.p), c: r(t.c), g: r(t.g), k: Math.round(t.k) };
 }
 
 /** Multiplica cada macro por `ratio` y redondea. */

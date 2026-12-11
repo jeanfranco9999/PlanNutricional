@@ -111,7 +111,7 @@ function ResumenDia() {
       <div className="resumen-hero">
         <div>
           <div className="caps">Proteína {consumed.p >= meta.p ? "✓" : "que falta"}</div>
-          <div className="resumen-num" style={{ color: V }}>{Math.max(0, meta.p - consumed.p)}<small>g</small></div>
+          <div className="resumen-num" style={{ color: V }}>{Math.max(0, Math.round((meta.p - consumed.p) * 10) / 10)}<small>g</small></div>
         </div>
         <div>
           <div className="caps">{dif > 0 ? "Kcal de más" : "Kcal que faltan"}</div>

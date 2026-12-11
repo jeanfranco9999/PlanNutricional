@@ -65,7 +65,8 @@ export function eleccionDe(dia, c, id) {
 }
 
 /** Nombre legible de una clave de fila o extra: "A:c3-Pollo-plato::Arroz blanco cocido" → "Arroz blanco cocido". */
-export const nombreDeClave = (k) => k.split("::").pop();
+// Quita el sello de tiempo que llevaban las claves antiguas ("Cereal1797013488719").
+export const nombreDeClave = (k) => k.split("::").pop().replace(/\d{10,}$/, "");
 
 /**
  * Todo lo marcado en la comida `id` en UNA lista: filas del plan (con su cantidad) y extras.

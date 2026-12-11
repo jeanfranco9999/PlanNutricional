@@ -133,3 +133,9 @@ test("extras: agregar de nuevo el mismo producto suma cantidad y macros", () => 
   assert.deepEqual(r.vals, { p: 6, c: 54, g: 0, k: 240 });
   assert.equal(sumarNombre("Pan (2 und)", "Pan (1 und)"), "Pan (3 und)");
 });
+
+import { nombreDeClave } from "../src/lib/comidas.js";
+test("sumar redondea sin ruido de coma flotante y nombreDeClave quita sellos de tiempo", () => {
+  assert.equal(sumar([{ p: 0.1 }, { p: 0.2 }, { p: 143.4 }]).p, 143.7);
+  assert.equal(nombreDeClave("A:c3::extra::foto::Cereal life protein1797013488719"), "Cereal life protein");
+});
