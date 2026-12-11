@@ -26,8 +26,12 @@ src/data/               SOLO datos (sin React). Lo que más se edita.
   catalogo.js             INGREDIENTES_CAT, CATEGORIAS, PARTES_POLLO, COMPLEMENTOS_PROT, SUGERENCIAS_FALTANTES
 src/lib/                Lógica PURA (sin React, testeada)
   macros.js               Todo cálculo de macros
-  comidas.js              idComida/claveComida, horario y comida "de ahora", estadoComida, siguientePendiente,
-                          filasDePlatoPropio ("Mis platos")
+  comidas.js              idComida/claveComida, opcionesDe/eleccionDe (opciones del plan YA ajustadas al tipo de día),
+                          horario y comida "de ahora", estadoComida, siguientePendiente, filasDePlatoPropio ("Mis platos")
+  descanso.js             Día de descanso: mitad de arroz/camote/pan/avena y sin plátano en el batido (opcionParaDia).
+                          Nunca leer `op.plato` crudo en la UI: pasar por opcionesDe(c, misPlatos, dia.act)
+  recomendar.js           historialDeUso(dias) + recomendarDia(): mejor opción por comida pendiente según lo que queda
+                          del día (p/c/g/kcal, gym o descanso) y lo que sueles elegir/sumar
   metas.js                metasEfectivas (defecto + Ajustes), textoPerfil, proteinaPorKg
   fechas.js               fechaISO (hora local), fechaCorta, sumarDias, etiquetaDia ("Hoy"/"Ayer")
   etiqueta.js             Foto de etiqueta → valores por 100 g: preprocesar() (umbral adaptativo) y leerEtiqueta()
@@ -54,6 +58,7 @@ src/components/
                           (por porción "2 piezas = 56 g" o por 100 g) → cuánto comiste en porciones/piezas/gramos
                           → agregar y guardar ⭐. Conversiones en etiqueta.js (aPor100, gramosComidos…)
   Paginas.jsx             Progreso (historial, tocar un día lo abre) y Ajustes (+ reglas de oro)
+  QueComerHoy.jsx        "💡 Qué comer hoy" (Inicio, plegado, solo hoy): recomendación por comida; tocar una la elige
   Sugerencias.jsx · CalcPollo.jsx · Historial.jsx · Ajustes.jsx · ui.jsx (piezas comunes)
 tests/                  macros, estado, plan (coherencia de datos), navegacion (días, comidas, Mis platos),
                         etiqueta (lectura de etiquetas con salidas OCR reales en fixtures/)

@@ -1,0 +1,69 @@
+// "¿Qué como hoy?": para cada comida pendiente, la opción que mejor encaja con lo que te queda del
+// día (gym o descanso) y con lo que sueles elegir. Tocá una para elegirla y abrir esa comida.
+import { useMemo } from "react";
+import { V, Z, N, A } from "../lib/theme.js";
+import { useDia } from "../state/dia.jsx";
+import { PLANES } from "../data/planes.js";
+import { historialDeUso, recomendarDia } from "../lib/recomendar.js";
+import { Desplegable } from "./ui.jsx";
+
+const Macros = ({ m }) => (
+  <span className="rec-macros">
+    <b style={{ color: V }}>{m.p}g P</b> · <span style={{ color: Z }}>{m.c}g C</span> · <span style={{ color: N }}>{m.g}g G</span> · <span style={{ color: A }}>{m.k} kcal</span>
+  </span>
+);
+
+export function QueComerHoy({ ir }) {
+  const dia = useDia();
+  const recs = useMemo(() => {
+    const uso = historialDeUso(dia.dias, PLANES);
+    return recomendarDia({ comidas: dia.plan.comidas, modo: dia.modo, dia, meta: dia.meta, consumed: dia.consumed, uso });
+  }, [dia]);
+  if (!dia.esHoy || !recs.length) return null;
+
+  const ahora = recs.find((r) => r.i === dia.actualIdx) || recs[0];
+  const top = ahora.opciones[0];
+  const conHistorial = recs.some((r) => r.opciones.some((o) => o.total >= 3));
+
+  function usar(r, label) {
+    dia.setEleccion(r.id, [label]);
+    ir(`/comida/${r.i}`);
+  }
+
+  return (
+    <section className="mt-10">
+      <Desplegable titulo={`💡 Qué comer hoy · ${ahora.nombre}: ${top.emoji} ${top.label}`} color={V}>
+        <div className="t-xs muted mb-8">
+          {dia.act === "rest" ? "🛌 Día de descanso" : "🏋️ Día de gym"} · lo que te queda: {Math.round(Math.max(0, dia.meta.p - dia.consumed.p))}g P · {Math.max(0, dia.meta.k - dia.consumed.k)} kcal.
+          {conHistorial ? " Ordenado por lo que te encaja y lo que sueles comer." : " Todavía hay poco historial: por ahora sale solo por lo que te encaja."}
+        </div>
+        <div className="stack">
+          {recs.map((r) => (
+            <div key={r.id} className="rec-comida">
+              <div className="rec-head">
+                <b>{r.nombre}</b>
+                <span className="t-xs muted"> · {r.hora} · te toca ~{r.objetivo.p}g P · {r.objetivo.k} kcal</span>
+              </div>
+              {r.opciones.map((o, n) => (
+                <button key={o.label} className={"rec-op" + (n === 0 ? " is-top" : "")} onClick={() => usar(r, o.label)}>
+                  <span className="rec-emoji">{o.emoji}</span>
+                  <span className="grow">
+                    <span className="rec-nombre">{o.label}{n === 0 && <span className="rec-tag"> · mejor opción</span>}</span>
+                    <Macros m={o.macros} />
+                    {o.solesElegirla && <span className="t-xs muted"> Sueles elegirla ({o.veces} de {o.total} veces)</span>}
+                  </span>
+                  <span aria-hidden>›</span>
+                </button>
+              ))}
+              {r.extras.length > 0 && (
+                <div className="t-xs muted rec-extras">
+                  Sueles sumar: {r.extras.map((e) => `${e.nombre} (${e.veces}×)`).join(" · ")}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </Desplegable>
+    </section>
+  );
+}

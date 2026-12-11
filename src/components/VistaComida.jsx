@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { V, Z, N, A, ROJO, alpha } from "../lib/theme.js";
 import { sumar, faltante, macrosExcedidos } from "../lib/macros.js";
-import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio, topAportes } from "../lib/comidas.js";
+import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio, topAportes, opcionesDe, eleccionDe } from "../lib/comidas.js";
 import { etiquetaDia } from "../lib/fechas.js";
 import { useDia } from "../state/dia.jsx";
 import { ListaIngr, filasConMacros } from "./ListaIngr.jsx";
@@ -12,20 +12,8 @@ import { AgregarExtra } from "./AgregarExtra.jsx";
 import { CalcPollo } from "./CalcPollo.jsx";
 import { ExcesoPor } from "./ui.jsx";
 
-/** Opciones de una comida: las del plan + "Mis platos" guardados para esa comida. */
-export function opcionesDe(c, misPlatos) {
-  return [...c.opciones, ...((misPlatos || {})[claveComida(c)] || [])];
-}
-
 /** Nombre visible de una opción ("⭐ Mi almuerzo" se muestra como "Mi almuerzo" junto a su ⭐). */
 export const nombreOpcion = (o) => (o.propio ? o.label.replace(/^⭐\s*/, "") : o.label);
-
-/** Labels elegidos en una comida (por defecto la primera opción). */
-export function eleccionDe(dia, c, id) {
-  const opts = opcionesDe(c, dia.misPlatos).map((o) => o.label);
-  const elegidas = (dia.eleccion?.[id] || []).filter((l) => opts.includes(l));
-  return elegidas.length ? elegidas : [opts[0]];
-}
 
 export function VistaComida({ idx, ir }) {
   const dia = useDia();
@@ -36,7 +24,7 @@ export function VistaComida({ idx, ir }) {
   const id = idComida(dia.modo, c);
   const omitidas = dia.omitidas || [];
   const omitida = omitidas.includes(id);
-  const opciones = opcionesDe(c, dia.misPlatos);
+  const opciones = opcionesDe(c, dia.misPlatos, dia.act);
   const elegidas = eleccionDe(dia, c, id);
   const multiple = !!c.esDesayuno;
   const ops = opciones.filter((o) => elegidas.includes(o.label));

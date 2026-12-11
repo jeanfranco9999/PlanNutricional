@@ -499,3 +499,14 @@ button.hist-row:hover { background: var(--bg4); }
 
 /* Las pantallas son de una columna: en escritorio se centran con un ancho cómodo. */
 .screen .container { max-width: 760px; }
+
+/* Qué comer hoy (Inicio) */
+.rec-comida { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg4); }
+.rec-head { font-size: var(--fs-md); color: var(--fg2); }
+.rec-op { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); text-align: left; cursor: pointer; color: var(--fg2); }
+.rec-op.is-top { border-color: rgba(157,188,110,.5); background: rgba(157,188,110,.08); }
+.rec-emoji { font-size: 22px; }
+.rec-nombre { display: block; font-size: var(--fs-base); font-weight: 600; color: var(--fg); }
+.rec-tag { color: var(--green); font-size: var(--fs-xs); font-weight: 600; }
+.rec-macros { display: block; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.rec-extras { padding: 2px 2px 0; }

@@ -1,5 +1,6 @@
 // Utilidades sobre las comidas de un plan: ids, horario, estado y "Mis platos". Puro y testeado.
 import { sumar, perteneceA, parseCantidad, unidadFila } from "./macros.js";
+import { opcionParaDia } from "./descanso.js";
 
 /** Id de una comida con el plan como prefijo: "A:c3" (o "A:d1" para desayunos combinables). */
 export function idComida(modo, c) {
@@ -49,6 +50,18 @@ export function horaCorta(c) {
 export function consumidoComida(dia, id) {
   const claves = Object.keys(dia.checked || {}).filter((k) => dia.checked[k] && perteneceA(k, id));
   return sumar(claves.map((k) => dia.macros?.[k] || {}));
+}
+
+/** Opciones de una comida: las del plan (ajustadas al tipo de día `act`) + "Mis platos" guardados para esa comida. */
+export function opcionesDe(c, misPlatos, act = "gym") {
+  return [...c.opciones.map((o) => opcionParaDia(o, act)), ...((misPlatos || {})[claveComida(c)] || [])];
+}
+
+/** Labels elegidos en una comida (por defecto la primera opción). */
+export function eleccionDe(dia, c, id) {
+  const opts = opcionesDe(c, dia.misPlatos, dia.act).map((o) => o.label);
+  const elegidas = (dia.eleccion?.[id] || []).filter((l) => opts.includes(l));
+  return elegidas.length ? elegidas : [opts[0]];
 }
 
 /** Nombre legible de una clave de fila o extra: "A:c3-Pollo-plato::Arroz blanco cocido" → "Arroz blanco cocido". */

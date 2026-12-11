@@ -2,13 +2,14 @@
 // la lista de comidas (cada una abre su propia pantalla) y, plegado, "¿qué como?".
 import { V, Z, N, A, ROJO, LILA } from "../lib/theme.js";
 import { etiquetaDia, fechaCorta, sumarDias } from "../lib/fechas.js";
-import { idComida, nombreCorto, horaCorta, consumidoComida, estadoComida, siguientePendiente, topAportes, topComidas } from "../lib/comidas.js";
+import { idComida, nombreCorto, horaCorta, consumidoComida, estadoComida, siguientePendiente, topAportes, topComidas, opcionesDe, eleccionDe } from "../lib/comidas.js";
 import { PLANES } from "../data/planes.js";
 import { useDia } from "../state/dia.jsx";
 import { Barra, Segmentado, Desplegable, ExcesoPor } from "./ui.jsx";
 import { faltante, macrosExcedidos } from "../lib/macros.js";
 import { SugerenciasFalta } from "./Sugerencias.jsx";
-import { eleccionDe, opcionesDe, nombreOpcion } from "./VistaComida.jsx";
+import { QueComerHoy } from "./QueComerHoy.jsx";
+import { nombreOpcion } from "./VistaComida.jsx";
 
 const MACROS = [
   { k: "p", label: "Proteína", color: V, u: "g" },
@@ -70,6 +71,7 @@ export function Inicio({ ir }) {
               </div>
             </section>
 
+            <QueComerHoy ir={ir} />
             <QueComer />
           </>
         )}
@@ -148,8 +150,8 @@ function ConfigDia() {
         opciones={[{ key: "gym", label: "🏋️ Gym", color: Z }, { key: "rest", label: "🛌 Descanso", color: LILA }]} />
       {act === "rest" && (
         <div className="hint-descanso">
-          🛌 Día de descanso: comé <b>la mitad</b> de arroz, camote, pan y avena, y sin plátano en el batido
-          (≈ −400 kcal). La proteína, igual.
+          🛌 Día de descanso: las comidas ya vienen con <b>la mitad</b> de arroz, camote, pan y avena, y sin plátano
+          en el batido (≈ −400 kcal). La proteína, igual. Lo que ya marcaste no cambia.
         </div>
       )}
     </div>
@@ -164,7 +166,7 @@ function FilaComida({ c, i, ir }) {
   const comido = consumidoComida(dia, id);
   const ahora = dia.esHoy && i === dia.actualIdx && est !== "hecha" && est !== "saltada" && !omitida;
   const elegidas = eleccionDe(dia, c, id);
-  const opciones = opcionesDe(c, dia.misPlatos).filter((o) => elegidas.includes(o.label));
+  const opciones = opcionesDe(c, dia.misPlatos, dia.act).filter((o) => elegidas.includes(o.label));
   const icono = omitida ? "✕" : { hecha: "✓", saltada: "–", "en-curso": "…", pendiente: String(i + 1) }[est];
   return (
     <button
