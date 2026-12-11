@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { ajustarFila, opcionParaDia, escalarCantidad } from "../src/lib/descanso.js";
 import { opcionesDe, idComida } from "../src/lib/comidas.js";
 import { sumar } from "../src/lib/macros.js";
-import { historialDeUso, recomendarDia } from "../src/lib/recomendar.js";
+import { historialDeUso, recomendarDia, recomendarBebidas } from "../src/lib/recomendar.js";
 import { PLANES } from "../src/data/planes.js";
+import { INGREDIENTES_CAT, CATEGORIAS } from "../src/data/catalogo.js";
 
 test("escalarCantidad escala todos los números del texto", () => {
   assert.equal(escalarCantidad("100 g", 0.5), "50 g");
@@ -81,4 +82,18 @@ test("recomendarDia: el historial desempata y los extras habituales aparecen si 
   assert.equal(con.opciones[0].label, peor);
   assert.equal(con.opciones[0].solesElegirla, true);
   assert.equal(con.extras[0].nombre, "Palta (30g)");
+});
+
+test("catálogo de bebidas: cada una se cuenta por vaso y todas las categorías tienen pestaña", () => {
+  for (const b of INGREDIENTES_CAT.bebida) assert.ok(b.porUnidad === 250 && b.nombreUnidad === "vaso", b.label);
+  assert.deepEqual(CATEGORIAS.map((c) => c.key).sort(), Object.keys(INGREDIENTES_CAT).sort());
+});
+
+test("recomendarBebidas: con proteína pendiente prioriza las proteicas y siempre hay una casi sin calorías", () => {
+  const r = recomendarBebidas(INGREDIENTES_CAT.bebida, { p: 60, k: 900 });
+  assert.ok(r.length <= 4 && r.length >= 2);
+  assert.equal(r[0].label, "Whey con agua (1 scoop)");              // más proteína por kcal
+  assert.ok(r.at(-1).macros.k <= 15);                                // la liviana va al final
+  const justo = recomendarBebidas(INGREDIENTES_CAT.bebida, { p: 0, k: 100 });
+  assert.ok(justo.every((b) => b.macros.k <= 60));                   // con pocas kcal, solo las livianas
 });

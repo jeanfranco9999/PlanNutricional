@@ -4,7 +4,8 @@ import { useMemo } from "react";
 import { V, Z, N, A } from "../lib/theme.js";
 import { useDia } from "../state/dia.jsx";
 import { PLANES } from "../data/planes.js";
-import { historialDeUso, recomendarDia } from "../lib/recomendar.js";
+import { historialDeUso, recomendarDia, recomendarBebidas } from "../lib/recomendar.js";
+import { INGREDIENTES_CAT } from "../data/catalogo.js";
 import { Desplegable } from "./ui.jsx";
 
 const Macros = ({ m }) => (
@@ -24,6 +25,13 @@ export function QueComerHoy({ ir }) {
   const ahora = recs.find((r) => r.i === dia.actualIdx) || recs[0];
   const top = ahora.opciones[0];
   const conHistorial = recs.some((r) => r.opciones.some((o) => o.total >= 3));
+
+  const restante = { p: Math.max(0, dia.meta.p - dia.consumed.p), k: Math.max(0, dia.meta.k - dia.consumed.k) };
+  const bebidas = recomendarBebidas(INGREDIENTES_CAT.bebida, restante);
+  /** Suma un vaso de la bebida a la comida de ahora (queda en "Lo que llevás"). */
+  function tomar(b) {
+    dia.addExtra(`${ahora.id}::extra::${b.label}`, `${b.label} (1 ${b.nombreUnidad})`, b.macros);
+  }
 
   function usar(r, label) {
     dia.setEleccion(r.id, [label]);
@@ -62,6 +70,20 @@ export function QueComerHoy({ ir }) {
               )}
             </div>
           ))}
+        </div>
+        <div className="rec-comida mt-8">
+          <div className="rec-head"><b>🥤 Para tomar</b><span className="t-xs muted"> · sin jugo · por vaso de 250 ml</span></div>
+          {bebidas.map((b) => (
+            <div key={b.label} className="rec-op">
+              <span className="rec-emoji">{b.emoji}</span>
+              <span className="grow">
+                <span className="rec-nombre">{b.label}</span>
+                <Macros m={b.macros} />
+              </span>
+              <button className="btn-add producto-btn" onClick={() => tomar(b)} aria-label={`Sumar ${b.label} a ${ahora.nombre}`}>＋</button>
+            </div>
+          ))}
+          <div className="t-xs muted rec-extras">＋ lo suma a {ahora.nombre}. En “Agregá algo más → 🥤 Bebida” elegís más y la cantidad.</div>
         </div>
       </Desplegable>
     </section>

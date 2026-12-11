@@ -36,6 +36,19 @@ export const INGREDIENTES_CAT = {
     { label:"Palta",                  emoji:"🥑", p:2,  c:9,  g:15,  k:160 },
     { label:"Mantequilla de maní",    emoji:"🥜", p:25, c:20, g:50,  k:597 },
   ],
+  // Bebidas sin fruta ni jugo. Macros APROXIMADOS por 100 ml; se cuentan en vasos de 250 ml (porUnidad:250).
+  bebida: [
+    { label:"Limonada sin azúcar",             emoji:"🍋", p:0,   c:1.2, g:0,   k:5,  porUnidad:250, nombreUnidad:"vaso" },
+    { label:"Chicha morada sin azúcar",        emoji:"🍇", p:0,   c:2.5, g:0,   k:10, porUnidad:250, nombreUnidad:"vaso" },
+    { label:"Emoliente sin azúcar",            emoji:"🌿", p:0,   c:2,   g:0,   k:8,  porUnidad:250, nombreUnidad:"vaso" },
+    { label:"Té, infusión o café negro",       emoji:"☕", p:0,   c:0,   g:0,   k:1,  porUnidad:250, nombreUnidad:"vaso" },
+    { label:"Leche descremada",                emoji:"🥛", p:3.4, c:5,   g:0.1, k:35, porUnidad:250, nombreUnidad:"vaso" },
+    { label:"Café con leche descremada",       emoji:"☕", p:2.7, c:4,   g:0.1, k:28, porUnidad:250, nombreUnidad:"vaso" },
+    { label:"Bebida de avena con agua",        emoji:"🥣", p:1.6, c:8,   g:0.8, k:46, porUnidad:250, nombreUnidad:"vaso" }, // 30 g de avena por vaso
+    { label:"Bebida de avena con leche desc.", emoji:"🥣", p:3.3, c:10.5, g:0.9, k:63, porUnidad:250, nombreUnidad:"vaso" }, // 30 g avena + 125 ml leche desc.
+    { label:"Batido de Quark con cacao y agua",emoji:"🍫", p:7.6, c:2.8, g:0.4, k:45, porUnidad:250, nombreUnidad:"vaso" }, // 150 g Quark + 5 g cacao
+    { label:"Whey con agua (1 scoop)",         emoji:"💪", p:9.6, c:0.8, g:0.6, k:48, porUnidad:250, nombreUnidad:"vaso" }, // scoop de 30 g
+  ],
 };
 
 /** Pestañas de categoría que usan los selectores de ingredientes. */
@@ -44,6 +57,7 @@ export const CATEGORIAS = [
   { key:"carbo",    label:"Carbo",    emoji:"🍚", defecto:200 },
   { key:"verdura",  label:"Verdura",  emoji:"🥗", defecto:100 },
   { key:"grasa",    label:"Grasa",    emoji:"🫒", defecto:20 },
+  { key:"bebida",   label:"Bebida",   emoji:"🥤", defecto:250 },
 ];
 
 /** Partes del pollo para la calculadora "¿No tenés pechuga?". Por 100 g. */

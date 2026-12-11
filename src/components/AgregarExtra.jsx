@@ -228,7 +228,7 @@ function Contenido({ comidaId, extras }) {
 
   function addIng(ing) {
     const cant = cantDe(ing);
-    const nombre = ing.label + (ing.porUnidad ? ` (${cant} und)` : ` (${cant}g)`);
+    const nombre = ing.label + (ing.porUnidad ? ` (${cant} ${ing.nombreUnidad || "und"})` : ` (${cant}g)`);
     dia.addExtra(comidaId + "::extra::" + ing.label, nombre, porCantidad(ing, cant));
   }
 
@@ -372,8 +372,8 @@ function Contenido({ comidaId, extras }) {
                 <div className="tile-title mb-4">{ing.emoji} {ing.label}</div>
                 <div className="mb-4">
                   <InputCantidad
-                    value={cants[ing.label] ?? cantDefecto(ing)} unidad={ing.porUnidad ? "und" : "g"}
-                    min={ing.porUnidad ? 1 : 10} ariaLabel={"Cantidad de " + ing.label}
+                    value={cants[ing.label] ?? cantDefecto(ing)} unidad={ing.porUnidad ? (ing.nombreUnidad || "und") : "g"}
+                    min={ing.nombreUnidad ? 0.5 : ing.porUnidad ? 1 : 10} step={ing.nombreUnidad ? 0.5 : undefined} ariaLabel={"Cantidad de " + ing.label}
                     onChange={(v) => setCants((p) => ({ ...p, [ing.label]: v }))}
                   />
                 </div>

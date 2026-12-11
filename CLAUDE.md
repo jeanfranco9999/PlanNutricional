@@ -23,7 +23,7 @@ src/app.jsx             Enrutado por hash (#/ · #/comida/N · #/progreso · #/a
 src/data/               SOLO datos (sin React). Lo que más se edita.
   planA.js / planB.js     Comidas de cada plan
   planes.js               PLANES, METAS por defecto, PERFIL_DEFECTO, REGLAS_DE_ORO
-  catalogo.js             INGREDIENTES_CAT, CATEGORIAS, PARTES_POLLO, COMPLEMENTOS_PROT, SUGERENCIAS_FALTANTES
+  catalogo.js             INGREDIENTES_CAT (incl. `bebida`, por vaso de 250 ml), CATEGORIAS, PARTES_POLLO, COMPLEMENTOS_PROT, SUGERENCIAS_FALTANTES
 src/lib/                Lógica PURA (sin React, testeada)
   macros.js               Todo cálculo de macros
   comidas.js              idComida/claveComida, opcionesDe/eleccionDe (opciones del plan YA ajustadas al tipo de día),

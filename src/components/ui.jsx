@@ -92,12 +92,12 @@ export function CabeceraComida({ c, kcal, omitida = false, onOmitir }) {
 }
 
 /** Input numérico de cantidad + unidad. Selecciona todo al enfocar. */
-export function InputCantidad({ value, onChange, unidad, placeholder, ariaLabel, min = 0, className = "" }) {
+export function InputCantidad({ value, onChange, unidad, placeholder, ariaLabel, min = 0, step, className = "" }) {
   return (
     <span className="row" style={{ gap: 3 }}>
       <input
         type="number" inputMode="decimal" className={"num-input " + className}
-        min={min} step={unidad === "und" ? 1 : 10} value={value} placeholder={placeholder}
+        min={min} step={step ?? (unidad === "g" || unidad === "ml" ? 10 : 1)} value={value} placeholder={placeholder}
         aria-label={ariaLabel}
         onFocus={(e) => e.target.select()}
         onChange={(e) => onChange(e.target.value)}
