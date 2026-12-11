@@ -8,6 +8,7 @@ import { lsGet, lsSet } from "../lib/storage.js";
 import { Desplegable, TabsCategoria, InputCantidad, Segmentado } from "./ui.jsx";
 import { FotoEtiqueta } from "./FotoEtiqueta.jsx";
 import { MisProductos } from "./MisProductos.jsx";
+import { TilesBebida } from "./TilesBebida.jsx";
 
 const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
 const CAMPOS_LIBRE = [["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
@@ -228,7 +229,7 @@ function Contenido({ comidaId, extras }) {
 
   function addIng(ing) {
     const cant = cantDe(ing);
-    const nombre = ing.label + (ing.porUnidad ? ` (${cant} ${ing.nombreUnidad || "und"})` : ` (${cant}g)`);
+    const nombre = ing.label + (ing.porUnidad ? ` (${cant} und)` : ` (${cant}g)`);
     dia.addExtra(comidaId + "::extra::" + ing.label, nombre, porCantidad(ing, cant));
   }
 
@@ -363,22 +364,23 @@ function Contenido({ comidaId, extras }) {
 
           <button className="btn-primary" onClick={addLibre} disabled={!form.nombre.trim()}>＋ Agregar al tracker</button>
         </div>
+      ) : catTab === "bebida" ? (
+        <TilesBebida comidaId={comidaId} />
       ) : (
         <div className="grid-auto">
           {INGREDIENTES_CAT[catTab].map((ing) => {
             const m = porCantidad(ing, cantDe(ing));
             return (
               <div key={ing.label} className="tile">
-                <div className="tile-title mb-4">{ing.emoji} {ing.label}{ing.favorita && <span className="rec-tag"> ⭐ favorita</span>}</div>
+                <div className="tile-title mb-4">{ing.emoji} {ing.label}</div>
                 <div className="mb-4">
                   <InputCantidad
-                    value={cants[ing.label] ?? cantDefecto(ing)} unidad={ing.porUnidad ? (ing.nombreUnidad || "und") : "g"}
-                    min={ing.nombreUnidad ? 0.5 : ing.porUnidad ? 1 : 10} step={ing.nombreUnidad ? 0.5 : undefined} ariaLabel={"Cantidad de " + ing.label}
+                    value={cants[ing.label] ?? cantDefecto(ing)} unidad={ing.porUnidad ? "und" : "g"}
+                    min={ing.porUnidad ? 1 : 10} ariaLabel={"Cantidad de " + ing.label}
                     onChange={(v) => setCants((p) => ({ ...p, [ing.label]: v }))}
                   />
                 </div>
                 <div className="tile-sub mb-6">{m.p}g P · {m.k} kcal</div>
-                {ing.receta && <div className="t-xs soft mb-6 tile-receta">🧾 {ing.receta}</div>}
                 <button className="btn-add" onClick={() => addIng(ing)}>＋ Agregar</button>
               </div>
             );

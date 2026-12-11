@@ -522,3 +522,6 @@ button.hist-row:hover { background: var(--bg4); }
 .llevas-macros { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rec-receta { display: block; margin-top: 2px; line-height: 1.35; }
 .tile-receta { line-height: 1.35; overflow-wrap: anywhere; }
+.tile-bebida { width: 100%; }
+.bebida-ing { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--border2); }
+.bebida-ing:first-of-type { border-top: none; }

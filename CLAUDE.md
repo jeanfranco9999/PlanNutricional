@@ -23,7 +23,7 @@ src/app.jsx             Enrutado por hash (#/ · #/comida/N · #/progreso · #/a
 src/data/               SOLO datos (sin React). Lo que más se edita.
   planA.js / planB.js     Comidas de cada plan
   planes.js               PLANES, METAS por defecto, PERFIL_DEFECTO, REGLAS_DE_ORO
-  catalogo.js             INGREDIENTES_CAT (incl. `bebida`, por vaso de 250 ml), CATEGORIAS, PARTES_POLLO, COMPLEMENTOS_PROT, SUGERENCIAS_FALTANTES
+  catalogo.js             INGREDIENTES_CAT, BEBIDAS (recetas con ingredientes editables) + BASE_BEBIDAS, CATEGORIAS, PARTES_POLLO, COMPLEMENTOS_PROT, SUGERENCIAS_FALTANTES
 src/lib/                Lógica PURA (sin React, testeada)
   macros.js               Todo cálculo de macros
   comidas.js              idComida/claveComida, opcionesDe/eleccionDe (opciones del plan YA ajustadas al tipo de día),
@@ -32,6 +32,7 @@ src/lib/                Lógica PURA (sin React, testeada)
                           Nunca leer `op.plato` crudo en la UI: pasar por opcionesDe(c, misPlatos, dia.act)
   recomendar.js           historialDeUso(dias) + recomendarDia(): mejor opción por comida pendiente según lo que queda
                           del día (p/c/g/kcal, gym o descanso) y lo que sueles elegir/sumar
+  bebidas.js              Bebidas = recetas con ingredientes editables: macrosBebida(b, cants), textoReceta, claveBebida
   metas.js                metasEfectivas (defecto + Ajustes), textoPerfil, proteinaPorKg
   fechas.js               fechaISO (hora local), fechaCorta, sumarDias, etiquetaDia ("Hoy"/"Ayer")
   etiqueta.js             Foto de etiqueta → valores por 100 g: preprocesar() (umbral adaptativo) y leerEtiqueta()
@@ -56,6 +57,7 @@ src/components/
                           No lista lo ya marcado: eso vive solo en "Lo que llevás".
                           Productos guardados en localStorage `plannut_ingredientes_custom`:
                           [{ nombre, p, c, g, k (por 100 g), porcion?: { g, cant, unidad } }]
+  TilesBebida.jsx         Pestaña "🥤 Bebida": cada bebida con sus ingredientes editables (avena, leche, agua…) y macros en vivo
   MisProductos.jsx        Lista de productos guardados: agregar con un toque en porciones/piezas/g, borrar
   FotoEtiqueta.jsx        Tomar/elegir foto (o escribir la etiqueta a mano) → revisar TAL COMO VIENE en el paquete
                           (por porción "2 piezas = 56 g" o por 100 g) → cuánto comiste en porciones/piezas/gramos

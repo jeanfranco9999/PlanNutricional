@@ -6,7 +6,8 @@ import { opcionesDe, idComida } from "../src/lib/comidas.js";
 import { sumar } from "../src/lib/macros.js";
 import { historialDeUso, recomendarDia, recomendarBebidas } from "../src/lib/recomendar.js";
 import { PLANES } from "../src/data/planes.js";
-import { INGREDIENTES_CAT, CATEGORIAS } from "../src/data/catalogo.js";
+import { INGREDIENTES_CAT, CATEGORIAS, BEBIDAS, BASE_BEBIDAS } from "../src/data/catalogo.js";
+import { macrosBebida, lineasBebida, textoReceta, modificada, claveBebida } from "../src/lib/bebidas.js";
 
 test("escalarCantidad escala todos los números del texto", () => {
   assert.equal(escalarCantidad("100 g", 0.5), "50 g");
@@ -84,24 +85,41 @@ test("recomendarDia: el historial desempata y los extras habituales aparecen si 
   assert.equal(con.extras[0].nombre, "Palta (30g)");
 });
 
-test("catálogo de bebidas: cada una se cuenta por vaso y todas las categorías tienen pestaña", () => {
-  for (const b of INGREDIENTES_CAT.bebida) {
-    assert.ok(b.porUnidad === 250 && b.nombreUnidad === "vaso", b.label);
-    assert.ok(/\d/.test(b.receta), `${b.label}: la receta debe traer cantidades`);
-  }
-  assert.equal(INGREDIENTES_CAT.bebida.filter((b) => b.favorita).length, 1);
-  assert.equal(INGREDIENTES_CAT.bebida[0].favorita, true);
-  assert.deepEqual(CATEGORIAS.map((c) => c.key).sort(), Object.keys(INGREDIENTES_CAT).sort());
+test("bebidas: todos los ingredientes existen en la base y la favorita es única y va primera", () => {
+  for (const b of BEBIDAS) for (const i of b.ingredientes) assert.ok(BASE_BEBIDAS[i.ing], `${b.label}: falta ${i.ing}`);
+  assert.equal(BEBIDAS.filter((b) => b.favorita).length, 1);
+  assert.equal(BEBIDAS[0].favorita, true);
+  // "bebida" es pestaña pero sus datos son recetas: el resto de pestañas sí están en INGREDIENTES_CAT
+  assert.deepEqual(CATEGORIAS.map((c) => c.key).filter((k) => k !== "bebida").sort(), Object.keys(INGREDIENTES_CAT).sort());
+});
+
+test("macrosBebida: receta base y cantidades personalizadas", () => {
+  const fav = BEBIDAS[0];
+  assert.deepEqual(macrosBebida(fav), { p: 7.3, c: 26.5, g: 1.6, k: 158 }); // 30 g avena + 125 ml leche desc.
+  const mas = macrosBebida(fav, { "Avena cruda": 50, "Leche descremada": 200 });
+  assert.ok(mas.k > 158 && mas.p > 7.3);
+  assert.deepEqual(macrosBebida(fav, { "Avena cruda": 0, "Leche descremada": 0, Agua: 0 }), { p: 0, c: 0, g: 0, k: 0 });
+  assert.equal(macrosBebida(fav, { Agua: 500 }).k, 158);                   // el agua no suma
+  assert.equal(modificada(fav, {}), false);
+  assert.equal(modificada(fav, { "Avena cruda": 40 }), true);
+  assert.equal(textoReceta(fav), "30 g avena cruda + 125 ml leche descremada + 125 ml agua");
+  assert.equal(textoReceta(fav, { "Avena cruda": 40 }, false), "40 g avena cruda + 125 ml leche descremada");
+  assert.equal(lineasBebida(fav, { "Avena cruda": "" })[0].cant, 30);       // vacío = receta base
+});
+
+test("claveBebida: una segunda igual en la misma comida no pisa la primera", () => {
+  assert.equal(claveBebida([], "A:c1", "Whey"), "A:c1::extra::Whey");
+  assert.equal(claveBebida([{ key: "A:c1::extra::Whey" }], "A:c1", "Whey"), "A:c1::extra::Whey (2)");
 });
 
 test("recomendarBebidas: con proteína pendiente prioriza las proteicas y siempre hay una casi sin calorías", () => {
-  const r = recomendarBebidas(INGREDIENTES_CAT.bebida, { p: 60, k: 900 });
+  const r = recomendarBebidas(BEBIDAS, { p: 60, k: 900 });
   assert.ok(r.length <= 4 && r.length >= 2);
   assert.equal(r[0].label, "Bebida de avena con leche descremada"); // la favorita siempre primero
   assert.equal(r[0].favorita, true);
-  assert.equal(r[1].label, "Whey con agua (1 scoop)");              // luego, más proteína por kcal
+  assert.equal(r[1].label, "Whey con agua");                        // luego, más proteína por kcal
   assert.equal(new Set(r.map((b) => b.label)).size, r.length);      // sin repetidas
   assert.ok(r.at(-1).macros.k <= 15);                                // la liviana va al final
-  const justo = recomendarBebidas(INGREDIENTES_CAT.bebida, { p: 0, k: 100 });
+  const justo = recomendarBebidas(BEBIDAS, { p: 0, k: 100 });
   assert.ok(justo.filter((b) => !b.favorita).every((b) => b.macros.k <= 60)); // con pocas kcal, solo las livianas (salvo la favorita)
 });
