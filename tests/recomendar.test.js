@@ -89,14 +89,19 @@ test("catálogo de bebidas: cada una se cuenta por vaso y todas las categorías 
     assert.ok(b.porUnidad === 250 && b.nombreUnidad === "vaso", b.label);
     assert.ok(/\d/.test(b.receta), `${b.label}: la receta debe traer cantidades`);
   }
+  assert.equal(INGREDIENTES_CAT.bebida.filter((b) => b.favorita).length, 1);
+  assert.equal(INGREDIENTES_CAT.bebida[0].favorita, true);
   assert.deepEqual(CATEGORIAS.map((c) => c.key).sort(), Object.keys(INGREDIENTES_CAT).sort());
 });
 
 test("recomendarBebidas: con proteína pendiente prioriza las proteicas y siempre hay una casi sin calorías", () => {
   const r = recomendarBebidas(INGREDIENTES_CAT.bebida, { p: 60, k: 900 });
   assert.ok(r.length <= 4 && r.length >= 2);
-  assert.equal(r[0].label, "Whey con agua (1 scoop)");              // más proteína por kcal
+  assert.equal(r[0].label, "Bebida de avena con leche descremada"); // la favorita siempre primero
+  assert.equal(r[0].favorita, true);
+  assert.equal(r[1].label, "Whey con agua (1 scoop)");              // luego, más proteína por kcal
+  assert.equal(new Set(r.map((b) => b.label)).size, r.length);      // sin repetidas
   assert.ok(r.at(-1).macros.k <= 15);                                // la liviana va al final
   const justo = recomendarBebidas(INGREDIENTES_CAT.bebida, { p: 0, k: 100 });
-  assert.ok(justo.every((b) => b.macros.k <= 60));                   // con pocas kcal, solo las livianas
+  assert.ok(justo.filter((b) => !b.favorita).every((b) => b.macros.k <= 60)); // con pocas kcal, solo las livianas (salvo la favorita)
 });

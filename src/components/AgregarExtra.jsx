@@ -369,7 +369,7 @@ function Contenido({ comidaId, extras }) {
             const m = porCantidad(ing, cantDe(ing));
             return (
               <div key={ing.label} className="tile">
-                <div className="tile-title mb-4">{ing.emoji} {ing.label}</div>
+                <div className="tile-title mb-4">{ing.emoji} {ing.label}{ing.favorita && <span className="rec-tag"> ⭐ favorita</span>}</div>
                 <div className="mb-4">
                   <InputCantidad
                     value={cants[ing.label] ?? cantDefecto(ing)} unidad={ing.porUnidad ? (ing.nombreUnidad || "und") : "g"}

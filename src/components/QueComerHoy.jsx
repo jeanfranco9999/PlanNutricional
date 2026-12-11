@@ -77,7 +77,7 @@ export function QueComerHoy({ ir }) {
             <div key={b.label} className="rec-op">
               <span className="rec-emoji">{b.emoji}</span>
               <span className="grow">
-                <span className="rec-nombre">{b.label}</span>
+                <span className="rec-nombre">{b.label}{b.favorita && <span className="rec-tag"> · ⭐ tu favorita</span>}</span>
                 <Macros m={b.macros} />
                 {b.receta && <span className="t-xs soft rec-receta">🧾 {b.receta}</span>}
               </span>

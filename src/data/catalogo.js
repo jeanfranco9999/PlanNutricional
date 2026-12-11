@@ -37,8 +37,10 @@ export const INGREDIENTES_CAT = {
     { label:"Mantequilla de maní",    emoji:"🥜", p:25, c:20, g:50,  k:597 },
   ],
   // Bebidas sin fruta ni jugo. Macros APROXIMADOS por 100 ml; se cuentan en vasos de 250 ml (porUnidad:250).
+  // `favorita:true` = la bebida preferida del usuario: va primera en "Para tomar" y en la pestaña.
   // `receta` = qué poner (con cantidades) para UN vaso; los macros están calculados con esa receta.
   bebida: [
+    { label:"Bebida de avena con leche descremada", emoji:"🥣", p:3.3, c:10.5, g:0.9, k:63, porUnidad:250, nombreUnidad:"vaso", favorita:true, receta:"30 g de avena cruda (⅓ de taza) + 125 ml de leche descremada + 125 ml de agua; hervir 5 min y licuar" }, // 30 g avena + 125 ml leche desc.
     { label:"Limonada sin azúcar",             emoji:"🍋", p:0,   c:1.2, g:0,   k:5,  porUnidad:250, nombreUnidad:"vaso", receta:"Jugo de 2 limones (≈60 ml) + 200 ml de agua + stevia al gusto" },
     { label:"Chicha morada sin azúcar",        emoji:"🍇", p:0,   c:2.5, g:0,   k:10, porUnidad:250, nombreUnidad:"vaso", receta:"250 ml de chicha morada hecha sin azúcar; endulzá con stevia" },
     { label:"Emoliente sin azúcar",            emoji:"🌿", p:0,   c:2,   g:0,   k:8,  porUnidad:250, nombreUnidad:"vaso", receta:"250 ml de emoliente (cebada, linaza, hierbas) sin azúcar; endulzá con stevia" },
@@ -46,7 +48,6 @@ export const INGREDIENTES_CAT = {
     { label:"Leche descremada",                emoji:"🥛", p:3.4, c:5,   g:0.1, k:35, porUnidad:250, nombreUnidad:"vaso", receta:"250 ml de leche descremada (1 vaso)" },
     { label:"Café con leche descremada",       emoji:"☕", p:2.7, c:4,   g:0.1, k:28, porUnidad:250, nombreUnidad:"vaso", receta:"200 ml de leche descremada + 50 ml de café fuerte, sin azúcar" },
     { label:"Bebida de avena con agua",        emoji:"🥣", p:1.6, c:8,   g:0.8, k:46, porUnidad:250, nombreUnidad:"vaso", receta:"30 g de avena cruda (⅓ de taza) + 250 ml de agua; hervir 5 min y licuar" }, // 30 g de avena por vaso
-    { label:"Bebida de avena con leche desc.", emoji:"🥣", p:3.3, c:10.5, g:0.9, k:63, porUnidad:250, nombreUnidad:"vaso", receta:"30 g de avena cruda (⅓ de taza) + 125 ml de leche descremada + 125 ml de agua; hervir 5 min y licuar" }, // 30 g avena + 125 ml leche desc.
     { label:"Batido de Quark con cacao y agua",emoji:"🍫", p:7.6, c:2.8, g:0.4, k:45, porUnidad:250, nombreUnidad:"vaso", receta:"150 g de Quark + 100 ml de agua + 1 cdta de cacao sin azúcar (5 g) + hielo; stevia al gusto" }, // 150 g Quark + 5 g cacao
     { label:"Whey con agua (1 scoop)",         emoji:"💪", p:9.6, c:0.8, g:0.6, k:48, porUnidad:250, nombreUnidad:"vaso", receta:"1 scoop de whey (30 g) + 250 ml de agua" }, // scoop de 30 g
   ],

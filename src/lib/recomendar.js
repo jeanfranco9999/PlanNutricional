@@ -91,15 +91,15 @@ export function recomendarDia({ comidas, modo, dia, meta, consumed, uso }) {
 /**
  * Bebidas para tomar (sin jugo) según lo que te queda del día. `bebidas` = INGREDIENTES_CAT.bebida
  * (macros por 100 ml, `porUnidad` ml por vaso). Si te falta proteína, primero las de más proteína por kcal;
- * si te quedan pocas kcal, solo las livianas. Siempre incluye una opción casi sin calorías.
- * → [{ label, emoji, receta, macros (por vaso), nombreUnidad }] máx. `n`.
+ * si te quedan pocas kcal, solo las livianas. Tu favorita (`favorita`) va primera y siempre hay una opción casi sin calorías.
+ * → [{ label, emoji, favorita, receta, macros (por vaso), nombreUnidad }] máx. `n`.
  */
 export function recomendarBebidas(bebidas, restante, n = 4) {
   const porVaso = (b) => {
     const f = b.porUnidad / 100;
     return { p: Math.round(b.p * f * 10) / 10, c: Math.round(b.c * f * 10) / 10, g: Math.round(b.g * f * 10) / 10, k: Math.round(b.k * f) };
   };
-  const lista = bebidas.map((b) => ({ label: b.label, emoji: b.emoji, nombreUnidad: b.nombreUnidad || "vaso", receta: b.receta || "", macros: porVaso(b) }));
+  const lista = bebidas.map((b) => ({ label: b.label, emoji: b.emoji, nombreUnidad: b.nombreUnidad || "vaso", favorita: !!b.favorita, receta: b.receta || "", macros: porVaso(b) }));
   const tope = Math.max(60, (restante.k || 0) * 0.2);
   const liviana = lista.filter((b) => b.macros.k <= 15).sort((a, b) => a.macros.k - b.macros.k)[0];
   const proteica = (restante.p || 0) > 15;
@@ -107,6 +107,9 @@ export function recomendarBebidas(bebidas, restante, n = 4) {
     .sort((a, b) => proteica
       ? b.macros.p / b.macros.k - a.macros.p / a.macros.k
       : a.macros.k - b.macros.k);
-  const resultado = caben.slice(0, n - (liviana ? 1 : 0));
-  return [...resultado, ...(liviana ? [liviana] : [])];
+  // La favorita va siempre primera (aunque no sea la que mejor encaja), luego las que más convienen y la liviana.
+  const fav = lista.find((b) => b.favorita);
+  const resto = caben.filter((b) => b !== fav);
+  const base = resto.slice(0, n - (liviana ? 1 : 0) - (fav ? 1 : 0));
+  return [...(fav ? [fav] : []), ...base, ...(liviana && liviana !== fav ? [liviana] : [])];
 }
