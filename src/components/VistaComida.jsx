@@ -71,6 +71,7 @@ export function VistaComida({ idx, ir }) {
           </div>
           <span className="topbar-date">{etiquetaDia(dia.fechaVista, dia.hoy)}</span>
         </div>
+        <Llevas items={itemsMarcados(dia, id, filas)} total={comido} />
       </header>
 
       <main className="container screen-body">
@@ -96,8 +97,6 @@ export function VistaComida({ idx, ir }) {
           </div>
         )}
 
-
-        <Llevas items={itemsMarcados(dia, id, filas)} total={comido} />
 
         <section className="paso">
           <h2 className="paso-titulo"><span className="paso-num">1</span> ¿Qué comiste?{multiple && <span className="soft t-xs"> · podés elegir varias</span>}</h2>
@@ -185,28 +184,39 @@ export function VistaComida({ idx, ir }) {
   );
 }
 
-/** Todo lo marcado en esta comida (plan + extras) en un solo lugar, arriba, con ✕ para quitar. */
+/**
+ * Todo lo marcado en esta comida (plan + extras) en un solo lugar. Vive dentro de la barra superior fija:
+ * una línea compacta (cuántas cosas y el total) que, al tocarla, despliega la lista ENCIMA del contenido
+ * (sin empujarlo), con ✕ para quitar cada una.
+ */
 function Llevas({ items, total }) {
   const dia = useDia();
+  const [abierto, setAbierto] = useState(false);
   if (!items.length) return null;
   const quitar = (it) => (it.extra ? dia.removeExtra(it.key) : dia.setMarcas([{ key: it.key }], false));
   return (
-    <section className="llevas" aria-label="Lo que llevás en esta comida">
-      <div className="row-between mb-6">
-        <span className="caps" style={{ color: V }}>🍽️ Lo que llevás</span>
-        <span className="t-xs"><b style={{ color: V }}>{total.p}g P</b> · <b style={{ color: A }}>{total.k} kcal</b></span>
+    <div className="llevas">
+      <div className="container">
+        <button className="llevas-barra" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
+          <span>🍽️ Llevás <b>{items.length}</b> {items.length === 1 ? "cosa" : "cosas"}</span>
+          <span className="t-xs"><b style={{ color: V }}>{total.p}g P</b> · <b style={{ color: A }}>{total.k} kcal</b> <span aria-hidden>{abierto ? "▲" : "▼"}</span></span>
+        </button>
       </div>
-      {items.map((it) => (
-        <div key={it.key} className="llevas-fila">
-          <span className="llevas-mark" aria-hidden>{it.extra ? "＋" : "✓"}</span>
-          <span className="grow llevas-nombre">
-            {it.nombre}{it.cantidad && <span className="soft"> · {it.cantidad}</span>}
-          </span>
-          <span className="t-xs soft llevas-macros">{it.p}g P · {it.k} kcal</span>
-          <button className="btn-x" aria-label={"Quitar " + it.nombre} onClick={() => quitar(it)}>✕</button>
+      {abierto && (
+        <div className="llevas-panel">
+          <div className="container">
+            {items.map((it) => (
+              <div key={it.key} className="llevas-fila">
+                <span className="llevas-mark" aria-hidden>{it.extra ? "＋" : "✓"}</span>
+                <span className="grow llevas-nombre">{it.nombre}{it.cantidad && <span className="soft"> · {it.cantidad}</span>}</span>
+                <span className="t-xs soft llevas-macros">{it.p}g P · {it.k} kcal</span>
+                <button className="btn-x" aria-label={"Quitar " + it.nombre} onClick={() => quitar(it)}>✕</button>
+              </div>
+            ))}
+          </div>
         </div>
-      ))}
-    </section>
+      )}
+    </div>
   );
 }
 
