@@ -2,7 +2,7 @@
 // - Navegación (index.html): red primero, caché si no hay conexión → siempre la última versión.
 // - Resto (JS/CSS con hash, íconos): caché primero y se actualiza en segundo plano.
 // Subí VERSION si cambiás esta estrategia; los archivos con hash no lo necesitan.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `plannut-${VERSION}`;
 const PRECACHE = ["./", "./manifest.webmanifest", "./icon.svg", "./icon-192.png"];
 

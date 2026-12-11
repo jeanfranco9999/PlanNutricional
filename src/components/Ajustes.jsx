@@ -81,6 +81,7 @@ function Contenido() {
           ↺ Restaurar valores originales
         </button>
       </div>
+      <div className="t-xs muted mt-8">Versión: {typeof __BUILD__ === "string" ? __BUILD__ : "dev"}</div>
     </div>
   );
 }
