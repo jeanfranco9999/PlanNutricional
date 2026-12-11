@@ -237,7 +237,7 @@ function Contenido({ comidaId, extras }) {
     if (!form.nombre.trim()) return;
     const gr = Number(form.gr) || 100;
     const vals = { p: Number(form.p) || 0, c: Number(form.c) || 0, g: Number(form.g) || 0, k: Number(form.k) || 0 };
-    dia.addExtra(comidaId + "::extra::libre::" + form.nombre + Date.now(), `${form.nombre} (${gr}g)`, vals);
+    dia.addExtra(comidaId + "::extra::libre::" + form.nombre.trim(), `${form.nombre} (${gr}g)`, vals);
 
     // Guardar los macros por 100g para reutilizar
     const ref = macrosPor100.current || (gr > 0 ? {
@@ -262,7 +262,7 @@ function Contenido({ comidaId, extras }) {
   function agregarDesdeFoto({ nombre, gramos, por100, detalle, porcion }) {
     const f = gramos / 100;
     const vals = { p: Math.round(por100.p * f), c: Math.round(por100.c * f), g: Math.round(por100.g * f), k: Math.round(por100.k * f) };
-    dia.addExtra(comidaId + "::extra::foto::" + nombre + Date.now(), `${nombre} (${detalle || gramos + "g"})`, vals);
+    dia.addExtra(comidaId + "::extra::foto::" + nombre, `${nombre} (${detalle || gramos + "g"})`, vals);
     guardarCustom(nombre, { ...por100, ...(porcion ? { porcion } : {}) });
     setCustom(leerCustom());
     setNuevo(false);
@@ -272,7 +272,7 @@ function Contenido({ comidaId, extras }) {
   function agregarGuardado({ nombre, gramos, por100, detalle }) {
     const f = gramos / 100;
     const vals = { p: Math.round(por100.p * f), c: Math.round(por100.c * f), g: Math.round(por100.g * f), k: Math.round(por100.k * f) };
-    dia.addExtra(comidaId + "::extra::mio::" + nombre + Date.now(), `${nombre} (${detalle})`, vals);
+    dia.addExtra(comidaId + "::extra::mio::" + nombre, `${nombre} (${detalle})`, vals);
   }
 
   const macrosOk = form.p !== "" || form.c !== "" || form.g !== "";

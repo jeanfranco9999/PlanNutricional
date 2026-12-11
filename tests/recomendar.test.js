@@ -123,3 +123,13 @@ test("recomendarBebidas: con proteína pendiente prioriza las proteicas y siempr
   const justo = recomendarBebidas(BEBIDAS, { p: 0, k: 100 });
   assert.ok(justo.filter((b) => !b.favorita).every((b) => b.macros.k <= 60)); // con pocas kcal, solo las livianas (salvo la favorita)
 });
+
+import { agregarOSumar, sumarNombre } from "../src/lib/extras.js";
+test("extras: agregar de nuevo el mismo producto suma cantidad y macros", () => {
+  let r = agregarOSumar([], "A:c3::extra::Papa", "Papa amarilla (100g)", { p: 2, c: 18, g: 0, k: 80 });
+  r = agregarOSumar(r.extras, "A:c3::extra::Papa", "Papa amarilla (200g)", { p: 4, c: 36, g: 0, k: 160 });
+  assert.equal(r.extras.length, 1);
+  assert.equal(r.extras[0].nombre, "Papa amarilla (300g)");
+  assert.deepEqual(r.vals, { p: 6, c: 54, g: 0, k: 240 });
+  assert.equal(sumarNombre("Pan (2 und)", "Pan (1 und)"), "Pan (3 und)");
+});

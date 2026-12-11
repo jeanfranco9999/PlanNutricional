@@ -8,6 +8,7 @@
 //   fila marcada:  "A:c3-Pollo-plato::Arroz blanco cocido"
 //   extra:         "A:c3::extra::Palta"            (por comida, no por opción)
 //   cantidad:      "A:c3-Pollo-plato__Arroz blanco cocido"
+import { agregarOSumar } from "../lib/extras.js";
 import { useState, useEffect, useCallback, createContext, useContext, useMemo } from "react";
 import { lsGet, lsSet } from "../lib/storage.js";
 import { fechaISO } from "../lib/fechas.js";
@@ -79,10 +80,11 @@ export function useDiaState() {
     /** Actualiza los macros de una fila ya marcada (cuando cambia la cantidad). */
     updateMacro: (key, vals) => setDia((d) => ({ macros: { ...d.macros, [key]: vals } })),
     setCantidad: (key, valor) => setDia((d) => ({ cantidades: { ...d.cantidades, [key]: valor } })),
-    addExtra: (key, nombre, vals) => setDia((d) => ({
-      extras: d.extras.some((x) => x.key === key) ? d.extras : [...d.extras, { key, nombre, vals }],
-      macros: { ...d.macros, [key]: vals }, checked: { ...d.checked, [key]: true },
-    })),
+    /** Agrega un extra; si ya existe (misma clave) suma la cantidad y los macros. */
+    addExtra: (key, nombre, vals) => setDia((d) => {
+      const r = agregarOSumar(d.extras, key, nombre, vals);
+      return { extras: r.extras, macros: { ...d.macros, [key]: r.vals }, checked: { ...d.checked, [key]: true } };
+    }),
     removeExtra: (key) => setDia((d) => ({
       extras: d.extras.filter((x) => x.key !== key), macros: quitar(d.macros, key), checked: quitar(d.checked, key),
     })),
