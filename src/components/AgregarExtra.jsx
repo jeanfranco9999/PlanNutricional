@@ -5,7 +5,7 @@ import { porCantidad } from "../lib/macros.js";
 import { INGREDIENTES_CAT } from "../data/catalogo.js";
 import { useDia } from "../state/dia.jsx";
 import { lsGet, lsSet } from "../lib/storage.js";
-import { Desplegable, TabsCategoria, InputCantidad } from "./ui.jsx";
+import { Desplegable, TabsCategoria, InputCantidad, Segmentado } from "./ui.jsx";
 import { FotoEtiqueta } from "./FotoEtiqueta.jsx";
 import { MisProductos } from "./MisProductos.jsx";
 
@@ -145,8 +145,9 @@ function Contenido({ comidaId, extras }) {
   const dia = useDia();
   const [catTab, setCatTab] = useState("proteina");
   const [cants, setCants] = useState({});
-  const [libre, setLibre] = useState(false);
-  const [foto, setFoto] = useState(false);
+  const [nuevo, setNuevo] = useState(false);        // pestaña "➕ Nuevo producto"
+  const [modoNuevo, setModoNuevo] = useState("nombre"); // "nombre" (buscar/escribir) | "foto" (etiqueta)
+  const libre = nuevo && modoNuevo === "nombre", foto = nuevo && modoNuevo === "foto";
   const [form, setForm] = useState(FORM_VACIO);
   const [custom, setCustom] = useState(() => leerCustom());
   // búsqueda
@@ -253,7 +254,7 @@ function Contenido({ comidaId, extras }) {
     macrosPor100.current = null;
     setSugerencias([]);
     setBuscado(false);
-    setLibre(false);
+    setNuevo(false);
   }
 
   /** Producto de la etiqueta (foto o escrita a mano): se agrega y se guarda como ⭐ para reutilizarlo. */
@@ -263,7 +264,7 @@ function Contenido({ comidaId, extras }) {
     dia.addExtra(comidaId + "::extra::foto::" + nombre + Date.now(), `${nombre} (${detalle || gramos + "g"})`, vals);
     guardarCustom(nombre, { ...por100, ...(porcion ? { porcion } : {}) });
     setCustom(leerCustom());
-    setFoto(false);
+    setNuevo(false);
   }
 
   /** Producto de "⭐ Mis productos": se agrega sin volver a guardarlo. */
@@ -277,34 +278,27 @@ function Contenido({ comidaId, extras }) {
 
   return (
     <div>
-      {extras.length > 0 && (
-        <div className="mb-10">
-          <div className="caps mb-4">Extras marcados en el tracker</div>
-          {extras.map((e) => (
-            <div key={e.key} className="list-item">
-              <span className="t-sm grow" style={{ color: V }}>{e.nombre}</span>
-              <span className="t-xs muted" style={{ whiteSpace: "nowrap" }}>{e.vals.p}g P · {e.vals.k} kcal</span>
-              <button className="btn-x" aria-label={"Quitar " + e.nombre} onClick={() => dia.removeExtra(e.key)}>✕</button>
-            </div>
-          ))}
-        </div>
-      )}
-
       {custom.length > 0 && (
         <MisProductos items={custom} onAgregar={agregarGuardado}
           onBorrar={(n) => { borrarCustom(n); setCustom(leerCustom()); }} />
       )}
       {custom.length > 0 && <div className="caps mb-6">O agregá otra cosa</div>}
-      <TabsCategoria activa={libre || foto ? null : catTab} onChange={(k) => { setCatTab(k); setLibre(false); setFoto(false); }}>
-        <button className="tab-libre" aria-pressed={libre} onClick={() => { setLibre(!libre); setFoto(false); }}>✏️ Libre</button>
-        <button className="tab-libre" aria-pressed={foto} onClick={() => { setFoto(!foto); setLibre(false); }}>📷 Etiqueta</button>
+      <TabsCategoria activa={nuevo ? null : catTab} onChange={(k) => { setCatTab(k); setNuevo(false); }}>
+        <button className="tab-libre" aria-pressed={nuevo} onClick={() => setNuevo(!nuevo)}>➕ Nuevo producto</button>
       </TabsCategoria>
+
+      {nuevo && (
+        <div className="mb-8">
+          <Segmentado ariaLabel="Cómo agregar el producto nuevo" valor={modoNuevo} onChange={setModoNuevo}
+            opciones={[{ key: "nombre", label: "🔍 Por nombre" }, { key: "foto", label: "📷 Con la etiqueta" }]} />
+        </div>
+      )}
 
       {foto ? (
         <FotoEtiqueta onAgregar={agregarDesdeFoto} />
       ) : libre ? (
         <div className="box">
-          <div className="caps mb-8" style={{ color: "var(--blue)" }}>Ingrediente personalizado</div>
+          <div className="caps mb-8" style={{ color: "var(--blue)" }}>Producto nuevo · se guarda en ⭐ Mis productos</div>
 
           {/* Campo nombre con búsqueda */}
           <div style={{ position: "relative", marginBottom: 8 }}>

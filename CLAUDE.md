@@ -47,10 +47,13 @@ src/state/
 src/components/
   Inicio.jsx              Pantalla del día: ‹ día ›, lo que falta, tipo de día, "Siguiente", lista de comidas,
                           "¿qué como?" plegado
-  VistaComida.jsx         UNA comida por pantalla: 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
+  VistaComida.jsx         UNA comida por pantalla: "🍽️ Lo que llevás" arriba (TODO lo marcado, plan + extras, con ✕;
+                          itemsMarcados() en lib) · 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
-  AgregarExtra.jsx        Extras: ⭐ Mis productos (arriba, si hay), catálogo, Open Food Facts, libre, 📷 etiqueta.
+  AgregarExtra.jsx        Extras: ⭐ Mis productos (arriba, si hay), catálogo y UNA sola pestaña "➕ Nuevo producto"
+                          (🔍 por nombre: catálogo/Open Food Facts · 📷 con la etiqueta). No volver a separarlas.
+                          No lista lo ya marcado: eso vive solo en "Lo que llevás".
                           Productos guardados en localStorage `plannut_ingredientes_custom`:
                           [{ nombre, p, c, g, k (por 100 g), porcion?: { g, cant, unidad } }]
   MisProductos.jsx        Lista de productos guardados: agregar con un toque en porciones/piezas/g, borrar

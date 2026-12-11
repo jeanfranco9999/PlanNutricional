@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { migrar, cerrarDiaSiCambio, registroDelDia, aplicarEnDia, soloResumen, VERSION, DIA_VACIO } from "../src/state/migracion.js";
 import { sumarDias, etiquetaDia } from "../src/lib/fechas.js";
-import { idComida, claveComida, minutosInicio, indiceComidaActual, estadoComida, siguientePendiente, filasDePlatoPropio, nombreCorto, horaCorta, topAportes, topComidas } from "../src/lib/comidas.js";
+import { idComida, claveComida, minutosInicio, indiceComidaActual, estadoComida, siguientePendiente, filasDePlatoPropio, nombreCorto, horaCorta, topAportes, topComidas, itemsMarcados } from "../src/lib/comidas.js";
 import { macrosExcedidos } from "../src/lib/macros.js";
 import { PLANES } from "../src/data/planes.js";
 
@@ -126,4 +126,23 @@ test("macrosExcedidos: kcal solo si no es por carbos o grasa; la proteína no cu
   assert.deepEqual(macrosExcedidos({ p: -30, c: -2, g: -15, k: -200 }), [{ k: "g", exceso: 15 }]);
   assert.deepEqual(macrosExcedidos({ p: 0, c: 2, g: 1, k: -80 }), [{ k: "k", exceso: 80 }]);
   assert.deepEqual(macrosExcedidos({ p: -50, c: 10, g: 10, k: 10 }), []);
+});
+
+test("itemsMarcados junta filas del plan (con su cantidad) y extras en una lista, extras al final", () => {
+  const dia = {
+    checked: { "A:c3::extra::Palta": true, "A:c3-Pollo-plato::Arroz": true, "A:c3-Pollo-plato::Pollo": true, "A:c10-X-plato::Otro": true, "A:c3-Pollo-plato::Sin marcar": false },
+    macros: { "A:c3::extra::Palta": { p: 1, k: 90 }, "A:c3-Pollo-plato::Arroz": { p: 4, c: 42, k: 185 }, "A:c3-Pollo-plato::Pollo": { p: 46, k: 220 } },
+    extras: [{ key: "A:c3::extra::Palta", nombre: "Palta (100g)", vals: { p: 1, k: 90 } }],
+    cantidades: { "A:c3-Pollo-plato__Arroz": "120" },
+  };
+  const filas = [
+    { key: "A:c3-Pollo-plato::Arroz", keyCant: "A:c3-Pollo-plato__Arroz", r: { ing: "Arroz", cant: "150 g" } },
+    { key: "A:c3-Pollo-plato::Pollo", keyCant: "A:c3-Pollo-plato__Pollo", r: { ing: "Pollo", cant: "200 g" } },
+  ];
+  const it = itemsMarcados(dia, "A:c3", filas);
+  assert.deepEqual(it.map((x) => x.nombre), ["Arroz", "Pollo", "Palta (100g)"]); // c10 no se cuela
+  assert.equal(it[0].cantidad, "120 g");   // cantidad editada
+  assert.equal(it[1].cantidad, "200 g");   // la del plan
+  assert.equal(it[2].extra, true);
+  assert.equal(it[0].k, 185);
 });

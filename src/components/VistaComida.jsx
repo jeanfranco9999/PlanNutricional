@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { V, Z, N, A, ROJO, alpha } from "../lib/theme.js";
 import { sumar, faltante, macrosExcedidos } from "../lib/macros.js";
-import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio, topAportes, opcionesDe, eleccionDe } from "../lib/comidas.js";
+import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio, topAportes, opcionesDe, eleccionDe, itemsMarcados } from "../lib/comidas.js";
 import { etiquetaDia } from "../lib/fechas.js";
 import { useDia } from "../state/dia.jsx";
 import { ListaIngr, filasConMacros } from "./ListaIngr.jsx";
@@ -97,6 +97,8 @@ export function VistaComida({ idx, ir }) {
         )}
 
 
+        <Llevas items={itemsMarcados(dia, id, filas)} total={comido} />
+
         <section className="paso">
           <h2 className="paso-titulo"><span className="paso-num">1</span> ¿Qué comiste?{multiple && <span className="soft t-xs"> · podés elegir varias</span>}</h2>
           <div className="opciones">
@@ -180,6 +182,31 @@ export function VistaComida({ idx, ir }) {
         </div>
       </footer>
     </div>
+  );
+}
+
+/** Todo lo marcado en esta comida (plan + extras) en un solo lugar, arriba, con ✕ para quitar. */
+function Llevas({ items, total }) {
+  const dia = useDia();
+  if (!items.length) return null;
+  const quitar = (it) => (it.extra ? dia.removeExtra(it.key) : dia.setMarcas([{ key: it.key }], false));
+  return (
+    <section className="llevas" aria-label="Lo que llevás en esta comida">
+      <div className="row-between mb-6">
+        <span className="caps" style={{ color: V }}>🍽️ Lo que llevás</span>
+        <span className="t-xs"><b style={{ color: V }}>{total.p}g P</b> · <b style={{ color: A }}>{total.k} kcal</b></span>
+      </div>
+      {items.map((it) => (
+        <div key={it.key} className="llevas-fila">
+          <span className="llevas-mark" aria-hidden>{it.extra ? "＋" : "✓"}</span>
+          <span className="grow llevas-nombre">
+            {it.nombre}{it.cantidad && <span className="soft"> · {it.cantidad}</span>}
+          </span>
+          <span className="t-xs soft llevas-macros">{it.p}g P · {it.k} kcal</span>
+          <button className="btn-x" aria-label={"Quitar " + it.nombre} onClick={() => quitar(it)}>✕</button>
+        </div>
+      ))}
+    </section>
   );
 }
 

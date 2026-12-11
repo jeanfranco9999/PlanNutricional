@@ -510,3 +510,11 @@ button.hist-row:hover { background: var(--bg4); }
 .rec-tag { color: var(--green); font-size: var(--fs-xs); font-weight: 600; }
 .rec-macros { display: block; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 .rec-extras { padding: 2px 2px 0; }
+
+/* Lo que llevás en esta comida (arriba de la pantalla de comida) */
+.llevas { margin: 4px 0 14px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(157,188,110,.4); background: rgba(157,188,110,.07); }
+.llevas-fila { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border2); }
+.llevas-fila:first-of-type { border-top: none; }
+.llevas-mark { color: var(--green); font-weight: 700; width: 14px; text-align: center; flex-shrink: 0; }
+.llevas-nombre { font-size: var(--fs-md); color: var(--fg2); min-width: 0; overflow-wrap: anywhere; }
+.llevas-macros { white-space: nowrap; font-variant-numeric: tabular-nums; }

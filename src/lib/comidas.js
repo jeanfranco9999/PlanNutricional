@@ -68,6 +68,25 @@ export function eleccionDe(dia, c, id) {
 export const nombreDeClave = (k) => k.split("::").pop();
 
 /**
+ * Todo lo marcado en la comida `id` en UNA lista: filas del plan (con su cantidad) y extras.
+ * `filas` = filas visibles de la pantalla ({ key, keyCant, r }) para mostrar la cantidad.
+ * → [{ key, nombre, cantidad, extra, p, c, g, k }] (plan primero, extras al final).
+ */
+export function itemsMarcados(dia, id, filas = []) {
+  const porKey = Object.fromEntries(filas.map((f) => [f.key, f]));
+  const extras = Object.fromEntries((dia.extras || []).map((e) => [e.key, e]));
+  return Object.keys(dia.checked || {})
+    .filter((k) => dia.checked[k] && perteneceA(k, id))
+    .map((key) => {
+      const m = dia.macros?.[key] || {}, ex = extras[key], f = porKey[key];
+      const editada = f ? Number(dia.cantidades?.[f.keyCant]) : 0;
+      const cantidad = ex || !f ? "" : editada > 0 ? `${editada} ${unidadFila(f.r)}` : f.r.cant;
+      return { key, nombre: ex ? ex.nombre : nombreDeClave(key), cantidad, extra: !!ex, p: m.p || 0, c: m.c || 0, g: m.g || 0, k: m.k || 0 };
+    })
+    .sort((a, b) => Number(a.extra) - Number(b.extra));
+}
+
+/**
  * Alimentos marcados en las comidas `ids` que más aportan a un macro. El mismo alimento en varias
  * comidas se suma. → [{ nombre, val }] de mayor a menor.
  */
