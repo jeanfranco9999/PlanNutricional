@@ -43,7 +43,7 @@ export function QueComerHoy({ ir }) {
     <section className="mt-10">
       <Desplegable titulo={`💡 Qué comer hoy · ${ahora.nombre}: ${top.emoji} ${top.label}`} color={V}>
         <div className="t-xs muted mb-8">
-          {dia.act === "rest" ? "🛌 Día de descanso" : "🏋️ Día de gym"} · lo que te queda: {Math.round(Math.max(0, dia.meta.p - dia.consumed.p))}g P · {Math.max(0, dia.meta.k - dia.consumed.k)} kcal.
+          {dia.act === "rest" ? "🛌 Día de descanso" : "🏋️ Día de gym"} · lo que te queda: {Math.round(Math.max(0, dia.meta.p - dia.consumed.p))}g P · {Math.max(0, Math.round(dia.meta.k - dia.consumed.k))} kcal.
           {conHistorial ? " Ordenado por lo que te encaja y lo que sueles comer." : " Todavía hay poco historial: por ahora sale solo por lo que te encaja."}
         </div>
         <div className="stack">

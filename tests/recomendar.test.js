@@ -139,3 +139,9 @@ test("sumar redondea sin ruido de coma flotante y nombreDeClave quita sellos de 
   assert.equal(sumar([{ p: 0.1 }, { p: 0.2 }, { p: 143.4 }]).p, 143.7);
   assert.equal(nombreDeClave("A:c3::extra::foto::Cereal life protein1797013488719"), "Cereal life protein");
 });
+
+import { faltante, gramos } from "../src/lib/macros.js";
+test("faltante y gramos no dejan decimales sueltos", () => {
+  assert.equal(faltante({ p: 180, c: 0, g: 0, k: 1900 }, { p: 143.7, c: 0, g: 0, k: 1710.4 }).p, 36.3);
+  assert.equal(gramos(143.7), "144");
+});

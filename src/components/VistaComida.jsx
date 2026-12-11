@@ -3,7 +3,7 @@
 // 4) "✓ Listo" cierra la comida y pasa a la siguiente.
 import { useState } from "react";
 import { V, Z, N, A, ROJO, alpha } from "../lib/theme.js";
-import { sumar, faltante, macrosExcedidos } from "../lib/macros.js";
+import { sumar, faltante, macrosExcedidos, gramos } from "../lib/macros.js";
 import { idComida, claveComida, nombreCorto, horaCorta, consumidoComida, filasDePlatoPropio, topAportes, opcionesDe, eleccionDe, itemsMarcados } from "../lib/comidas.js";
 import { etiquetaDia } from "../lib/fechas.js";
 import { useDia } from "../state/dia.jsx";
@@ -108,7 +108,7 @@ export function VistaComida({ idx, ir }) {
                   style={on ? { borderColor: c.color, background: alpha(c.color, 0.14) } : undefined}>
                   <span className="opcion-emoji">{o.emoji}</span>
                   <span className="opcion-label">{nombreOpcion(o)}</span>
-                  <span className="opcion-kcal">{sumar([...o.plato, ...(o.batido || [])]).p}g P</span>
+                  <span className="opcion-kcal">{gramos(sumar([...o.plato, ...(o.batido || [])]).p)}g P</span>
                 </button>
               );
             })}
@@ -130,7 +130,7 @@ export function VistaComida({ idx, ir }) {
           <div className="t-xs soft mb-6">¿Comiste menos o más? Cambiá la cantidad con − / +.</div>
           {ocultas.map(({ o, keys, m }) => (
             <div key={o.label} className="aviso mb-8">
-              <span>También marcaste en <b>{o.emoji} {nombreOpcion(o)}</b>: {m.p}g P · {m.k} kcal (cuenta en el total).</span>
+              <span>También marcaste en <b>{o.emoji} {nombreOpcion(o)}</b>: {gramos(m.p)}g P · {m.k} kcal (cuenta en el total).</span>
               <span className="row">
                 <button className="btn-link" onClick={() => elegir(o.label)}>Ver</button>
                 <button className="btn-link" onClick={() => dia.setMarcas(keys.map((key) => ({ key })), false)}>Quitar</button>
@@ -168,7 +168,7 @@ export function VistaComida({ idx, ir }) {
           <FaltaComida plan={plan} comido={comido} comidaId={id} />
           <div className="bottombar-inner">
             <div className="bottombar-info t-xs soft">
-              Comiste <b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b>
+              Comiste <b style={{ color: V }}>{gramos(comido.p)}g P</b> · <b style={{ color: A }}>{comido.k} kcal</b>
               <span className="nowrap"> de {plan.p}g P · {plan.k} kcal del plato</span>
             </div>
             <div className="row">
@@ -199,7 +199,7 @@ function Llevas({ items, total }) {
       <div className="container">
         <button className="llevas-barra" aria-expanded={abierto} onClick={() => setAbierto(!abierto)}>
           <span>🍽️ Llevás <b>{items.length}</b> {items.length === 1 ? "cosa" : "cosas"}</span>
-          <span className="t-xs"><b style={{ color: V }}>{total.p}g P</b> · <b style={{ color: A }}>{total.k} kcal</b> <span aria-hidden>{abierto ? "▲" : "▼"}</span></span>
+          <span className="t-xs"><b style={{ color: V }}>{gramos(total.p)}g P</b> · <b style={{ color: A }}>{total.k} kcal</b> <span aria-hidden>{abierto ? "▲" : "▼"}</span></span>
         </button>
       </div>
       {abierto && (
@@ -209,7 +209,7 @@ function Llevas({ items, total }) {
               <div key={it.key} className="llevas-fila">
                 <span className="llevas-mark" aria-hidden>{it.extra ? "＋" : "✓"}</span>
                 <span className="grow llevas-nombre">{it.nombre}{it.cantidad && <span className="soft"> · {it.cantidad}</span>}</span>
-                <span className="t-xs soft llevas-macros">{it.p}g P · {it.k} kcal</span>
+                <span className="t-xs soft llevas-macros">{gramos(it.p)}g P · {it.k} kcal</span>
                 <button className="btn-x" aria-label={"Quitar " + it.nombre} onClick={() => quitar(it)}>✕</button>
               </div>
             ))}
@@ -251,7 +251,7 @@ function FaltaComida({ plan, comido, comidaId }) {
           const alerta = deMas && k !== "p";
           return (
             <div key={k} className="falta-celda">
-              <b style={{ color: alerta ? ROJO : color }}>{deMas ? "+" : ""}{Math.abs(f[k]).toLocaleString("es-PE")}{u}</b>
+              <b style={{ color: alerta ? ROJO : color }}>{deMas ? "+" : ""}{k === "k" ? Math.abs(f[k]).toLocaleString("es-PE") : gramos(Math.abs(f[k]))}{u}</b>
               <span>{deMas ? "de más" : label}</span>
             </div>
           );

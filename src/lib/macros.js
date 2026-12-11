@@ -106,8 +106,12 @@ export function perteneceA(clave, id) {
 
 /** Lo que falta para la meta (negativo = te pasaste). */
 export function faltante(meta, consumido) {
-  return { p: meta.p - consumido.p, c: meta.c - consumido.c, g: meta.g - consumido.g, k: meta.k - consumido.k };
+  const r = (x) => Math.round(x * 10) / 10;
+  return { p: r(meta.p - consumido.p), c: r(meta.c - consumido.c), g: r(meta.g - consumido.g), k: Math.round(meta.k - consumido.k) };
 }
+
+/** Gramos para mostrar: enteros (sin decimales sueltos). */
+export const gramos = (x) => Math.round(x || 0).toLocaleString("es-PE");
 
 /**
  * Macros en que te pasaste de la meta (carbos, grasa y, solo si no es por ellos, kcal).

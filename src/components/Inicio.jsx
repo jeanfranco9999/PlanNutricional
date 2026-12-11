@@ -6,7 +6,7 @@ import { idComida, nombreCorto, horaCorta, consumidoComida, estadoComida, siguie
 import { PLANES } from "../data/planes.js";
 import { useDia } from "../state/dia.jsx";
 import { Barra, Segmentado, Desplegable, ExcesoPor } from "./ui.jsx";
-import { faltante, macrosExcedidos } from "../lib/macros.js";
+import { faltante, macrosExcedidos, gramos } from "../lib/macros.js";
 import { SugerenciasFalta } from "./Sugerencias.jsx";
 import { QueComerHoy } from "./QueComerHoy.jsx";
 import { nombreOpcion } from "./VistaComida.jsx";
@@ -111,7 +111,7 @@ function ResumenDia() {
       <div className="resumen-hero">
         <div>
           <div className="caps">Proteína {consumed.p >= meta.p ? "✓" : "que falta"}</div>
-          <div className="resumen-num" style={{ color: V }}>{Math.max(0, Math.round((meta.p - consumed.p) * 10) / 10)}<small>g</small></div>
+          <div className="resumen-num" style={{ color: V }}>{Math.max(0, Math.round(meta.p - consumed.p))}<small>g</small></div>
         </div>
         <div>
           <div className="caps">{dif > 0 ? "Kcal de más" : "Kcal que faltan"}</div>
@@ -124,7 +124,7 @@ function ResumenDia() {
           return (
             <div key={k}>
               <Barra grande pct={max > 0 ? (val / max) * 100 : 0} color={over ? ROJO : color} />
-              <div className="t-xs mt-6"><b style={{ color: over ? ROJO : color }}>{val.toLocaleString("es-PE")}{u}</b><span className="soft"> / {max.toLocaleString("es-PE")}{u}</span></div>
+              <div className="t-xs mt-6"><b style={{ color: over ? ROJO : color }}>{k === "k" ? val.toLocaleString("es-PE") : gramos(val)}{u}</b><span className="soft"> / {max.toLocaleString("es-PE")}{u}</span></div>
               <div className="caps">{label}</div>
             </div>
           );
@@ -197,7 +197,7 @@ function FilaComida({ c, i, ir }) {
               : est === "saltada" ? "No registraste nada"
               : "")}
           {!omitida && est !== "pendiente" && est !== "saltada" &&
-            <><b style={{ color: V }}>{comido.p}g P</b> · {comido.k} kcal{est === "en-curso" ? " · sin cerrar" : ""}</>}
+            <><b style={{ color: V }}>{gramos(comido.p)}g P</b> · {comido.k} kcal{est === "en-curso" ? " · sin cerrar" : ""}</>}
         </span>
       </span>
       <span className="meal-row-chev" aria-hidden>›</span>
@@ -207,11 +207,11 @@ function FilaComida({ c, i, ir }) {
 
 function QueComer() {
   const { consumed, meta } = useDia();
-  const falta = { p: meta.p - consumed.p, c: meta.c - consumed.c, g: meta.g - consumed.g };
+  const falta = faltante(meta, consumed);
   if (consumed.k === 0 || (falta.p <= 5 && falta.c <= 10 && falta.g <= 8)) return null;
   return (
     <section className="mt-10">
-      <Desplegable titulo={`💡 ¿Qué como para completar el día? · faltan ${Math.max(0, falta.p)}g P`} color={V}>
+      <Desplegable titulo={`💡 ¿Qué como para completar el día? · faltan ${Math.max(0, Math.round(falta.p))}g P`} color={V}>
         <SugerenciasFalta falta={falta} />
       </Desplegable>
     </section>
@@ -227,7 +227,7 @@ function SoloResumen() {
         {MACROS.map(({ k, label, color, u }) => (
           <div key={k}>
             <Barra grande pct={h.meta[k] > 0 ? (h.consumido[k] / h.meta[k]) * 100 : 0} color={color} />
-            <div className="t-xs mt-6"><b style={{ color }}>{h.consumido[k]}{u}</b><span className="soft"> / {h.meta[k]}{u}</span></div>
+            <div className="t-xs mt-6"><b style={{ color }}>{k === "k" ? h.consumido[k] : gramos(h.consumido[k])}{u}</b><span className="soft"> / {h.meta[k]}{u}</span></div>
             <div className="caps">{label}</div>
           </div>
         ))}
