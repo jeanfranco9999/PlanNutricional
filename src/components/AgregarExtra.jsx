@@ -378,6 +378,7 @@ function Contenido({ comidaId, extras }) {
                   />
                 </div>
                 <div className="tile-sub mb-6">{m.p}g P · {m.k} kcal</div>
+                {ing.receta && <div className="t-xs soft mb-6 tile-receta">🧾 {ing.receta}</div>}
                 <button className="btn-add" onClick={() => addIng(ing)}>＋ Agregar</button>
               </div>
             );

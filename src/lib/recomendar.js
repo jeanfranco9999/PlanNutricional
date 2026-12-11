@@ -92,14 +92,14 @@ export function recomendarDia({ comidas, modo, dia, meta, consumed, uso }) {
  * Bebidas para tomar (sin jugo) según lo que te queda del día. `bebidas` = INGREDIENTES_CAT.bebida
  * (macros por 100 ml, `porUnidad` ml por vaso). Si te falta proteína, primero las de más proteína por kcal;
  * si te quedan pocas kcal, solo las livianas. Siempre incluye una opción casi sin calorías.
- * → [{ label, emoji, macros (por vaso), nombreUnidad }] máx. `n`.
+ * → [{ label, emoji, receta, macros (por vaso), nombreUnidad }] máx. `n`.
  */
 export function recomendarBebidas(bebidas, restante, n = 4) {
   const porVaso = (b) => {
     const f = b.porUnidad / 100;
     return { p: Math.round(b.p * f * 10) / 10, c: Math.round(b.c * f * 10) / 10, g: Math.round(b.g * f * 10) / 10, k: Math.round(b.k * f) };
   };
-  const lista = bebidas.map((b) => ({ label: b.label, emoji: b.emoji, nombreUnidad: b.nombreUnidad || "vaso", macros: porVaso(b) }));
+  const lista = bebidas.map((b) => ({ label: b.label, emoji: b.emoji, nombreUnidad: b.nombreUnidad || "vaso", receta: b.receta || "", macros: porVaso(b) }));
   const tope = Math.max(60, (restante.k || 0) * 0.2);
   const liviana = lista.filter((b) => b.macros.k <= 15).sort((a, b) => a.macros.k - b.macros.k)[0];
   const proteica = (restante.p || 0) > 15;

@@ -85,7 +85,10 @@ test("recomendarDia: el historial desempata y los extras habituales aparecen si 
 });
 
 test("catálogo de bebidas: cada una se cuenta por vaso y todas las categorías tienen pestaña", () => {
-  for (const b of INGREDIENTES_CAT.bebida) assert.ok(b.porUnidad === 250 && b.nombreUnidad === "vaso", b.label);
+  for (const b of INGREDIENTES_CAT.bebida) {
+    assert.ok(b.porUnidad === 250 && b.nombreUnidad === "vaso", b.label);
+    assert.ok(/\d/.test(b.receta), `${b.label}: la receta debe traer cantidades`);
+  }
   assert.deepEqual(CATEGORIAS.map((c) => c.key).sort(), Object.keys(INGREDIENTES_CAT).sort());
 });
 

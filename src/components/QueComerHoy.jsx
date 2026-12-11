@@ -79,6 +79,7 @@ export function QueComerHoy({ ir }) {
               <span className="grow">
                 <span className="rec-nombre">{b.label}</span>
                 <Macros m={b.macros} />
+                {b.receta && <span className="t-xs soft rec-receta">🧾 {b.receta}</span>}
               </span>
               <button className="btn-add producto-btn" onClick={() => tomar(b)} aria-label={`Sumar ${b.label} a ${ahora.nombre}`}>＋</button>
             </div>
