@@ -10,6 +10,7 @@ import { faltante, macrosExcedidos, gramos } from "../lib/macros.js";
 import { SugerenciasFalta } from "./Sugerencias.jsx";
 import { QueComerHoy } from "./QueComerHoy.jsx";
 import { nombreOpcion } from "./VistaComida.jsx";
+import { PesoRapido } from "./Peso.jsx";
 
 const MACROS = [
   { k: "p", label: "Proteína", color: V, u: "g" },
@@ -47,6 +48,7 @@ export function Inicio({ ir }) {
 
       <main className="container screen-body">
         <NavDia />
+        <PesoRapido />
         {dia.soloResumen ? <SoloResumen /> : (
           <>
             <ResumenDia />

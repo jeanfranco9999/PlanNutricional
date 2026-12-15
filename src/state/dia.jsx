@@ -9,6 +9,7 @@
 //   extra:         "A:c3::extra::Palta"            (por comida, no por opción)
 //   cantidad:      "A:c3-Pollo-plato__Arroz blanco cocido"
 import { agregarOSumar } from "../lib/extras.js";
+import { ajustarMetas } from "../lib/peso.js";
 import { useState, useEffect, useCallback, createContext, useContext, useMemo } from "react";
 import { lsGet, lsSet } from "../lib/storage.js";
 import { fechaISO } from "../lib/fechas.js";
@@ -30,7 +31,7 @@ function estadoInicial() {
   const hoy = fechaISO();
   const base = migrar(lsGet(LS_KEY, null), hoy) || {
     version: VERSION, fecha: hoy, modo: "A", act: "gym", ...DIA_VACIO,
-    dias: {}, historial: [], misPlatos: {}, config: { perfil: {}, metas: {} },
+    dias: {}, historial: [], misPlatos: {}, pesos: {}, config: { perfil: {}, metas: {} },
   };
   return cerrarDiaSiCambio(base, hoy, metaDeEstado(base));
 }
@@ -38,7 +39,7 @@ function estadoInicial() {
 export function useDiaState() {
   const [estado, setEstado] = useState(estadoInicial);
   const [fechaVista, setFechaVista] = useState(() => estado.fecha);
-  const { historial, config, misPlatos = {} } = estado;
+  const { historial, config, misPlatos = {}, pesos = {} } = estado;
 
   useEffect(() => { lsSet(LS_KEY, estado); }, [estado]);
 
@@ -107,14 +108,21 @@ export function useDiaState() {
       const ms = e.config.metas || {};
       return { config: { ...e.config, metas: { ...ms, [plan]: { ...ms[plan], [act]: { ...ms[plan]?.[act], [macro]: valor } } } } };
     }),
-    restaurarAjustes: () => set((e) => ({ config: { ...e.config, perfil: {}, metas: {} } })),
+    restaurarAjustes: () => set((e) => ({ config: { ...e.config, perfil: {}, metas: {}, ajustePeso: undefined } })),
+    /** Guarda el peso (kg) de un día; `kg` ya validado. Por defecto, el día que se está viendo. */
+    setPeso: (kg, fecha) => set((e) => ({ pesos: { ...(e.pesos || {}), [fecha || fechaVista]: kg } })),
+    borrarPeso: (fecha) => set((e) => ({ pesos: quitar(e.pesos || {}, fecha || fechaVista) })),
+    /** Aplica el ajuste de kcal sugerido por la tendencia de peso (solo carbos) y recuerda la fecha. */
+    aplicarAjustePeso: (deltaKcal) => set((e) => ({
+      config: { ...e.config, metas: ajustarMetas(metasEfectivas(METAS, e.config.metas), deltaKcal), ajustePeso: e.fecha },
+    })),
     /** Marca una comida como omitida (no la hice hoy) o la reactiva. */
     toggleOmitida: (comidaId) => setDia((d) => {
       const omitidas = new Set(d.omitidas || []);
       if (omitidas.has(comidaId)) omitidas.delete(comidaId); else omitidas.add(comidaId);
       return { omitidas: [...omitidas] };
     }),
-  }), [set, setDia]);
+  }), [set, setDia, fechaVista]);
 
   const reg = useMemo(() => registroDelDia(estado, fechaVista), [estado, fechaVista]);
   // Excluir macros de comidas omitidas del total consumido del día
@@ -136,7 +144,7 @@ export function useDiaState() {
     soloResumen: soloResumen(estado, fechaVista),
     resumenVista: historial.find((h) => h.fecha === fechaVista) || null,
     ...reg, // modo, act, checked, macros, extras, cantidades, eleccion, hechas, omitidas del día visto
-    historial, config, misPlatos, dias: estado.dias || {},
+    historial, config, misPlatos, pesos, dias: estado.dias || {},
     metas, meta: metas[reg.modo][reg.act], perfil, perfilTexto: textoPerfil(perfil),
     consumed,
   };

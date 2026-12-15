@@ -23,7 +23,7 @@ src/app.jsx             Enrutado por hash (#/ · #/comida/N · #/progreso · #/a
 src/data/               SOLO datos (sin React). Lo que más se edita.
   planA.js / planB.js     Comidas de cada plan
   planes.js               PLANES, METAS por defecto, PERFIL_DEFECTO, REGLAS_DE_ORO
-  catalogo.js             INGREDIENTES_CAT, BEBIDAS (recetas con ingredientes editables) + BASE_BEBIDAS, CATEGORIAS, PARTES_POLLO, COMPLEMENTOS_PROT, SUGERENCIAS_FALTANTES
+  catalogo.js             INGREDIENTES_CAT, CATALOGO_BASE (búsqueda por nombre y voz/texto; `porUnidad`, `medidas`, `alias`), BEBIDAS (recetas con ingredientes editables) + BASE_BEBIDAS, CATEGORIAS, PARTES_POLLO, COMPLEMENTOS_PROT, SUGERENCIAS_FALTANTES
 src/lib/                Lógica PURA (sin React, testeada)
   macros.js               Todo cálculo de macros
   comidas.js              idComida/claveComida, opcionesDe/eleccionDe (opciones del plan YA ajustadas al tipo de día),
@@ -33,6 +33,10 @@ src/lib/                Lógica PURA (sin React, testeada)
   recomendar.js           historialDeUso(dias) + recomendarDia(): mejor opción por comida pendiente según lo que queda
                           del día (p/c/g/kcal, gym o descanso) y lo que sueles elegir/sumar
   bebidas.js              Bebidas = recetas con ingredientes editables: macrosBebida(b, cants), textoReceta, claveBebida
+  peso.js                 Peso diario: validarPeso, tendencia (regresión), ritmoSemanal, sugerirAjuste (±160 kcal solo de carbos,
+                          nunca bajo MIN_KCAL) y ajustarMetas. Objetivo fijo: bajar grasa (0.2–1 % del peso/semana)
+  texto.js                Voz/texto: interpretarTexto("2 huevos y 200 g de arroz", dic) → items con cantidad y macros;
+                          construirDiccionario (⭐ propios > plan > catálogo base). Puro; nunca agrega sin revisión
   metas.js                metasEfectivas (defecto + Ajustes), textoPerfil, proteinaPorKg
   fechas.js               fechaISO (hora local), fechaCorta, sumarDias, etiquetaDia ("Hoy"/"Ayer")
   etiqueta.js             Foto de etiqueta → valores por 100 g: preprocesar() (umbral adaptativo) y leerEtiqueta()
@@ -53,7 +57,7 @@ src/components/
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras: ⭐ Mis productos (arriba, si hay), catálogo y UNA sola pestaña "➕ Nuevo producto"
-                          (🔍 por nombre: catálogo/Open Food Facts · 📷 con la etiqueta). No volver a separarlas.
+                          (🔍 Nombre: catálogo/Open Food Facts · 📷 Etiqueta · 🎙️ Voz o texto). No volver a separarlas.
                           No lista lo ya marcado: eso vive solo en "Lo que llevás".
                           Productos guardados en localStorage `plannut_ingredientes_custom`:
                           [{ nombre, p, c, g, k (por 100 g), porcion?: { g, cant, unidad } }]
@@ -62,6 +66,10 @@ src/components/
   FotoEtiqueta.jsx        Tomar/elegir foto (o escribir la etiqueta a mano) → revisar TAL COMO VIENE en el paquete
                           (por porción "2 piezas = 56 g" o por 100 g) → cuánto comiste en porciones/piezas/gramos
                           → agregar y guardar ⭐. Conversiones en etiqueta.js (aPor100, gramosComidos…)
+  Peso.jsx                PesoRapido (fila en Inicio: peso del día visto, editable) y PesoProgreso (gráfico, ritmo, sugerencia
+                          de metas con botón "Aplicar"; guarda `config.ajustePeso` y solo cuenta registros posteriores)
+  TextoVoz.jsx            Tercera opción de "➕ Nuevo producto" (🎙️ Voz o texto): dictado con Web Speech API (es-PE, necesita
+                          internet; si no hay, solo texto) → revisión con cantidades editables → agregar como extras
   Paginas.jsx             Progreso (historial, tocar un día lo abre) y Ajustes (+ reglas de oro)
   QueComerHoy.jsx        "💡 Qué comer hoy" (Inicio, plegado, solo hoy): recomendación por comida; tocar una la elige
   Sugerencias.jsx · CalcPollo.jsx · Historial.jsx · Ajustes.jsx · ui.jsx (piezas comunes)
@@ -93,10 +101,10 @@ Las kcal de cada tarjeta se **calculan** sumando filas (no hay campo kcal en la 
 Si una nota cita "NNg proteína total" o "NNg proteína en el plato", `tests/plan.test.js` exige que cuadre.
 Ingrediente del catálogo: macros **por 100 g**; con `porUnidad` (g por unidad) se cuenta en unidades.
 
-## Estado (localStorage `plannut_v1`, VERSION 4)
+## Estado (localStorage `plannut_v1`, VERSION 5)
 Ver el comentario de cabecera de `src/state/migracion.js`. Resumen: el registro de HOY vive en el nivel
 superior (`modo, act, checked, macros, extras, cantidades, eleccion, hechas`); los días anteriores se guardan
-COMPLETOS en `dias[fecha]` (últimos 60) y su resumen en `historial`. `misPlatos[claveComida]` = opciones propias.
+COMPLETOS en `dias[fecha]` (últimos 60) y su resumen en `historial`. `misPlatos[claveComida]` = opciones propias. `pesos[fecha]` = kg (top-level, fuera del registro de comidas).
 `eleccion[id]` = opciones elegidas por comida; `hechas[id]` = comida cerrada con "Listo".
 Claves con prefijo de plan: `"A:c3-Pollo-plato::Arroz blanco cocido"` (fila), `"A:c3::extra::Palta"`
 (extra, por COMIDA), `"A:c3-Pollo-plato__Arroz blanco cocido"` (cantidad). Desayuno usa `d` (`idComida()`).

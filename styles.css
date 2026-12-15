@@ -525,3 +525,29 @@ button.hist-row:hover { background: var(--bg4); }
 .tile-bebida { width: 100%; }
 .bebida-ing { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; border-top: 1px solid var(--border2); }
 .bebida-ing:first-of-type { border-top: none; }
+
+/* ── Peso diario ───────────────────────────────────────────── */
+.peso-fila { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; margin-bottom: 10px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; min-height: 48px; }
+.peso-valor { font-size: var(--fs-md); color: var(--fg2); }
+.peso-valor b { font-size: var(--fs-base); color: var(--fg); }
+.peso-tend { flex: 1 1 auto; text-align: right; min-width: 0; }
+.peso-input { width: 84px; text-align: center; }
+.peso-btn { width: auto; padding: 8px 14px; }
+.peso-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; text-align: center; }
+.peso-stats b { display: block; font-size: 20px; }
+.peso-chart { width: 100%; height: auto; display: block; margin-bottom: 4px; }
+.peso-sug { border: 1px solid; border-radius: 10px; padding: 10px; margin-top: 6px; }
+.peso-lista { display: grid; gap: 2px; }
+.peso-lista .row-between { padding: 2px 0; border-bottom: 1px solid var(--border3); }
+
+/* ── Registro por voz o texto ───────────────────────────────── */
+.voz-texto { resize: vertical; min-height: 56px; font-family: inherit; line-height: 1.4; margin-bottom: 8px; }
+.voz-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.voz-botones .btn-primary { flex: 1 1 120px; width: auto; min-height: 44px; }
+.btn-mic { flex: 1 1 150px; min-height: 44px; padding: 8px 12px; border-radius: 8px; background: rgba(157,188,110,.15); color: var(--green); font-size: var(--fs-sm); font-weight: 600; }
+.btn-mic.on { background: rgba(224,80,80,.18); color: var(--red); }
+.voz-lista { display: grid; gap: 8px; margin-top: 10px; }
+.voz-item { display: grid; gap: 4px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg3); min-width: 0; }
+.voz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.voz-flag { font-size: var(--fs-xs); color: var(--yellow); }
+.voz-miss { border-style: dashed; }

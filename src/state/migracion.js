@@ -1,18 +1,19 @@
 // Forma, versionado y reglas puras del estado guardado en localStorage.
 // Si cambiás la forma del estado: subí VERSION, agregá un paso en migrar() y un test.
 //
-// Estado (v4):
+// Estado (v5):
 //   { version, fecha,                       ← "hoy" según el estado guardado
 //     modo, act, checked, macros, extras, cantidades, eleccion, hechas,   ← registro de HOY
 //     dias: { "2026-12-07": RegistroDia },  ← días anteriores COMPLETOS (se pueden abrir y editar)
 //     historial: [{ fecha, modo, act, consumido, meta }],   ← resumen por día (más reciente primero)
+//     pesos: { "2026-12-14": 85.4 },       ← peso diario en kg (no depende del registro de comidas)
 //     misPlatos: { c3: [{ id, label, emoji, propio:true, plato:[Fila] }] },
 //     config }
 //   RegistroDia = { modo, act, checked, macros, extras, cantidades, eleccion, hechas }
 import { sumar } from "../lib/macros.js";
 
 export const LS_KEY = "plannut_v1"; // el nombre de la clave se mantiene por compatibilidad
-export const VERSION = 4;
+export const VERSION = 5;
 export const MAX_HISTORIAL = 120;
 export const MAX_DIAS_COMPLETOS = 60;
 
@@ -29,6 +30,7 @@ export const registroDe = (o) => Object.fromEntries(CAMPOS_DIA.map((k) => [k, o[
  *  v2 → v3: se agregan fecha (hoy, para no perder lo marcado), historial y config.
  *  v3 → v4: días completos, "Mis platos", elección/cierre por comida, y extras por COMIDA
  *           ("A:c3-Pollo::extra::x" → "A:c3::extra::x").
+ *  v4 → v5: `pesos` (peso diario).
  */
 export function migrar(saved, hoy) {
   if (!saved) return null;
@@ -54,6 +56,9 @@ export function migrar(saved, hoy) {
       extras: (s.extras || []).map((e) => ({ ...e, key: mover(e.key) })),
       eleccion: {}, hechas: {}, dias: {}, misPlatos: {},
     };
+  }
+  if (s.version < 5) {
+    s = { ...s, version: 5, pesos: s.pesos || {} };
   }
   return s;
 }

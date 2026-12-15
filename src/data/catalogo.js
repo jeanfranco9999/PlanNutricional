@@ -39,6 +39,63 @@ export const INGREDIENTES_CAT = {
 };
 
 /**
+ * Catálogo base de ingredientes comunes (macros por 100 g). Lo usan la búsqueda por nombre y el registro por voz/texto.
+ * Campos opcionales: `porUnidad` (g de 1 unidad: 1 huevo = 60), `medidas` (g de cucharada, taza, vaso… para ese
+ * alimento), `ml` (se mide en ml) y `alias` (otras formas de nombrarlo al dictar).
+ */
+export const CATALOGO_BASE = [
+  { nombre:"Carne molida (res)",       p:17, c:0,  g:14, k:198 },
+  { nombre:"Pechuga de pollo",         p:23, c:0,  g:2,  k:110, porUnidad:150, alias:["pollo"] },
+  { nombre:"Muslo de pollo",           p:17, c:0,  g:11, k:165, porUnidad:120 },
+  { nombre:"Lomo de res",              p:21, c:0,  g:7,  k:149 },
+  { nombre:"Atún en agua",             p:26, c:0,  g:1,  k:116 },
+  { nombre:"Salmón",                   p:20, c:0,  g:13, k:208 },
+  { nombre:"Huevo entero",             p:13, c:1,  g:10, k:143, porUnidad:60, alias:["huevo"] },
+  { nombre:"Claras de huevo",          p:11, c:0,  g:0,  k:52, porUnidad:33, alias:["clara"] },
+  { nombre:"Leche entera",             p:3,  c:5,  g:4,  k:63, ml:true, medidas:{ vaso:250, taza:240 } },
+  { nombre:"Leche descremada",         p:3,  c:5,  g:0,  k:34, ml:true, medidas:{ vaso:250, taza:240 } },
+  { nombre:"Yogur griego",             p:9,  c:4,  g:0,  k:59, medidas:{ vaso:200 } },
+  { nombre:"Queso fresco",             p:18, c:2,  g:14, k:210 },
+  { nombre:"Arroz blanco cocido",      p:3,  c:28, g:0,  k:130, medidas:{ taza:160, plato:250 }, alias:["arroz"] },
+  { nombre:"Arroz integral cocido",    p:3,  c:23, g:1,  k:112, medidas:{ taza:160, plato:250 } },
+  { nombre:"Papa amarilla cocida",     p:2,  c:18, g:0,  k:80, porUnidad:120, alias:["papa"] },
+  { nombre:"Camote cocido",            p:1,  c:23, g:0,  k:90, porUnidad:150 },
+  { nombre:"Fideos cocidos",           p:4,  c:28, g:1,  k:131, medidas:{ taza:140, plato:250 } },
+  { nombre:"Pan blanco",               p:9,  c:50, g:3,  k:265, porUnidad:45, alias:["pan frances"], medidas:{ rebanada:30 } },
+  { nombre:"Pan integral",             p:8,  c:42, g:3,  k:220, porUnidad:30, medidas:{ rebanada:30 } },
+  { nombre:"Avena",                    p:13, c:67, g:7,  k:389, medidas:{ cucharada:10, taza:90 } },
+  { nombre:"Palta / Aguacate",         p:2,  c:9,  g:15, k:160, porUnidad:150, alias:["palta","aguacate"] },
+  { nombre:"Aceite de oliva",          p:0,  c:0,  g:100,k:884, ml:true, medidas:{ cucharada:14, cucharadita:5 }, alias:["aceite"] },
+  { nombre:"Mantequilla de maní",      p:25, c:20, g:50, k:588, medidas:{ cucharada:16, cucharadita:5 } },
+  { nombre:"Plátano",                  p:1,  c:23, g:0,  k:89, porUnidad:120, alias:["platano","banana"] },
+  { nombre:"Manzana",                  p:0,  c:14, g:0,  k:52, porUnidad:180 },
+  { nombre:"Naranja",                  p:1,  c:12, g:0,  k:47, porUnidad:150 },
+  { nombre:"Fresa",                    p:1,  c:8,  g:0,  k:32  },
+  { nombre:"Arándanos",                p:1,  c:14, g:0,  k:57  },
+  { nombre:"Lenteja cocida",           p:9,  c:20, g:0,  k:116 },
+  { nombre:"Frejoles cocidos",         p:7,  c:20, g:0,  k:110 },
+  { nombre:"Zanahoria",                p:1,  c:10, g:0,  k:41, porUnidad:80 },
+  { nombre:"Brócoli",                  p:3,  c:7,  g:0,  k:34  },
+  { nombre:"Espinaca",                 p:2,  c:4,  g:0,  k:23  },
+  { nombre:"Proteína whey (polvo)",    p:80, c:5,  g:5,  k:385, medidas:{ scoop:30, medida:30, cucharada:10 }, alias:["whey","proteina"] },
+  { nombre:"Chocolate negro 70%",      p:8,  c:46, g:43, k:598 },
+  { nombre:"Chocochips",               p:8,  c:74, g:5,  k:401 },
+  { nombre:"Miel",                     p:0,  c:82, g:0,  k:304, medidas:{ cucharada:21, cucharadita:7 } },
+  { nombre:"Mayonesa",                 p:1,  c:1,  g:75, k:680, medidas:{ cucharada:15 } },
+  { nombre:"Ketchup",                  p:1,  c:27, g:0,  k:112, medidas:{ cucharada:17 } },
+  { nombre:"Cebolla",                  p:1,  c:9,  g:0,  k:40  },
+  { nombre:"Tomate",                   p:1,  c:4,  g:0,  k:18, porUnidad:120 },
+  { nombre:"Lechuga",                  p:1,  c:3,  g:0,  k:15  },
+  { nombre:"Quinua cocida",            p:4,  c:21, g:2,  k:120, medidas:{ taza:180 } },
+  { nombre:"Cereal de maíz",           p:7,  c:84, g:1,  k:370, medidas:{ taza:30, plato:50 } },
+  { nombre:"Galletas de soda",         p:9,  c:71, g:11, k:430, porUnidad:6 },
+  { nombre:"Atún en lata (agua)",      p:26, c:0,  g:1,  k:116, porUnidad:140, alias:["atun"] },
+  { nombre:"Queso mozzarella",         p:22, c:2,  g:22, k:300, alias:["mozzarella"] },
+  { nombre:"Jamón",                    p:18, c:1,  g:5,  k:120, porUnidad:15, alias:["jamon"] },
+  { nombre:"Café",                     p:0,  c:0,  g:0,  k:1,   ml:true, alias:["cafe"], medidas:{ taza:200 } },
+];
+
+/**
  * Bebidas sin fruta ni jugo, como RECETAS con ingredientes editables (lib/bebidas.js calcula los macros).
  * `BASE_BEBIDAS`: macros APROXIMADOS por 100 g o 100 ml de cada ingrediente (`u` = unidad en que se mide).
  */

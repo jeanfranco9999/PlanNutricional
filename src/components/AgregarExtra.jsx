@@ -2,11 +2,13 @@
 import { useState, useRef, useEffect } from "react";
 import { V, Z, N, A } from "../lib/theme.js";
 import { porCantidad } from "../lib/macros.js";
-import { INGREDIENTES_CAT } from "../data/catalogo.js";
+import { nombreExtra } from "../lib/texto.js";
+import { INGREDIENTES_CAT, CATALOGO_BASE } from "../data/catalogo.js";
 import { useDia } from "../state/dia.jsx";
 import { lsGet, lsSet } from "../lib/storage.js";
 import { Desplegable, TabsCategoria, InputCantidad, Segmentado } from "./ui.jsx";
 import { FotoEtiqueta } from "./FotoEtiqueta.jsx";
+import { TextoVoz } from "./TextoVoz.jsx";
 import { MisProductos } from "./MisProductos.jsx";
 import { TilesBebida } from "./TilesBebida.jsx";
 
@@ -28,49 +30,6 @@ function guardarCustom(nombre, por100) {
   const prev = leerCustom().filter((x) => x.nombre.toLowerCase() !== nombre.toLowerCase());
   lsSet(LS_CUSTOM, [{ nombre, ...por100 }, ...prev].slice(0, 50));
 }
-
-/** Catálogo base de ingredientes comunes en español (macros por 100g). */
-const CATALOGO_BASE = [
-  { nombre:"Carne molida (res)",       p:17, c:0,  g:14, k:198 },
-  { nombre:"Pechuga de pollo",         p:23, c:0,  g:2,  k:110 },
-  { nombre:"Muslo de pollo",           p:17, c:0,  g:11, k:165 },
-  { nombre:"Lomo de res",              p:21, c:0,  g:7,  k:149 },
-  { nombre:"Atún en agua",             p:26, c:0,  g:1,  k:116 },
-  { nombre:"Salmón",                   p:20, c:0,  g:13, k:208 },
-  { nombre:"Huevo entero",             p:13, c:1,  g:10, k:143 },
-  { nombre:"Claras de huevo",          p:11, c:0,  g:0,  k:52  },
-  { nombre:"Leche entera",             p:3,  c:5,  g:4,  k:63  },
-  { nombre:"Leche descremada",         p:3,  c:5,  g:0,  k:34  },
-  { nombre:"Yogur griego",             p:9,  c:4,  g:0,  k:59  },
-  { nombre:"Queso fresco",             p:18, c:2,  g:14, k:210 },
-  { nombre:"Arroz blanco cocido",      p:3,  c:28, g:0,  k:130 },
-  { nombre:"Arroz integral cocido",    p:3,  c:23, g:1,  k:112 },
-  { nombre:"Papa amarilla cocida",     p:2,  c:18, g:0,  k:80  },
-  { nombre:"Camote cocido",            p:1,  c:23, g:0,  k:90  },
-  { nombre:"Fideos cocidos",           p:4,  c:28, g:1,  k:131 },
-  { nombre:"Pan blanco",               p:9,  c:50, g:3,  k:265 },
-  { nombre:"Pan integral",             p:8,  c:42, g:3,  k:220 },
-  { nombre:"Avena",                    p:13, c:67, g:7,  k:389 },
-  { nombre:"Palta / Aguacate",         p:2,  c:9,  g:15, k:160 },
-  { nombre:"Aceite de oliva",          p:0,  c:0,  g:100,k:884 },
-  { nombre:"Mantequilla de maní",      p:25, c:20, g:50, k:588 },
-  { nombre:"Plátano",                  p:1,  c:23, g:0,  k:89  },
-  { nombre:"Manzana",                  p:0,  c:14, g:0,  k:52  },
-  { nombre:"Naranja",                  p:1,  c:12, g:0,  k:47  },
-  { nombre:"Fresa",                    p:1,  c:8,  g:0,  k:32  },
-  { nombre:"Arándanos",                p:1,  c:14, g:0,  k:57  },
-  { nombre:"Lenteja cocida",           p:9,  c:20, g:0,  k:116 },
-  { nombre:"Frejoles cocidos",         p:7,  c:20, g:0,  k:110 },
-  { nombre:"Zanahoria",                p:1,  c:10, g:0,  k:41  },
-  { nombre:"Brócoli",                  p:3,  c:7,  g:0,  k:34  },
-  { nombre:"Espinaca",                 p:2,  c:4,  g:0,  k:23  },
-  { nombre:"Proteína whey (polvo)",    p:80, c:5,  g:5,  k:385 },
-  { nombre:"Chocolate negro 70%",      p:8,  c:46, g:43, k:598 },
-  { nombre:"Chocochips",               p:8,  c:74, g:5,  k:401 },
-  { nombre:"Miel",                     p:0,  c:82, g:0,  k:304 },
-  { nombre:"Mayonesa",                 p:1,  c:1,  g:75, k:680 },
-  { nombre:"Ketchup",                  p:1,  c:27, g:0,  k:112 },
-];
 
 /** Busca en el catálogo base local por nombre (insensible a mayúsculas). */
 function buscarLocal(query) {
@@ -147,8 +106,8 @@ function Contenido({ comidaId, extras }) {
   const [catTab, setCatTab] = useState("proteina");
   const [cants, setCants] = useState({});
   const [nuevo, setNuevo] = useState(false);        // pestaña "➕ Nuevo producto"
-  const [modoNuevo, setModoNuevo] = useState("nombre"); // "nombre" (buscar/escribir) | "foto" (etiqueta)
-  const libre = nuevo && modoNuevo === "nombre", foto = nuevo && modoNuevo === "foto";
+  const [modoNuevo, setModoNuevo] = useState("nombre"); // "nombre" (buscar/escribir) | "foto" (etiqueta) | "voz" (voz o texto)
+  const libre = nuevo && modoNuevo === "nombre", foto = nuevo && modoNuevo === "foto", voz = nuevo && modoNuevo === "voz";
   const [form, setForm] = useState(FORM_VACIO);
   const [custom, setCustom] = useState(() => leerCustom());
   // búsqueda
@@ -275,6 +234,11 @@ function Contenido({ comidaId, extras }) {
     dia.addExtra(comidaId + "::extra::mio::" + nombre, `${nombre} (${detalle})`, vals);
   }
 
+  /** Alimentos dictados/escritos ya revisados: misma clave que el catálogo, así que repetirlos suma. */
+  function agregarVarios(items) {
+    for (const it of items) dia.addExtra(comidaId + "::extra::" + it.ref.nombre, nombreExtra(it), it.vals);
+  }
+
   const macrosOk = form.p !== "" || form.c !== "" || form.g !== "";
 
   return (
@@ -291,11 +255,13 @@ function Contenido({ comidaId, extras }) {
       {nuevo && (
         <div className="mb-8">
           <Segmentado ariaLabel="Cómo agregar el producto nuevo" valor={modoNuevo} onChange={setModoNuevo}
-            opciones={[{ key: "nombre", label: "🔍 Por nombre" }, { key: "foto", label: "📷 Con la etiqueta" }]} />
+            opciones={[{ key: "nombre", label: "🔍 Nombre" }, { key: "foto", label: "📷 Etiqueta" }, { key: "voz", label: "🎙️ Voz o texto" }]} />
         </div>
       )}
 
-      {foto ? (
+      {voz ? (
+        <TextoVoz custom={custom} onAgregar={agregarVarios} />
+      ) : foto ? (
         <FotoEtiqueta onAgregar={agregarDesdeFoto} />
       ) : libre ? (
         <div className="box">
