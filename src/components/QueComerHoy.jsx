@@ -8,6 +8,11 @@ import { historialDeUso, recomendarDia, recomendarBebidas } from "../lib/recomen
 import { BEBIDAS } from "../data/catalogo.js";
 import { claveBebida, textoReceta } from "../lib/bebidas.js";
 import { Desplegable } from "./ui.jsx";
+import { ComboCard, usePreferidos } from "./Combos.jsx";
+import { armarCombos, extrasDeCombo, poolDeCombos } from "../lib/combo.js";
+import { INGREDIENTES_CAT, CATALOGO_BASE } from "../data/catalogo.js";
+
+const POOL = poolDeCombos({ plan: INGREDIENTES_CAT, base: CATALOGO_BASE });
 
 const Macros = ({ m }) => (
   <span className="rec-macros">
@@ -17,10 +22,18 @@ const Macros = ({ m }) => (
 
 export function QueComerHoy({ ir }) {
   const dia = useDia();
+  const preferidos = usePreferidos();
   const recs = useMemo(() => {
     const uso = historialDeUso(dia.dias, PLANES);
     return recomendarDia({ comidas: dia.plan.comidas, modo: dia.modo, dia, meta: dia.meta, consumed: dia.consumed, uso });
   }, [dia]);
+  // Para cada comida: lo que falta para su objetivo después de la mejor opción → combo de ajuste.
+  const combos = useMemo(() => Object.fromEntries(recs.map((r) => {
+    const m = r.opciones[0]?.macros;
+    if (!m) return [r.id, null];
+    const resto = Object.fromEntries(["p", "c", "g", "k"].map((k) => [k, Math.max(0, r.objetivo[k] - m[k])]));
+    return [r.id, armarCombos(resto, { pool: POOL, preferidos, n: 1 })[0] || null];
+  })), [recs, preferidos]);
   if (!dia.esHoy || !recs.length) return null;
 
   const ahora = recs.find((r) => r.i === dia.actualIdx) || recs[0];
@@ -32,6 +45,13 @@ export function QueComerHoy({ ir }) {
   /** Suma un vaso de la bebida a la comida de ahora (queda en "Lo que llevás"). */
   function tomar(b) {
     dia.addExtra(claveBebida(dia.extras, ahora.id, b.label), `${b.label} (${textoReceta(b.b, {}, false)})`, b.macros);
+  }
+
+  /** Elige la mejor opción y suma el combo de ajuste a esa comida. */
+  function usarConCombo(r, combo) {
+    dia.setEleccion(r.id, [r.opciones[0].label]);
+    extrasDeCombo(combo, r.id).forEach((e) => dia.addExtra(e.key, e.nombre, e.vals));
+    ir(`/comida/${r.i}`);
   }
 
   function usar(r, label) {
@@ -64,6 +84,10 @@ export function QueComerHoy({ ir }) {
                   <span aria-hidden>›</span>
                 </button>
               ))}
+              {combos[r.id] && (
+                <ComboCard combo={combos[r.id]} titulo={`🎯 Combo para ajustar tu ${r.nombre} si elegís «${r.opciones[0].label}»`}
+                  textoBoton="＋ Elegir y agregar el combo" onAgregar={() => usarConCombo(r, combos[r.id])} />
+              )}
               {r.extras.length > 0 && (
                 <div className="t-xs muted rec-extras">
                   Sueles sumar: {r.extras.map((e) => `${e.nombre} (${e.veces}×)`).join(" · ")}

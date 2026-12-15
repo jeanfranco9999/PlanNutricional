@@ -35,6 +35,9 @@ src/lib/                Lógica PURA (sin React, testeada)
   bebidas.js              Bebidas = recetas con ingredientes editables: macrosBebida(b, cants), textoReceta, claveBebida
   peso.js                 Peso diario: validarPeso, tendencia (regresión), ritmoSemanal, sugerirAjuste (±160 kcal solo de carbos,
                           nunca bajo MIN_KCAL) y ajustarMetas. Objetivo fijo: bajar grasa (0.2–1 % del peso/semana)
+  combo.js                Combos: armarCombos(falta {p,c,g,k}, { pool, preferidos }) → 1–3 alimentos con cantidades prácticas que
+                          cierran lo que falta (beam search; pasarse de carbos/grasa pesa más que quedarse corto). poolDeCombos,
+                          extrasDeCombo (claves de extras de la comida, así repetir suma), habituales, textoDiff
   texto.js                Voz/texto: interpretarTexto("2 huevos y 200 g de arroz", dic) → items con cantidad y macros;
                           construirDiccionario (⭐ propios > plan > catálogo base). Puro; nunca agrega sin revisión
   metas.js                metasEfectivas (defecto + Ajustes), textoPerfil, proteinaPorKg
@@ -71,6 +74,8 @@ src/components/
   TextoVoz.jsx            Tercera opción de "➕ Nuevo producto" (🎙️ Voz o texto): dictado con Web Speech API (es-PE, necesita
                           internet; si no hay, solo texto) → revisión con cantidades editables → agregar como extras
   Paginas.jsx             Progreso (historial, tocar un día lo abre) y Ajustes (+ reglas de oro)
+  Combos.jsx              ComboCard + CombosDia (dentro de "¿Qué como para completar el día?" de Inicio). QueComerHoy muestra además
+                          un combo de ajuste por comida (lo que falta del objetivo tras la mejor opción). Solo en Inicio, plegado
   QueComerHoy.jsx        "💡 Qué comer hoy" (Inicio, plegado, solo hoy): recomendación por comida; tocar una la elige
   Sugerencias.jsx · CalcPollo.jsx · Historial.jsx · Ajustes.jsx · ui.jsx (piezas comunes)
 tests/                  macros, estado, plan (coherencia de datos), navegacion (días, comidas, Mis platos),

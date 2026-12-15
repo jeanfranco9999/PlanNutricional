@@ -8,6 +8,7 @@ import { useDia } from "../state/dia.jsx";
 import { Barra, Segmentado, Desplegable, ExcesoPor } from "./ui.jsx";
 import { faltante, macrosExcedidos, gramos } from "../lib/macros.js";
 import { SugerenciasFalta } from "./Sugerencias.jsx";
+import { CombosDia } from "./Combos.jsx";
 import { QueComerHoy } from "./QueComerHoy.jsx";
 import { nombreOpcion } from "./VistaComida.jsx";
 import { PesoRapido } from "./Peso.jsx";
@@ -214,6 +215,8 @@ function QueComer() {
   return (
     <section className="mt-10">
       <Desplegable titulo={`💡 ¿Qué como para completar el día? · faltan ${Math.max(0, Math.round(falta.p))}g P`} color={V}>
+        <CombosDia falta={{ p: Math.max(0, falta.p), c: Math.max(0, falta.c), g: Math.max(0, falta.g), k: Math.max(0, falta.k) }} />
+        <div className="caps mt-10 mb-6">O un solo alimento</div>
         <SugerenciasFalta falta={falta} />
       </Desplegable>
     </section>

@@ -551,3 +551,10 @@ button.hist-row:hover { background: var(--bg4); }
 .voz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .voz-flag { font-size: var(--fs-xs); color: var(--yellow); }
 .voz-miss { border-style: dashed; }
+
+/* ── Combos ─────────────────────────────────────────────────── */
+.combo { display: grid; gap: 6px; padding: 10px; border: 1px solid rgba(95,159,212,.4); border-radius: 10px; background: rgba(95,159,212,.06); margin-top: 6px; min-width: 0; }
+.combo-items { display: flex; flex-wrap: wrap; gap: 6px; }
+.combo-chip { font-size: var(--fs-sm); padding: 4px 8px; border-radius: 999px; background: var(--bg5); color: var(--fg2); }
+.combo-chip b { color: var(--fg); }
+.combo-btn { width: 100%; min-height: 40px; }
