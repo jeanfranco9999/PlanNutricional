@@ -4,6 +4,8 @@ import { V, Z, N, A } from "../lib/theme.js";
 import { kcalSegunMacros } from "../lib/metas.js";
 import { METAS, PERFIL_DEFECTO, PLANES } from "../data/planes.js";
 import { useDia } from "../state/dia.jsx";
+import { useState } from "react";
+import { armarRespaldo, leerRespaldo } from "../lib/respaldo.js";
 
 const CAMPOS_PERFIL = [
   ["altura", "Altura (m)", "decimal"], ["peso", "Peso (kg)", "decimal"],
@@ -81,7 +83,51 @@ function Contenido() {
           ↺ Restaurar valores originales
         </button>
       </div>
+      <Respaldo />
       <div className="t-xs muted mt-8">Versión: {typeof __BUILD__ === "string" ? __BUILD__ : "dev"}</div>
+    </div>
+  );
+}
+
+/** Copia de seguridad: copiar todo / pegar y restaurar (para cambiar de dispositivo o de dirección web). */
+function Respaldo() {
+  const [texto, setTexto] = useState("");
+  const [aviso, setAviso] = useState("");
+  const leido = texto.trim() ? leerRespaldo(texto) : null;
+
+  const copiar = async () => {
+    const t = armarRespaldo(localStorage);
+    try { await navigator.clipboard.writeText(t); setAviso("✓ Copiado. Pegalo donde quieras restaurarlo."); }
+    catch { setTexto(t); setAviso("No pude copiar solo: el texto quedó abajo, seleccionalo y copialo."); }
+  };
+  const restaurar = () => {
+    if (!leido?.ok) return;
+    try {
+      Object.entries(leido.datos).forEach(([k, v]) => localStorage.setItem(k, v));
+      location.reload();
+    } catch { setAviso("No pude guardar los datos en este dispositivo."); }
+  };
+
+  return (
+    <div className="mt-8">
+      <div className="caps mb-6">Copia de seguridad</div>
+      <div className="t-xs muted mb-6">Pasá tus comidas marcadas, pesos y productos a otro dispositivo o dirección web.</div>
+      <button className="btn-link" onClick={copiar}>📋 Copiar mis datos</button>
+      <textarea
+        className="field" rows={3} value={texto} placeholder="Pegá acá los datos copiados para restaurarlos"
+        onChange={(e) => { setTexto(e.target.value); setAviso(""); }}
+        style={{ width: "100%", marginTop: 8 }}
+      />
+      {leido && !leido.ok && <div className="t-xs" style={{ color: "#f87171" }}>{leido.error}</div>}
+      {leido?.ok && (
+        <div className="mt-8">
+          <div className="t-xs muted mb-6">
+            Encontré {leido.resumen.dias} días guardados, {leido.resumen.pesos} pesos y {leido.resumen.productos} productos. Restaurar reemplaza lo que hay en este dispositivo.
+          </div>
+          <button className="btn-link" onClick={restaurar}>⬇️ Restaurar estos datos</button>
+        </div>
+      )}
+      {aviso && <div className="t-xs muted mt-8">{aviso}</div>}
     </div>
   );
 }

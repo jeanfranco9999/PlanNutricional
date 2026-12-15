@@ -49,6 +49,7 @@ src/lib/                Lógica PURA (sin React, testeada)
                           preprocesada psm 11) y se queda con la mejor. Motor e idioma desde cdn.jsdelivr.net
   theme.js                Colores para estilos inline dinámicos (V verde=prot, Z azul=carb, N naranja=grasa, A amarillo=kcal)
   storage.js              localStorage seguro
+  respaldo.js             Copia de seguridad: armarRespaldo(localStorage) / leerRespaldo(texto) (claves plannut*); UI en Ajustes
 src/state/
   dia.jsx                 useDiaState(): estado + fechaVista; TODAS las acciones de registro van al día visto
   migracion.js            VERSION, migrar(), cerrarDiaSiCambio(), registroDelDia(), aplicarEnDia() (puro, testeado)
