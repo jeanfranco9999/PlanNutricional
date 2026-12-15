@@ -46,3 +46,14 @@ export function fusionarProductos(actuales = [], nuevos = []) {
   const nombres = new Set(nuevos.map((x) => String(x.nombre).toLowerCase()));
   return [...nuevos, ...actuales.filter((x) => !nombres.has(String(x.nombre).toLowerCase()))];
 }
+
+/**
+ * Carga inicial de productos propios, una sola vez por dispositivo (`marca` = ya se hizo).
+ * → { productos, sembrado } ; si ya se sembró antes, no toca nada (así lo que borres no vuelve).
+ */
+export function sembrarProductos(actuales, semilla, marca) {
+  if (marca) return { productos: actuales, sembrado: false };
+  // Lo que ya hay manda: la semilla solo agrega los nombres que faltan, al final.
+  const nombres = new Set(actuales.map((x) => String(x.nombre).toLowerCase()));
+  return { productos: [...actuales, ...semilla.filter((x) => !nombres.has(x.nombre.toLowerCase()))], sembrado: true };
+}
