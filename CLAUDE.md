@@ -10,7 +10,7 @@ de estado. PWA instalable que funciona offline. Datos solo en localStorage (no h
   tras tocar `src/lib/`, `src/data/` o `src/state/migracion.js`.
 - `npm run build` → `dist/` (sitio + PWA). `npm run preview` lo sirve en :4173.
 - `npm run build:single` → `dist-single/index.html`: un solo archivo que abre con doble clic (sin PWA).
-- Deploy: Netlify publica `main` (el workflow de GitHub Pages se quitó).
+- Deploy: GitHub Pages publica `main` con `.github/workflows/deploy.yml` (https://jeanfranco9999.github.io/PlanNutricional/). Antes era Netlify.
 
 ## Estructura
 ```
