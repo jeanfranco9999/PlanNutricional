@@ -11,6 +11,7 @@ import { Desplegable, Segmentado } from "./ui.jsx";
 import { FotoEtiqueta } from "./FotoEtiqueta.jsx";
 import { TextoVoz } from "./TextoVoz.jsx";
 import { Producto } from "./Producto.jsx";
+import { ListaCombos, useCombos } from "./MisCombos.jsx";
 import { TilesBebida } from "./TilesBebida.jsx";
 
 const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
@@ -110,6 +111,7 @@ function Contenido({ comidaId, extras }) {
   const [filtro, setFiltro] = useState("todo");      // "todo" | "mios" | categoría | "bebida"
   const [busqueda, setBusqueda] = useState("");
   const [verTodos, setVerTodos] = useState(false);
+  const combos = useCombos();
   const [nuevo, setNuevo] = useState(false);        // pestaña "➕ Nuevo producto"
   const [modoNuevo, setModoNuevo] = useState("nombre"); // "nombre" (buscar/escribir) | "foto" (etiqueta) | "voz" (voz o texto)
   const libre = nuevo && modoNuevo === "nombre", foto = nuevo && modoNuevo === "foto", voz = nuevo && modoNuevo === "voz";
@@ -253,6 +255,9 @@ function Contenido({ comidaId, extras }) {
     <div>
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={!nuevo && filtro === "todo"} onClick={() => { setFiltro("todo"); setNuevo(false); setVerTodos(false); }}>Todo</button>
+        {combos.length > 0 && (
+          <button role="tab" aria-selected={!nuevo && filtro === "combos"} onClick={() => { setFiltro("combos"); setNuevo(false); }}>⭐ Combos</button>
+        )}
         {custom.length > 0 && (
           <button role="tab" aria-selected={!nuevo && filtro === "mios"} onClick={() => { setFiltro("mios"); setNuevo(false); setVerTodos(false); }}>⭐ Míos</button>
         )}
@@ -350,6 +355,8 @@ function Contenido({ comidaId, extras }) {
 
           <button className="btn-primary" onClick={addLibre} disabled={!form.nombre.trim()}>＋ Agregar al tracker</button>
         </div>
+      ) : filtro === "combos" && combos.length > 0 ? (
+        <ListaCombos comidaId={comidaId} />
       ) : filtro === "bebida" && !busqueda.trim() ? (
         <>
           <Buscador valor={busqueda} onChange={setBusqueda} />

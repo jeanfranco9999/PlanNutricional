@@ -9,6 +9,7 @@ import { etiquetaDia } from "../lib/fechas.js";
 import { useDia } from "../state/dia.jsx";
 import { ListaIngr, filasConMacros } from "./ListaIngr.jsx";
 import { AgregarExtra } from "./AgregarExtra.jsx";
+import { GuardarCombo } from "./MisCombos.jsx";
 import { CalcPollo } from "./CalcPollo.jsx";
 import { ExcesoPor } from "./ui.jsx";
 
@@ -160,6 +161,7 @@ export function VistaComida({ idx, ir }) {
           <AgregarExtra comidaId={id} />
         </section>
 
+        <GuardarCombo comidaId={id} extras={dia.extras} />
         <GuardarPlato c={c} filas={filas} extras={extras} />
       </main>
 

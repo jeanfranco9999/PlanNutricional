@@ -557,3 +557,6 @@ button.hist-row:hover { background: var(--bg4); }
 .combo-chip { font-size: var(--fs-sm); padding: 4px 8px; border-radius: 999px; background: var(--bg5); color: var(--fg2); }
 .combo-chip b { color: var(--fg); }
 .combo-btn { width: 100%; min-height: 40px; }
+
+/* ⭐ Mis combos */
+.combo-guardado { border: 1px solid rgba(157,188,110,.25); background: rgba(157,188,110,.05); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }

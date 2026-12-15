@@ -49,6 +49,8 @@ src/lib/                Lógica PURA (sin React, testeada)
                           preprocesada psm 11) y se queda con la mejor. Motor e idioma desde cdn.jsdelivr.net
   theme.js                Colores para estilos inline dinámicos (V verde=prot, Z azul=carb, N naranja=grasa, A amarillo=kcal)
   storage.js              localStorage seguro
+  misCombos.js            ⭐ Mis combos (puro): itemsDeExtras (extras de una comida → items con gramos), extraDeItem (misma clave que la lista,
+                          así repetir suma), macrosCombo, alternativas (reemplazos con perfil de macros y densidad parecidos)
   buscador.js             Lista unificada de alimentos (míos + catálogo + base) con buscador y filtros: listaUnificada()
   respaldo.js             Copia de seguridad: armarRespaldo / leerRespaldo (claves plannut*) / fusionarProductos; UI en Ajustes
 src/state/
@@ -68,6 +70,9 @@ src/components/
                           No lista lo ya marcado: eso vive solo en "Lo que llevás".
                           Productos guardados en localStorage `plannut_ingredientes_custom`:
                           [{ nombre, p, c, g, k (por 100 g), porcion?: { g, cant, unidad } }]
+  MisCombos.jsx           ⭐ Combos guardados (localStorage `plannut_combos`: [{ id, nombre, items:[{ nombre, gramos, por100, origen, porUnidad? }] }]):
+                          GuardarCombo (debajo de "¿Algo más?", desde los extras de la comida) y ListaCombos (filtro "⭐ Combos"):
+                          cantidades editables, "↻ No tengo" → alternativas, "＋ Agregar combo"
   TilesBebida.jsx         Pestaña "🥤 Bebida": cada bebida con sus ingredientes editables (avena, leche, agua…) y macros en vivo
   Producto.jsx            Fila de un alimento (⭐ guardado o del catálogo): agregar con un toque en porciones/piezas/unidades/g; borrar solo ⭐
   FotoEtiqueta.jsx        Tomar/elegir foto (o escribir la etiqueta a mano) → revisar TAL COMO VIENE en el paquete
