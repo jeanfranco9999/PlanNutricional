@@ -2,7 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import { V, Z, N, A } from "../lib/theme.js";
 import { porCantidad } from "../lib/macros.js";
-import { nombreExtra } from "../lib/texto.js";
+import { nombreExtra, normalizar } from "../lib/texto.js";
 import { INGREDIENTES_CAT, CATALOGO_BASE } from "../data/catalogo.js";
 import { useDia } from "../state/dia.jsx";
 import { lsGet, lsSet } from "../lib/storage.js";
@@ -31,10 +31,13 @@ function guardarCustom(nombre, por100) {
   lsSet(LS_CUSTOM, [{ nombre, ...por100 }, ...prev].slice(0, 50));
 }
 
-/** Busca en el catálogo base local por nombre (insensible a mayúsculas). */
+/** Busca en el catálogo base local por nombre o alias (sin mayúsculas ni tildes). Primero los que empiezan con lo escrito. */
 function buscarLocal(query) {
-  const q = query.trim().toLowerCase();
-  return CATALOGO_BASE.filter((x) => x.nombre.toLowerCase().includes(q));
+  const q = normalizar(query).trim();
+  const nombres = (x) => [x.nombre, ...(x.alias || [])].map(normalizar);
+  const empieza = (x) => nombres(x).some((n) => n.split(/\s+/).some((w) => w.startsWith(q)));
+  return CATALOGO_BASE.filter((x) => nombres(x).some((n) => n.includes(q)))
+    .sort((a, b) => Number(empieza(b)) - Number(empieza(a)));
 }
 
 /** Parsea productos de Open Food Facts filtrando por idioma español. */
@@ -127,10 +130,10 @@ function Contenido({ comidaId, extras }) {
       const f = macrosPor100.current;
       return {
         ...prev, gr,
-        p: n > 0 ? String(Math.round((f.p / 100) * n)) : "",
-        c: n > 0 ? String(Math.round((f.c / 100) * n)) : "",
-        g: n > 0 ? String(Math.round((f.g / 100) * n)) : "",
-        k: n > 0 ? String(Math.round((f.k / 100) * n)) : "",
+        p: n > 0 ? String(Math.round((f.p / 100) * n * 10) / 10) : "",
+        c: n > 0 ? String(Math.round((f.c / 100) * n * 10) / 10) : "",
+        g: n > 0 ? String(Math.round((f.g / 100) * n * 10) / 10) : "",
+        k: n > 0 ? String(Math.round((f.k / 100) * n * 10) / 10) : "",
       };
     });
   }
@@ -141,26 +144,26 @@ function Contenido({ comidaId, extras }) {
     setForm({
       nombre: s.nombre,
       gr: String(gr),
-      p: String(Math.round((s.p / 100) * gr)),
-      c: String(Math.round((s.c / 100) * gr)),
-      g: String(Math.round((s.g / 100) * gr)),
-      k: String(Math.round((s.k / 100) * gr)),
+      p: String(Math.round((s.p / 100) * gr * 10) / 10),
+      c: String(Math.round((s.c / 100) * gr * 10) / 10),
+      g: String(Math.round((s.g / 100) * gr * 10) / 10),
+      k: String(Math.round((s.k / 100) * gr * 10) / 10),
     });
     setSugerencias([]);
   }
 
+  /** Cambiar el nombre NO borra lo que ya completaste: podés elegir un producto parecido y renombrarlo a mano. */
   function onNombreChange(val) {
-    macrosPor100.current = null;
-    setForm((p) => ({ ...p, nombre: val, p: "", c: "", g: "", k: "" }));
+    setForm((p) => ({ ...p, nombre: val }));
     setBuscado(false);
     clearTimeout(timerRef.current);
 
-    const q = val.trim().toLowerCase();
+    const q = normalizar(val).trim();
     if (q.length < 1) { setSugerencias([]); return; }
 
     // Sugerencias locales inmediatas: guardados ⭐ primero, luego catálogo base
     const guardados = custom
-      .filter((x) => x.nombre.toLowerCase().includes(q))
+      .filter((x) => normalizar(x.nombre).includes(q))
       .slice(0, 3)
       .map((x) => ({ ...x, esLocal: true }));
     const nombresGuardados = new Set(guardados.map((x) => x.nombre.toLowerCase()));
@@ -170,17 +173,20 @@ function Contenido({ comidaId, extras }) {
     const locales = [...guardados, ...delCatalogo];
     setSugerencias(locales);
 
-    if (val.trim().length < 3) return;
-    timerRef.current = setTimeout(async () => {
-      setBuscando(true);
-      const res = await buscarOFF(val).catch(() => []);
-      // Mezcla: locales primero, luego OFF sin duplicar nombre
-      const nombresLocal = new Set(locales.map((x) => x.nombre.toLowerCase()));
-      const remotos = res.filter((x) => !nombresLocal.has(x.nombre.toLowerCase()));
-      setSugerencias([...locales, ...remotos]);
-      setBuscado(true);
-      setBuscando(false);
-    }, 600);
+    // Open Food Facts solo trae productos envasados (a veces de otros países): si ya hay coincidencias
+    // propias no se consulta solo; queda el botón "🌐 Buscar también en internet".
+    if (val.trim().length < 3 || locales.length > 0) return;
+    timerRef.current = setTimeout(() => consultarOFF(val, locales), 600);
+  }
+
+  async function consultarOFF(val, locales) {
+    setBuscando(true);
+    const res = await buscarOFF(val).catch(() => []);
+    const nombresLocal = new Set(locales.map((x) => x.nombre.toLowerCase()));
+    const remotos = res.filter((x) => !nombresLocal.has(x.nombre.toLowerCase())).map((x) => ({ ...x, remoto: true }));
+    setSugerencias([...locales, ...remotos]);
+    setBuscado(true);
+    setBuscando(false);
   }
 
   // Limpiar timer al desmontar
@@ -277,11 +283,19 @@ function Contenido({ comidaId, extras }) {
             {buscando && (
               <div className="t-xs muted" style={{ marginTop: 4 }}>🔍 Buscando en base de alimentos…</div>
             )}
+            {!buscando && !buscado && form.nombre.trim().length >= 3 && sugerencias.length > 0 && !sugerencias.some((x) => x.remoto) && (
+              <button className="btn-link" style={{ marginTop: 4 }} onClick={() => consultarOFF(form.nombre, sugerencias.filter((x) => !x.remoto))}>
+                🌐 Buscar también en internet (productos envasados)
+              </button>
+            )}
             {!buscando && buscado && sugerencias.length === 0 && (
               <div className="t-xs muted" style={{ marginTop: 4 }}>Sin resultados — completá los macros manualmente.</div>
             )}
             {sugerencias.length > 0 && (
               <div className="off-sugerencias">
+                <button className="off-sug-item" onClick={() => setSugerencias([])}>
+                  <span className="t-sm" style={{ color: "var(--blue)" }}>✎ Ninguno: escribo los valores yo</span>
+                </button>
                 {sugerencias.map((s, i) => (
                   <button key={i} className="off-sug-item" onClick={() => elegirSugerencia(s)}>
                     <div className="row-between" style={{ width: "100%", gap: 6 }}>

@@ -72,3 +72,14 @@ test("texto vacío o solo verbo no devuelve nada", () => {
   assert.deepEqual(leer(""), []);
   assert.deepEqual(leer("comí"), []);
 });
+
+test("frutas comunes están en el catálogo (papaya, piña con o sin tilde)", () => {
+  const [a] = leer("200 g de papaya");
+  assert.equal(a.ref.nombre, "Papaya"); assert.equal(a.vals.k, 86);
+  assert.equal(leer("100 g de pina")[0].ref.nombre, "Piña");
+});
+
+test("'papaya' no se confunde con 'papa'", () => {
+  assert.equal(leer("papaya")[0].ref.nombre, "Papaya");
+  assert.match(leer("200 g de papa")[0].ref.nombre, /^Papa amarilla/);
+});

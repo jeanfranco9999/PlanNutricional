@@ -68,7 +68,7 @@ function buscarAlimento(tokens, dic) {
   let mejor = null;
   for (const ref of dic) {
     for (const set of ref.sets) {
-      const hit = tokens.filter((q) => set.has(q) || [...set].some((i) => i.length >= 4 && q.length >= 4 && (i.startsWith(q) || q.startsWith(i)))).length;
+      const hit = tokens.filter((q) => set.has(q) || (q.length >= 4 && [...set].some((i) => i.startsWith(q)))).length;
       if (!hit) continue;
       const cobertura = hit / tokens.length;
       const sobran = set.size - hit;
