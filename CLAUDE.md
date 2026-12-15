@@ -49,7 +49,8 @@ src/lib/                Lógica PURA (sin React, testeada)
                           preprocesada psm 11) y se queda con la mejor. Motor e idioma desde cdn.jsdelivr.net
   theme.js                Colores para estilos inline dinámicos (V verde=prot, Z azul=carb, N naranja=grasa, A amarillo=kcal)
   storage.js              localStorage seguro
-  respaldo.js             Copia de seguridad: armarRespaldo(localStorage) / leerRespaldo(texto) (claves plannut*); UI en Ajustes
+  buscador.js             Lista unificada de alimentos (míos + catálogo + base) con buscador y filtros: listaUnificada()
+  respaldo.js             Copia de seguridad: armarRespaldo / leerRespaldo (claves plannut*) / fusionarProductos; UI en Ajustes
 src/state/
   dia.jsx                 useDiaState(): estado + fechaVista; TODAS las acciones de registro van al día visto
   migracion.js            VERSION, migrar(), cerrarDiaSiCambio(), registroDelDia(), aplicarEnDia() (puro, testeado)
@@ -60,13 +61,15 @@ src/components/
                           itemsMarcados() en lib) · 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
-  AgregarExtra.jsx        Extras: ⭐ Mis productos (arriba, si hay), catálogo y UNA sola pestaña "➕ Nuevo producto"
-                          (🔍 Nombre: catálogo/Open Food Facts · 📷 Etiqueta · 🎙️ Voz o texto). No volver a separarlas.
+  AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
+                          Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña
+                          "➕ Nuevo producto" (🔍 Nombre: catálogo/Open Food Facts · 📷 Etiqueta · 🎙️ Voz o texto).
+                          No volver a separar ⭐ Mis productos del catálogo ni las pestañas de "Nuevo producto".
                           No lista lo ya marcado: eso vive solo en "Lo que llevás".
                           Productos guardados en localStorage `plannut_ingredientes_custom`:
                           [{ nombre, p, c, g, k (por 100 g), porcion?: { g, cant, unidad } }]
   TilesBebida.jsx         Pestaña "🥤 Bebida": cada bebida con sus ingredientes editables (avena, leche, agua…) y macros en vivo
-  MisProductos.jsx        Lista de productos guardados: agregar con un toque en porciones/piezas/g, borrar
+  Producto.jsx            Fila de un alimento (⭐ guardado o del catálogo): agregar con un toque en porciones/piezas/unidades/g; borrar solo ⭐
   FotoEtiqueta.jsx        Tomar/elegir foto (o escribir la etiqueta a mano) → revisar TAL COMO VIENE en el paquete
                           (por porción "2 piezas = 56 g" o por 100 g) → cuánto comiste en porciones/piezas/gramos
                           → agregar y guardar ⭐. Conversiones en etiqueta.js (aPor100, gramosComidos…)

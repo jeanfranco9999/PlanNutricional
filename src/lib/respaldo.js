@@ -25,13 +25,24 @@ export function leerRespaldo(texto) {
     if (!k.startsWith(PREFIJO) || v == null) continue;
     datos[k] = typeof v === "string" ? v : JSON.stringify(v);
   }
-  if (!datos.plannut_v1) return { ok: false, error: "No encontré tus datos del día en ese texto (falta plannut_v1)." };
+  let productos = [];
+  try { productos = JSON.parse(datos.plannut_ingredientes_custom || "[]") || []; } catch { return { ok: false, error: "Los productos guardados están dañados." }; }
+  if (!Array.isArray(productos)) return { ok: false, error: "Los productos guardados están dañados." };
+  // Solo productos (sin datos del día): se FUSIONAN con los que ya hay, sin pisar nada más.
+  if (!datos.plannut_v1) {
+    if (!productos.length) return { ok: false, error: "No encontré datos para restaurar en ese texto." };
+    return { ok: true, soloProductos: true, datos, productos, resumen: { dias: 0, pesos: 0, productos: productos.length, fecha: null } };
+  }
   let estado;
   try { estado = JSON.parse(datos.plannut_v1); } catch { return { ok: false, error: "Los datos del día están dañados." }; }
   if (!estado || typeof estado !== "object" || Array.isArray(estado)) return { ok: false, error: "Los datos del día están dañados." };
   const dias = Object.keys(estado.dias || {}).length;
   const pesos = Object.keys(estado.pesos || {}).length;
-  let productos = 0;
-  try { productos = (JSON.parse(datos.plannut_ingredientes_custom || "[]") || []).length; } catch { /* ignorar */ }
-  return { ok: true, datos, resumen: { dias, pesos, productos, fecha: estado.fecha || null } };
+  return { ok: true, soloProductos: false, datos, productos, resumen: { dias, pesos, productos: productos.length, fecha: estado.fecha || null } };
+}
+
+/** Suma productos guardados: los nuevos van arriba y reemplazan a los del mismo nombre (sin distinguir mayúsculas). */
+export function fusionarProductos(actuales = [], nuevos = []) {
+  const nombres = new Set(nuevos.map((x) => String(x.nombre).toLowerCase()));
+  return [...nuevos, ...actuales.filter((x) => !nombres.has(String(x.nombre).toLowerCase()))];
 }

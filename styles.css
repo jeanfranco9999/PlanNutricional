@@ -420,7 +420,6 @@ tr.total-row td.td-total { font-size: var(--fs-caps); color: var(--fg6); text-tr
 .porcion-def .text-input { padding: 6px 8px; }
 .foto-suma { font-size: var(--fs-md); }
 @media (max-width: 374px) { .foto-campos.cuatro { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.mis-productos { background: rgba(157,188,110,.06); border: 1px solid rgba(157,188,110,.25); border-radius: 12px; padding: 10px 12px; }
 .producto { padding: 10px 0; border-bottom: 1px solid var(--border2); }
 .producto:last-child { border-bottom: none; }
 .producto-nombre { font-weight: 700; font-size: var(--fs-md); }

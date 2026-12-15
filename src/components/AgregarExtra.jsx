@@ -3,18 +3,19 @@ import { useState, useRef, useEffect } from "react";
 import { V, Z, N, A } from "../lib/theme.js";
 import { porCantidad } from "../lib/macros.js";
 import { nombreExtra, normalizar } from "../lib/texto.js";
-import { INGREDIENTES_CAT, CATALOGO_BASE } from "../data/catalogo.js";
+import { CATALOGO_BASE, CATEGORIAS } from "../data/catalogo.js";
+import { listaUnificada } from "../lib/buscador.js";
 import { useDia } from "../state/dia.jsx";
 import { lsGet, lsSet } from "../lib/storage.js";
-import { Desplegable, TabsCategoria, InputCantidad, Segmentado } from "./ui.jsx";
+import { Desplegable, Segmentado } from "./ui.jsx";
 import { FotoEtiqueta } from "./FotoEtiqueta.jsx";
 import { TextoVoz } from "./TextoVoz.jsx";
-import { MisProductos } from "./MisProductos.jsx";
+import { Producto } from "./Producto.jsx";
 import { TilesBebida } from "./TilesBebida.jsx";
 
 const FORM_VACIO = { nombre: "", p: "", c: "", g: "", k: "", gr: "100" };
 const CAMPOS_LIBRE = [["Prot g", "p"], ["Carb g", "c"], ["Grasa g", "g"], ["Kcal", "k"]];
-const cantDefecto = (ing) => (ing.porUnidad ? 1 : 100);
+const LIMITE_LISTA = 12; // filas visibles de la lista unificada antes de "Ver todos"
 const LS_CUSTOM = "plannut_ingredientes_custom";
 
 /** Lee los ingredientes guardados por el usuario. */
@@ -106,8 +107,9 @@ export function AgregarExtra({ comidaId }) {
 
 function Contenido({ comidaId, extras }) {
   const dia = useDia();
-  const [catTab, setCatTab] = useState("proteina");
-  const [cants, setCants] = useState({});
+  const [filtro, setFiltro] = useState("todo");      // "todo" | "mios" | categoría | "bebida"
+  const [busqueda, setBusqueda] = useState("");
+  const [verTodos, setVerTodos] = useState(false);
   const [nuevo, setNuevo] = useState(false);        // pestaña "➕ Nuevo producto"
   const [modoNuevo, setModoNuevo] = useState("nombre"); // "nombre" (buscar/escribir) | "foto" (etiqueta) | "voz" (voz o texto)
   const libre = nuevo && modoNuevo === "nombre", foto = nuevo && modoNuevo === "foto", voz = nuevo && modoNuevo === "voz";
@@ -118,8 +120,6 @@ function Contenido({ comidaId, extras }) {
   const [buscando, setBuscando] = useState(false);
   const [buscado, setBuscado] = useState(false);
   const timerRef = useRef(null);
-
-  const cantDe = (ing) => Number(cants[ing.label]) || cantDefecto(ing);
 
   // Recalcula macros al cambiar gramos (si ya hay datos por 100g guardados)
   const macrosPor100 = useRef(null);
@@ -192,10 +192,12 @@ function Contenido({ comidaId, extras }) {
   // Limpiar timer al desmontar
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
-  function addIng(ing) {
-    const cant = cantDe(ing);
-    const nombre = ing.label + (ing.porUnidad ? ` (${cant} und)` : ` (${cant}g)`);
-    dia.addExtra(comidaId + "::extra::" + ing.label, nombre, porCantidad(ing, cant));
+  /** Alimento de la lista unificada: ⭐ míos y catálogo comparten la misma fila. */
+  function agregarItem(p) {
+    if (p.item.origen === "mio") return agregarGuardado(p);
+    const gramos = Math.round(p.gramos);
+    const nombre = p.item.nombre + (p.unidad === "pieza" ? ` (${Number(p.cuanto) || 0} und)` : ` (${gramos}g)`);
+    dia.addExtra(comidaId + "::extra::" + p.item.nombre, nombre, porCantidad(p.por100, gramos));
   }
 
   function addLibre() {
@@ -249,14 +251,18 @@ function Contenido({ comidaId, extras }) {
 
   return (
     <div>
-      {custom.length > 0 && (
-        <MisProductos items={custom} onAgregar={agregarGuardado}
-          onBorrar={(n) => { borrarCustom(n); setCustom(leerCustom()); }} />
-      )}
-      {custom.length > 0 && <div className="caps mb-6">O agregá otra cosa</div>}
-      <TabsCategoria activa={nuevo ? null : catTab} onChange={(k) => { setCatTab(k); setNuevo(false); }}>
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={!nuevo && filtro === "todo"} onClick={() => { setFiltro("todo"); setNuevo(false); setVerTodos(false); }}>Todo</button>
+        {custom.length > 0 && (
+          <button role="tab" aria-selected={!nuevo && filtro === "mios"} onClick={() => { setFiltro("mios"); setNuevo(false); setVerTodos(false); }}>⭐ Míos</button>
+        )}
+        {CATEGORIAS.map((cat) => (
+          <button key={cat.key} role="tab" aria-selected={!nuevo && filtro === cat.key} onClick={() => { setFiltro(cat.key); setNuevo(false); setVerTodos(false); }}>
+            {cat.emoji} {cat.label}
+          </button>
+        ))}
         <button className="tab-libre" aria-pressed={nuevo} onClick={() => setNuevo(!nuevo)}>➕ Nuevo producto</button>
-      </TabsCategoria>
+      </div>
 
       {nuevo && (
         <div className="mb-8">
@@ -344,29 +350,38 @@ function Contenido({ comidaId, extras }) {
 
           <button className="btn-primary" onClick={addLibre} disabled={!form.nombre.trim()}>＋ Agregar al tracker</button>
         </div>
-      ) : catTab === "bebida" ? (
-        <TilesBebida comidaId={comidaId} />
+      ) : filtro === "bebida" && !busqueda.trim() ? (
+        <>
+          <Buscador valor={busqueda} onChange={setBusqueda} />
+          <TilesBebida comidaId={comidaId} />
+        </>
       ) : (
-        <div className="grid-auto">
-          {INGREDIENTES_CAT[catTab].map((ing) => {
-            const m = porCantidad(ing, cantDe(ing));
-            return (
-              <div key={ing.label} className="tile">
-                <div className="tile-title mb-4">{ing.emoji} {ing.label}</div>
-                <div className="mb-4">
-                  <InputCantidad
-                    value={cants[ing.label] ?? cantDefecto(ing)} unidad={ing.porUnidad ? "und" : "g"}
-                    min={ing.porUnidad ? 1 : 10} ariaLabel={"Cantidad de " + ing.label}
-                    onChange={(v) => setCants((p) => ({ ...p, [ing.label]: v }))}
-                  />
-                </div>
-                <div className="tile-sub mb-6">{m.p}g P · {m.k} kcal</div>
-                <button className="btn-add" onClick={() => addIng(ing)}>＋ Agregar</button>
-              </div>
-            );
-          })}
-        </div>
+        <ListaAlimentos custom={custom} filtro={filtro} busqueda={busqueda} onBusqueda={setBusqueda}
+          verTodos={verTodos} onVerTodos={() => setVerTodos(true)}
+          onAgregar={agregarItem} onBorrar={(n) => { borrarCustom(n); setCustom(leerCustom()); }} />
       )}
+    </div>
+  );
+}
+
+function Buscador({ valor, onChange }) {
+  return (
+    <input className="text-input mb-6" placeholder="Buscar alimento… (ej. huevo, papaya, rapiditas)" value={valor}
+      onChange={(e) => onChange(e.target.value)} aria-label="Buscar alimento" autoComplete="off" />
+  );
+}
+
+/** Lista única: ⭐ mis productos + catálogo, con buscador y filtros (nada de secciones separadas). */
+function ListaAlimentos({ custom, filtro, busqueda, onBusqueda, verTodos, onVerTodos, onAgregar, onBorrar }) {
+  const lista = listaUnificada(custom, filtro, busqueda);
+  const recortar = !verTodos && !busqueda.trim() && filtro === "todo" && lista.length > LIMITE_LISTA;
+  const visibles = recortar ? lista.slice(0, LIMITE_LISTA) : lista;
+  return (
+    <div>
+      <Buscador valor={busqueda} onChange={onBusqueda} />
+      {visibles.map((it) => <Producto key={it.origen + it.nombre} it={it} onAgregar={onAgregar} onBorrar={onBorrar} />)}
+      {recortar && <button className="btn-link" onClick={onVerTodos}>Ver los {lista.length - LIMITE_LISTA} restantes</button>}
+      {!lista.length && <div className="empty">No hay alimentos con “{busqueda}”. Probá con ➕ Nuevo producto.</div>}
     </div>
   );
 }

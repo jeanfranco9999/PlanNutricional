@@ -5,7 +5,7 @@ import { kcalSegunMacros } from "../lib/metas.js";
 import { METAS, PERFIL_DEFECTO, PLANES } from "../data/planes.js";
 import { useDia } from "../state/dia.jsx";
 import { useState } from "react";
-import { armarRespaldo, leerRespaldo } from "../lib/respaldo.js";
+import { armarRespaldo, leerRespaldo, fusionarProductos } from "../lib/respaldo.js";
 
 const CAMPOS_PERFIL = [
   ["altura", "Altura (m)", "decimal"], ["peso", "Peso (kg)", "decimal"],
@@ -103,7 +103,13 @@ function Respaldo() {
   const restaurar = () => {
     if (!leido?.ok) return;
     try {
-      Object.entries(leido.datos).forEach(([k, v]) => localStorage.setItem(k, v));
+      if (leido.soloProductos) {
+        let actuales = [];
+        try { actuales = JSON.parse(localStorage.getItem("plannut_ingredientes_custom") || "[]") || []; } catch { /* vacío */ }
+        localStorage.setItem("plannut_ingredientes_custom", JSON.stringify(fusionarProductos(actuales, leido.productos)));
+      } else {
+        Object.entries(leido.datos).forEach(([k, v]) => localStorage.setItem(k, v));
+      }
       location.reload();
     } catch { setAviso("No pude guardar los datos en este dispositivo."); }
   };
@@ -122,7 +128,9 @@ function Respaldo() {
       {leido?.ok && (
         <div className="mt-8">
           <div className="t-xs muted mb-6">
-            Encontré {leido.resumen.dias} días guardados, {leido.resumen.pesos} pesos y {leido.resumen.productos} productos. Restaurar reemplaza lo que hay en este dispositivo.
+            {leido.soloProductos
+              ? `Encontré ${leido.resumen.productos} productos. Se suman a los que ya tenés; no se borra nada.`
+              : `Encontré ${leido.resumen.dias} días guardados, ${leido.resumen.pesos} pesos y ${leido.resumen.productos} productos. Restaurar reemplaza lo que hay en este dispositivo.`}
           </div>
           <button className="btn-link" onClick={restaurar}>⬇️ Restaurar estos datos</button>
         </div>
