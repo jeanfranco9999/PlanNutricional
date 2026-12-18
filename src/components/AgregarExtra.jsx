@@ -23,6 +23,10 @@ const LS_CUSTOM = "plannut_ingredientes_custom";
 function leerCustom() { return lsGet(LS_CUSTOM, []); }
 
 /** Borra un ingrediente guardado por nombre. */
+function marcarLiquidoCustom(nombre, ml) {
+  lsSet(LS_CUSTOM, leerCustom().map((x) => (x.nombre.toLowerCase() === nombre.toLowerCase() ? { ...x, ml } : x)));
+}
+
 function borrarCustom(nombre) {
   lsSet(LS_CUSTOM, leerCustom().filter((x) => x.nombre.toLowerCase() !== nombre.toLowerCase()));
 }
@@ -198,7 +202,7 @@ function Contenido({ comidaId, extras }) {
   function agregarItem(p) {
     if (p.item.origen === "mio") return agregarGuardado(p);
     const gramos = Math.round(p.gramos);
-    const nombre = p.item.nombre + (p.unidad === "pieza" ? ` (${Number(p.cuanto) || 0} und)` : ` (${gramos}g)`);
+    const nombre = p.item.nombre + (p.unidad === "pieza" ? ` (${Number(p.cuanto) || 0} und)` : p.unidad === "ml" ? ` (${gramos}ml)` : ` (${gramos}g)`);
     dia.addExtra(comidaId + "::extra::" + p.item.nombre, nombre, porCantidad(p.por100, gramos));
   }
 
@@ -365,7 +369,8 @@ function Contenido({ comidaId, extras }) {
       ) : (
         <ListaAlimentos custom={custom} filtro={filtro} busqueda={busqueda} onBusqueda={setBusqueda}
           verTodos={verTodos} onVerTodos={() => setVerTodos(true)}
-          onAgregar={agregarItem} onBorrar={(n) => { borrarCustom(n); setCustom(leerCustom()); }} />
+          onAgregar={agregarItem} onBorrar={(n) => { borrarCustom(n); setCustom(leerCustom()); }}
+          onLiquido={(n, ml) => { marcarLiquidoCustom(n, ml); setCustom(leerCustom()); }} />
       )}
     </div>
   );
@@ -379,14 +384,14 @@ function Buscador({ valor, onChange }) {
 }
 
 /** Lista única: ⭐ mis productos + catálogo, con buscador y filtros (nada de secciones separadas). */
-function ListaAlimentos({ custom, filtro, busqueda, onBusqueda, verTodos, onVerTodos, onAgregar, onBorrar }) {
+function ListaAlimentos({ custom, filtro, busqueda, onBusqueda, verTodos, onVerTodos, onAgregar, onBorrar, onLiquido }) {
   const lista = listaUnificada(custom, filtro, busqueda);
   const recortar = !verTodos && !busqueda.trim() && filtro === "todo" && lista.length > LIMITE_LISTA;
   const visibles = recortar ? lista.slice(0, LIMITE_LISTA) : lista;
   return (
     <div>
       <Buscador valor={busqueda} onChange={onBusqueda} />
-      {visibles.map((it) => <Producto key={it.origen + it.nombre} it={it} onAgregar={onAgregar} onBorrar={onBorrar} />)}
+      {visibles.map((it) => <Producto key={it.origen + it.nombre + (it.ml ?? "")} it={it} onAgregar={onAgregar} onBorrar={onBorrar} onLiquido={onLiquido} />)}
       {recortar && <button className="btn-link" onClick={onVerTodos}>Ver los {lista.length - LIMITE_LISTA} restantes</button>}
       {!lista.length && <div className="empty">No hay alimentos con “{busqueda}”. Probá con ➕ Nuevo producto.</div>}
     </div>

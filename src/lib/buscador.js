@@ -17,9 +17,9 @@ export function todosLosAlimentos(custom = [], { catalogo = INGREDIENTES_CAT, ba
   };
   custom.forEach((x) => poner({ ...x, origen: "mio", cat: null }));
   for (const [cat, lista] of Object.entries(catalogo)) {
-    for (const i of lista) poner({ nombre: i.label, emoji: i.emoji, p: i.p, c: i.c, g: i.g, k: i.k, porcion: unidadDe(i.porUnidad), origen: "cat", cat });
+    for (const i of lista) poner({ nombre: i.label, emoji: i.emoji, p: i.p, c: i.c, g: i.g, k: i.k, porcion: unidadDe(i.porUnidad), ...(i.ml !== undefined ? { ml: i.ml } : {}), origen: "cat", cat });
   }
-  for (const i of base) poner({ nombre: i.nombre, p: i.p, c: i.c, g: i.g, k: i.k, alias: i.alias, porcion: unidadDe(i.porUnidad), origen: "cat", cat: null, soloBusqueda: true });
+  for (const i of base) poner({ nombre: i.nombre, p: i.p, c: i.c, g: i.g, k: i.k, alias: i.alias, porcion: unidadDe(i.porUnidad), ...(i.ml !== undefined ? { ml: i.ml } : {}), origen: "cat", cat: null, soloBusqueda: true });
   return out;
 }
 

@@ -325,5 +325,5 @@ export function textoCantidad(cantidad, unidad, porcion) {
     return `${n} ${nombre} · ${g} g`;
   }
   if (unidad === "porcion" && porcion?.g) return `${n} ${n === 1 ? "porción" : "porciones"} · ${g} g`;
-  return `${g} g`;
+  return unidad === "ml" ? `${g} ml` : `${g} g`;
 }

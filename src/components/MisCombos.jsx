@@ -116,7 +116,7 @@ function ComboGuardado({ combo, comidaId }) {
               <button className="btn-x" aria-label={"Quitar " + it.nombre + " del combo"} onClick={() => quitar(i)}>✕</button>
             </div>
             <div className="producto-cant">
-              <Stepper value={String(cantidadDe(it))} base="" unidad={it.porUnidad ? "und" : "g"} ariaLabel={"Cantidad de " + it.nombre} onChange={(v) => setCant(i, v)} />
+              <Stepper value={String(cantidadDe(it))} base="" unidad={it.porUnidad ? "und" : it.ml ? "ml" : "g"} ariaLabel={"Cantidad de " + it.nombre} onChange={(v) => setCant(i, v)} />
               <button className="btn-link" onClick={() => setReemplazando(reemplazando === i ? null : i)}>↻ No tengo</button>
             </div>
             <div className="t-xs mt-6">
@@ -155,7 +155,7 @@ function Alternativas({ item, items, onElegir }) {
         const m = macrosItem(a);
         return (
           <button key={a.nombre} className="off-sug-item" onClick={() => onElegir(a)}>
-            <span className="t-sm" style={{ color: "var(--fg2)" }}>{a.origen === "mio" ? "⭐ " : ""}{a.nombre} · {cantidadDe(a)} {a.porUnidad ? "und" : "g"}</span>
+            <span className="t-sm" style={{ color: "var(--fg2)" }}>{a.origen === "mio" ? "⭐ " : ""}{a.nombre} · {cantidadDe(a)} {a.porUnidad ? "und" : a.ml ? "ml" : "g"}</span>
             <span className="t-xs muted" style={{ whiteSpace: "nowrap" }}>
               <span style={{ color: V }}>{m.p}g P</span> · <span style={{ color: Z }}>{m.c}g C</span> · <span style={{ color: N }}>{m.g}g G</span> · <span style={{ color: A }}>{m.k} kcal</span>
             </span>

@@ -49,6 +49,8 @@ src/lib/                Lógica PURA (sin React, testeada)
                           preprocesada psm 11) y se queda con la mejor. Motor e idioma desde cdn.jsdelivr.net
   theme.js                Colores para estilos inline dinámicos (V verde=prot, Z azul=carb, N naranja=grasa, A amarillo=kcal)
   storage.js              localStorage seguro
+  liquidos.js             esLiquido(it)/unidadMedida(it): líquidos (leche, bebidas, jugos…) se miden en ml (1 ml ≈ 1 g); `ml:true/false` explícito manda
+                          sobre la deducción por nombre. Los extras líquidos se registran como "Leche (250 ml)"
   misCombos.js            ⭐ Mis combos (puro): itemsDeExtras (extras de una comida → items con gramos), extraDeItem (misma clave que la lista,
                           así repetir suma), macrosCombo, alternativas (reemplazos con perfil de macros y densidad parecidos)
   buscador.js             Lista unificada de alimentos (míos + catálogo + base) con buscador y filtros: listaUnificada()

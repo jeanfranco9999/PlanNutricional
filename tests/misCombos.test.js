@@ -58,3 +58,11 @@ test("alternativas excluye lo que ya está en el combo", () => {
   const alt = alternativas(q, alimentos, { excluir: ["Yogur Quark"], n: 20 });
   assert.ok(!alt.some((a) => a.nombre === "Yogur Quark"));
 });
+
+test("líquidos: un combo con leche guarda y agrega en ml", () => {
+  const al = todosLosAlimentos([{ nombre: "Leche descremada", p: 3, c: 5, g: 0, k: 34 }]);
+  const it = itemsDeExtras([{ key: "A:c1::extra::mio::Leche descremada", nombre: "Leche descremada (250ml)", vals: { p: 8, c: 12, g: 0, k: 85 } }], "A:c1", al);
+  assert.equal(it[0].gramos, 250);
+  assert.equal(it[0].ml, true);
+  assert.equal(extraDeItem(it[0], "A:c2").nombre, "Leche descremada (250ml)");
+});

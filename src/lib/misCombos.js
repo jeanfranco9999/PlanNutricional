@@ -2,6 +2,7 @@
 // se guardan para otros días, se editan en cantidad y, si te falta un producto, se reemplaza por una alternativa parecida.
 // Puro y testeado. Combo = { id, nombre, items: [{ nombre, gramos, por100:{p,c,g,k}, origen:"mio"|"cat", porUnidad? }] }
 import { normalizar } from "./texto.js";
+import { esLiquido } from "./liquidos.js";
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const kcalDe = (m) => m.p * 4 + m.c * 4 + m.g * 9;
@@ -29,7 +30,7 @@ export const conCantidad = (it, n) => ({ ...it, gramos: it.porUnidad ? (Number(n
 function gramosDelNombre(nombre, porUnidad) {
   const m = String(nombre).match(/\(([^)]*)\)\s*$/);
   if (!m) return null;
-  const g = [...m[1].matchAll(/(\d+(?:[.,]\d+)?)\s*g\b/g)].pop();
+  const g = [...m[1].matchAll(/(\d+(?:[.,]\d+)?)\s*(?:g|ml)\b/g)].pop();
   if (g) return Number(g[1].replace(",", "."));
   const u = m[1].match(/(\d+(?:[.,]\d+)?)\s*und/);
   if (u && porUnidad) return Number(u[1].replace(",", ".")) * porUnidad;
@@ -54,7 +55,7 @@ export function itemsDeExtras(extras, comidaId, alimentos) {
       const f = 100 / gramos;
       por100 = { p: r1(e.vals.p * f), c: r1(e.vals.c * f), g: r1(e.vals.g * f), k: Math.round(e.vals.k * f) };
     }
-    out.push({ nombre: base, gramos: Math.round(gramos * 10) / 10, por100, origen: hallado?.origen === "mio" ? "mio" : "cat", ...(porUnidad ? { porUnidad } : {}) });
+    out.push({ nombre: base, gramos: Math.round(gramos * 10) / 10, por100, origen: hallado?.origen === "mio" ? "mio" : "cat", ...(porUnidad ? { porUnidad } : {}), ...((hallado ? esLiquido(hallado) : /\d\s*ml\)\s*$/.test(e.nombre)) ? { ml: true } : {}) });
   }
   return out;
 }
@@ -68,7 +69,7 @@ export function nombreSugerido(items) {
 /** Datos para `dia.addExtra`: misma clave que la lista (así repetir suma) y nombre "X (100g)" / "X (2 und)". */
 export function extraDeItem(it, comidaId) {
   const key = comidaId + "::extra::" + (it.origen === "mio" ? "mio::" : "") + it.nombre;
-  const nombre = it.porUnidad ? `${it.nombre} (${cantidadDe(it)} und)` : `${it.nombre} (${Math.round(it.gramos)}g)`;
+  const nombre = it.porUnidad ? `${it.nombre} (${cantidadDe(it)} und)` : `${it.nombre} (${Math.round(it.gramos)}${it.ml ? "ml" : "g"})`;
   return { key, nombre, vals: macrosItem(it) };
 }
 
@@ -101,7 +102,7 @@ export function alternativas(item, alimentos, { excluir = [], n = 4 } = {}) {
     gramos = Math.min(gramos, 500);
     cands.push({
       score: d + 0.5 * r - (a.origen === "mio" ? 0.05 : 0),
-      item: { nombre: a.nombre, gramos, por100: { p: a.p, c: a.c, g: a.g, k: a.k }, origen: a.origen === "mio" ? "mio" : "cat", ...(porUnidad ? { porUnidad } : {}) },
+      item: { nombre: a.nombre, gramos, por100: { p: a.p, c: a.c, g: a.g, k: a.k }, origen: a.origen === "mio" ? "mio" : "cat", ...(porUnidad ? { porUnidad } : {}), ...(esLiquido(a) ? { ml: true } : {}) },
     });
   }
   return cands.sort((x, y) => x.score - y.score).slice(0, n).map((c) => c.item);

@@ -4,6 +4,7 @@
 // escribir la etiqueta a mano con el mismo formulario.
 import { useState, useRef, useEffect } from "react";
 import { V, Z, N, A } from "../lib/theme.js";
+import { unidadMedida } from "../lib/liquidos.js";
 import { aPor100, desdePor100, gramosComidos, macrosDeGramos, textoCantidad } from "../lib/etiqueta.js";
 import { Segmentado, Stepper } from "./ui.jsx";
 
@@ -79,6 +80,7 @@ export function FotoEtiqueta({ onAgregar }) {
   const por100 = aPor100(valores, base, porcionG);
   // Sin porción definida todavía, la cantidad va en gramos (y "piezas" solo si la porción tiene varias).
   const unidadEf = !hayPorcion ? "g" : unidad === "pieza" && !hayPiezas ? "porcion" : unidad;
+  const med = unidadMedida({ nombre }); // "ml" si el nombre es de un líquido (leche, bebida, jugo…)
   const gramos = gramosComidos(cuanto, unidadEf, porcionObj);
   const comido = macrosDeGramos(por100, gramos);
   const listo = nombre.trim() && gramos > 0 && (base === "100g" || hayPorcion) && (por100.p || por100.c || por100.g || por100.k);
@@ -93,7 +95,7 @@ export function FotoEtiqueta({ onAgregar }) {
   }
 
   function agregar() {
-    const textoCant = textoCantidad(cuanto, unidadEf, porcionObj);
+    const textoCant = textoCantidad(cuanto, unidadEf === "g" ? med : unidadEf, porcionObj);
     onAgregar({ nombre: nombre.trim(), gramos: Math.round(gramos), por100, detalle: textoCant, porcion: hayPorcion ? porcionObj : null });
     setEstado("inicio"); setNombre(""); setValores(VACIO); setLectura(null);
   }
@@ -155,7 +157,7 @@ export function FotoEtiqueta({ onAgregar }) {
         <div className="grow">
           <span className="field-label">La etiqueta trae los valores…</span>
           <Segmentado ariaLabel="Base de la etiqueta" valor={base} onChange={cambiarBase}
-            opciones={[{ key: "porcion", label: "Por porción" }, { key: "100g", label: "Por 100 g" }]} />
+            opciones={[{ key: "porcion", label: "Por porción" }, { key: "100g", label: `Por 100 ${med}` }]} />
           <div className="porcion-def mt-8">
             <span className="t-xs soft">1 porción =</span>
             <input className="num-input" style={{ width: 52 }} type="number" inputMode="decimal" min={1} value={porcion.cant}
@@ -171,7 +173,7 @@ export function FotoEtiqueta({ onAgregar }) {
         </div>
       </div>
 
-      <div className="caps mt-10 mb-6">Valores {base === "porcion" ? `por porción${hayPorcion ? ` (${porcionObj.cant} ${porcionObj.unidad} · ${porcionG} g)` : ""}` : "por 100 g"}</div>
+      <div className="caps mt-10 mb-6">Valores {base === "porcion" ? `por porción${hayPorcion ? ` (${porcionObj.cant} ${porcionObj.unidad} · ${porcionG} ${med})` : ""}` : `por 100 ${med}`}</div>
       <div className="foto-campos cuatro">
         {CAMPOS.map(([k, label, color, u]) => (
           <label key={k} className={"foto-campo" + (dudoso(k) ? " dudoso" : "")}>
@@ -185,16 +187,16 @@ export function FotoEtiqueta({ onAgregar }) {
 
       <div className="caps mt-10 mb-6">¿Cuánto comiste?</div>
       <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
-        <Stepper value={cuanto} base="" unidad={unidadEf === "g" ? "g" : ""} ariaLabel="Cantidad comida" onChange={setCuanto} />
+        <Stepper value={cuanto} base="" unidad={unidadEf === "g" ? med : ""} ariaLabel="Cantidad comida" onChange={setCuanto} />
         <Segmentado ariaLabel="Unidad" valor={unidadEf} onChange={(u) => { setUnidad(u); setCuanto(u === "g" ? String(Math.round(gramos) || 100) : "1"); }}
           opciones={[
             ...(hayPorcion ? [{ key: "porcion", label: "porciones" }] : []),
             ...(hayPiezas ? [{ key: "pieza", label: porcionObj.unidad }] : []),
-            { key: "g", label: "gramos" },
+            { key: "g", label: med === "ml" ? "ml" : "gramos" },
           ]} />
       </div>
       <div className="t-xs soft mt-6">
-        = {Math.round(gramos)} g{unidadEf !== "g" && hayPiezas ? ` · ${Math.round((gramos / porcionG) * porcionObj.cant * 10) / 10} ${porcionObj.unidad}` : ""}
+        = {Math.round(gramos)} {med}{unidadEf !== "g" && hayPiezas ? ` · ${Math.round((gramos / porcionG) * porcionObj.cant * 10) / 10} ${porcionObj.unidad}` : ""}
       </div>
       <div className="foto-suma mt-6">
         <b style={{ color: V }}>{comido.p}g P</b> · <b style={{ color: Z }}>{comido.c}g C</b> · <b style={{ color: N }}>{comido.g}g G</b> · <b style={{ color: A }}>{comido.k} kcal</b>
