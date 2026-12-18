@@ -107,3 +107,14 @@ export function alternativas(item, alimentos, { excluir = [], n = 4 } = {}) {
   }
   return cands.sort((x, y) => x.score - y.score).slice(0, n).map((c) => c.item);
 }
+
+/** Unidad con la que se edita un item: "und" si cuenta en unidades, "ml" si es líquido, "g" si no. */
+export const unidadInicial = (it) => (it.porUnidad ? "und" : it.ml ? "ml" : "g");
+
+/** Item con la cantidad y unidad elegidas al editar ("und" | "g" | "ml"). Pasar de unidades a g/ml deja de contar por unidad. */
+export function conUnidad(it, cuanto, unidad) {
+  const n = Number(cuanto) || 0;
+  if (unidad === "und" && it.porUnidad) return { ...it, gramos: n * it.porUnidad };
+  const { porUnidad, ...resto } = it;
+  return { ...resto, gramos: n, ml: unidad === "ml" };
+}

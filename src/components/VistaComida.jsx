@@ -10,6 +10,7 @@ import { useDia } from "../state/dia.jsx";
 import { ListaIngr, filasConMacros } from "./ListaIngr.jsx";
 import { AgregarExtra } from "./AgregarExtra.jsx";
 import { GuardarCombo } from "./MisCombos.jsx";
+import { EditarExtra, itemDeExtra } from "./EditarExtra.jsx";
 import { CalcPollo } from "./CalcPollo.jsx";
 import { ExcesoPor } from "./ui.jsx";
 
@@ -194,6 +195,7 @@ export function VistaComida({ idx, ir }) {
 function Llevas({ items, total }) {
   const dia = useDia();
   const [abierto, setAbierto] = useState(false);
+  const [editando, setEditando] = useState(null); // clave del extra que se está editando
   if (!items.length) return null;
   const quitar = (it) => (it.extra ? dia.removeExtra(it.key) : dia.setMarcas([{ key: it.key }], false));
   return (
@@ -207,14 +209,22 @@ function Llevas({ items, total }) {
       {abierto && (
         <div className="llevas-panel">
           <div className="container">
-            {items.map((it) => (
-              <div key={it.key} className="llevas-fila">
-                <span className="llevas-mark" aria-hidden>{it.extra ? "＋" : "✓"}</span>
-                <span className="grow llevas-nombre">{it.nombre}{it.cantidad && <span className="soft"> · {it.cantidad}</span>}</span>
-                <span className="t-xs soft llevas-macros">{gramos(it.p)}g P · {it.k} kcal</span>
-                <button className="btn-x" aria-label={"Quitar " + it.nombre} onClick={() => quitar(it)}>✕</button>
-              </div>
-            ))}
+            {items.map((it) => {
+              const extra = it.extra ? dia.extras.find((x) => x.key === it.key) : null;
+              const editable = extra ? itemDeExtra(extra) : null;
+              return (
+                <div key={it.key}>
+                  <div className="llevas-fila">
+                    <span className="llevas-mark" aria-hidden>{it.extra ? "＋" : "✓"}</span>
+                    <span className="grow llevas-nombre">{it.nombre}{it.cantidad && <span className="soft"> · {it.cantidad}</span>}</span>
+                    <span className="t-xs soft llevas-macros">{gramos(it.p)}g P · {it.k} kcal</span>
+                    {editable && <button className="btn-x" aria-label={"Editar " + it.nombre} onClick={() => setEditando(editando === it.key ? null : it.key)}>✎</button>}
+                    <button className="btn-x" aria-label={"Quitar " + it.nombre} onClick={() => quitar(it)}>✕</button>
+                  </div>
+                  {editable && editando === it.key && <EditarExtra extra={extra} item={editable} onCerrar={() => setEditando(null)} />}
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

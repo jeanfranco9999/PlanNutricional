@@ -75,6 +75,7 @@ src/components/
   MisCombos.jsx           ⭐ Combos guardados (localStorage `plannut_combos`: [{ id, nombre, items:[{ nombre, gramos, por100, origen, porUnidad? }] }]):
                           GuardarCombo (debajo de "¿Algo más?", desde los extras de la comida) y ListaCombos (filtro "⭐ Combos"):
                           cantidades editables, "↻ No tengo" → alternativas, "＋ Agregar combo"
+  EditarExtra.jsx         ✎ en "Llevás": cambia cantidad y unidad (und/g/ml) de un extra ya agregado (dia.editarExtra; misma clave, nombre y macros nuevos)
   TilesBebida.jsx         Pestaña "🥤 Bebida": cada bebida con sus ingredientes editables (avena, leche, agua…) y macros en vivo
   Producto.jsx            Fila de un alimento (⭐ guardado o del catálogo): agregar con un toque en porciones/piezas/unidades/g; borrar solo ⭐
   FotoEtiqueta.jsx        Tomar/elegir foto (o escribir la etiqueta a mano) → revisar TAL COMO VIENE en el paquete

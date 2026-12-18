@@ -560,3 +560,6 @@ button.hist-row:hover { background: var(--bg4); }
 
 /* ⭐ Mis combos */
 .combo-guardado { border: 1px solid rgba(157,188,110,.25); background: rgba(157,188,110,.05); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+
+/* Editar un extra desde "Llevás" */
+.llevas-editar { padding: 8px 0 12px 22px; border-bottom: 1px solid rgba(255,255,255,.06); }

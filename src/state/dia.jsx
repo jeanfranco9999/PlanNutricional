@@ -86,6 +86,11 @@ export function useDiaState() {
       const r = agregarOSumar(d.extras, key, nombre, vals);
       return { extras: r.extras, macros: { ...d.macros, [key]: r.vals }, checked: { ...d.checked, [key]: true } };
     }),
+    /** Cambia cantidad/unidad de un extra ya agregado (reemplaza su nombre y macros; mantiene la clave). */
+    editarExtra: (key, nombre, vals) => setDia((d) => ({
+      extras: d.extras.map((x) => (x.key === key ? { ...x, nombre, vals } : x)),
+      macros: { ...d.macros, [key]: vals },
+    })),
     removeExtra: (key) => setDia((d) => ({
       extras: d.extras.filter((x) => x.key !== key), macros: quitar(d.macros, key), checked: quitar(d.checked, key),
     })),

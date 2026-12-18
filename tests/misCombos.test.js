@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { itemsDeExtras, macrosCombo, extraDeItem, alternativas, nombreSugerido, cantidadDe, conCantidad } from "../src/lib/misCombos.js";
+import { itemsDeExtras, macrosCombo, extraDeItem, alternativas, nombreSugerido, cantidadDe, conCantidad, unidadInicial, conUnidad } from "../src/lib/misCombos.js";
 import { todosLosAlimentos } from "../src/lib/buscador.js";
 
 const custom = [
@@ -65,4 +65,17 @@ test("líquidos: un combo con leche guarda y agrega en ml", () => {
   assert.equal(it[0].gramos, 250);
   assert.equal(it[0].ml, true);
   assert.equal(extraDeItem(it[0], "A:c2").nombre, "Leche descremada (250ml)");
+});
+
+test("conUnidad: de unidades a g/ml y entre g y ml", () => {
+  const huevo = { nombre: "Huevo entero", gramos: 120, por100: { p: 10, c: 1, g: 8, k: 123 }, origen: "cat", porUnidad: 60 };
+  assert.equal(unidadInicial(huevo), "und");
+  const enG = conUnidad(huevo, 90, "g");
+  assert.equal(enG.gramos, 90);
+  assert.equal(enG.porUnidad, undefined);
+  assert.equal(extraDeItem(enG, "A:c1").nombre, "Huevo entero (90g)");
+  assert.equal(conUnidad(huevo, 3, "und").gramos, 180);
+  const leche = { nombre: "Leche", gramos: 100, por100: { p: 3, c: 5, g: 0, k: 34 }, origen: "cat" };
+  assert.equal(extraDeItem(conUnidad(leche, 250, "ml"), "A:c1").nombre, "Leche (250ml)");
+  assert.equal(extraDeItem(conUnidad({ ...leche, ml: true }, 250, "g"), "A:c1").nombre, "Leche (250g)");
 });
