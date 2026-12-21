@@ -30,6 +30,8 @@ src/lib/                Lógica PURA (sin React, testeada)
                           horario y comida "de ahora", estadoComida, siguientePendiente, filasDePlatoPropio ("Mis platos")
   descanso.js             Día de descanso: mitad de arroz/camote/pan/avena y sin plátano en el batido (opcionParaDia).
                           Nunca leer `op.plato` crudo en la UI: pasar por opcionesDe(c, misPlatos, dia.act)
+  horario.js              Cambiar tipo de día sin perder lo comido: cambiarActividad (gym↔descanso: fija en `cantidades` lo ya marcado)
+                          y cambiarHorario (plan A↔B: pasa todo a la comida equivalente; si la fila no existe allá, va como extra)
   recomendar.js           historialDeUso(dias) + recomendarDia(): mejor opción por comida pendiente según lo que queda
                           del día (p/c/g/kcal, gym o descanso) y lo que sueles elegir/sumar
   bebidas.js              Bebidas = recetas con ingredientes editables: macrosBebida(b, cants), textoReceta, claveBebida

@@ -14,7 +14,8 @@ import { useState, useEffect, useCallback, createContext, useContext, useMemo } 
 import { lsGet, lsSet } from "../lib/storage.js";
 import { fechaISO } from "../lib/fechas.js";
 import { metasEfectivas, textoPerfil } from "../lib/metas.js";
-import { METAS, PERFIL_DEFECTO } from "../data/planes.js";
+import { METAS, PERFIL_DEFECTO, PLANES } from "../data/planes.js";
+import { cambiarHorario, cambiarActividad } from "../lib/horario.js";
 import {
   LS_KEY, VERSION, DIA_VACIO, migrar, cerrarDiaSiCambio, consumidoDelPlan,
   registroDelDia, aplicarEnDia, soloResumen,
@@ -64,8 +65,12 @@ export function useDiaState() {
 
   const acciones = useMemo(() => ({
     setFechaVista,
-    setModo: (modo) => setDia(() => ({ modo })),
-    setAct: (act) => setDia(() => ({ act })),
+    /** Cambia Día normal ↔ tardío pasando lo registrado a las comidas equivalentes del otro plan. */
+    setModo: (modo) => setEstado((e) => aplicarEnDia(e, fechaVista,
+      (d) => cambiarHorario(d, PLANES[d.modo], PLANES[modo], e.misPlatos), metaDeEstado(e))),
+    /** Cambia gym ↔ descanso manteniendo la cantidad que comiste en lo ya marcado. */
+    setAct: (act) => setEstado((e) => aplicarEnDia(e, fechaVista,
+      (d) => cambiarActividad(d, PLANES[d.modo]?.comidas || [], e.misPlatos, act), metaDeEstado(e))),
     /** Marca/desmarca una fila guardando sus macros en ese momento. */
     toggle: (key, vals) => setDia((d) => d.checked[key]
       ? { checked: quitar(d.checked, key), macros: quitar(d.macros, key) }
