@@ -5,6 +5,7 @@ import { opcionesDe } from "./comidas.js";
 import { sumar } from "./macros.js";
 import { calcular, normalizar } from "./texto.js";
 import { armarCombos, pasosDe } from "./combo.js";
+import { evaluarCombo, GRUPOS } from "./combinar.js";
 
 const mediana = (xs) => {
   const s = [...xs].sort((a, b) => a - b), m = Math.floor(s.length / 2);
@@ -44,6 +45,8 @@ export function cantidadInicial(ref) {
   return { unidad: ref.ml ? "ml" : "g", cant: 100 };
 }
 
+const minimo = (x, desde) => (x.unidad === "und" || x.pasos.every((v) => v < desde) ? x : { ...x, pasos: x.pasos.filter((v) => v >= desde) });
+
 /** Alimentos de la despensa para completar (sin la proteína elegida), con cantidades prácticas. */
 export function poolDespensa(despensa, dic, sin = null) {
   const out = [];
@@ -51,7 +54,13 @@ export function poolDespensa(despensa, dic, sin = null) {
     const ref = buscarRef(dic, nombre);
     if (!ref || (sin && clave(ref.nombre) === clave(sin))) continue;
     if (out.some((x) => x.ref === ref)) continue;
-    out.push({ ref, ...pasosDe(ref) });
+    // Lo que se cuenta por unidad (huevos, rapiditas, pan…) va en unidades, aunque sea un ⭐ producto propio.
+    // Leche y yogur en medidas de batido (100–300); el queso, en tajadas razonables (30–120 g).
+    const pasos = enUnidades(ref) && ref.porUnidad <= 100 ? { unidad: "und", pasos: [1, 2, 3, 4, 5, 6].filter((x) => x * ref.porUnidad <= 300) }
+      : GRUPOS.baseBatido(ref.nombre) ? { unidad: ref.ml ? "ml" : "g", pasos: [100, 150, 200, 250, 300] }
+      : /queso/i.test(ref.nombre) ? { unidad: "g", pasos: [30, 60, 90, 120] }
+      : minimo(pasosDe(ref), 30); // sin "10 g de avena" de adorno
+    out.push({ ref, ...pasos });
   }
   return out;
 }
@@ -61,13 +70,16 @@ export function poolDespensa(despensa, dic, sin = null) {
  * y combos con la despensa que lo completan.
  * proteina = { ref, unidad, cant } | null → { proteina:{...,gramos,vals}|null, falta, combos }
  */
-export function armarComida({ proteina = null, meta, ya = null, despensa, dic, preferidos }) {
+export function armarComida({ proteina = null, meta, ya = null, yaNombres = [], despensa, dic, preferidos }) {
   const prot = proteina ? { ...proteina, ...calcular(proteina), nombre: proteina.ref.nombre } : null;
   const resta = (k) => (ya?.[k] || 0) + (prot?.vals[k] || 0);
   const r1 = (x) => Math.round(x * 10) / 10;
   const falta = { p: r1(meta.p - resta("p")), c: r1(meta.c - resta("c")), g: r1(meta.g - resta("g")), k: Math.round(meta.k - resta("k")) };
   const pool = poolDespensa(despensa, dic, proteina?.ref.nombre);
-  const combos = pool.length ? armarCombos(falta, { pool, preferidos, n: 3 }) : [];
+  // Lo que ya acompaña: lo comido en la comida y la proteína elegida (que también puede necesitar algo: el yogur, fruta).
+  const contexto = [...yaNombres];
+  const evaluar = (nombres) => evaluarCombo(prot ? [...nombres, prot.nombre] : nombres, contexto);
+  const combos = pool.length ? armarCombos(falta, { pool, preferidos, n: 3, maxItems: Math.min(4, pool.length), ancho: 30, evaluar }) : [];
   return { proteina: prot, falta, combos };
 }
 

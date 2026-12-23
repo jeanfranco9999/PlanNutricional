@@ -8,7 +8,9 @@ import { construirDiccionario, nombreExtra, normalizar } from "../lib/texto.js";
 import { extrasDeCombo } from "../lib/combo.js";
 import { metaDeComida, esProteina, armarComida, cantidadInicial, cantidadParaProteina, agregarADespensa, quitarDeDespensa, DESPENSA_SUGERIDA, buscarRef } from "../lib/armar.js";
 import { lsGet, lsSet } from "../lib/storage.js";
-import { consumidoComida } from "../lib/comidas.js";
+import { motivoDe } from "../lib/combinar.js";
+import { consumidoComida, nombreDeClave } from "../lib/comidas.js";
+import { perteneceA } from "../lib/macros.js";
 import { useDia } from "../state/dia.jsx";
 import { Stepper } from "./ui.jsx";
 import { ComboCard, usePreferidos } from "./Combos.jsx";
@@ -61,6 +63,9 @@ function Despensa({ despensa, setDespensa, dic }) {
             ))}
           </div>
         )}
+        {despensa.some(motivoDe) && (
+          <div className="t-xs soft mb-8">🔗 Nunca te lo propongo solo: {[...new Set(despensa.map(motivoDe).filter(Boolean))].join("; ")}.</div>
+        )}
         <Buscar dic={dic} placeholder="Agregar… (ej. fideos, papa, huevo)" excluir={despensa} onElegir={(r) => poner(agregarADespensa(despensa, r.nombre))} />
         {DESPENSA_SUGERIDA.some((n) => !despensa.includes(n)) && <>
           <div className="t-xs soft mb-6">Toque rápido:</div>
@@ -92,8 +97,9 @@ export function ArmarComida({ c, id, meta: metaPlato, segun, onListo }) {
   }, [despensa, dic]);
 
   const ya = consumidoComida(dia, id);
-  const res = useMemo(() => armarComida({ proteina: prot && prot.cant > 0 ? prot : null, meta, ya, despensa, dic, preferidos }),
-    [prot, meta, ya.p, ya.c, ya.g, ya.k, despensa, dic, preferidos]);
+  const yaNombres = Object.keys(dia.checked || {}).filter((k) => dia.checked[k] && perteneceA(k, id)).map(nombreDeClave);
+  const res = useMemo(() => armarComida({ proteina: prot && prot.cant > 0 ? prot : null, meta, ya, yaNombres, despensa, dic, preferidos }),
+    [prot, meta, ya.p, ya.c, ya.g, ya.k, yaNombres.join("|"), despensa, dic, preferidos]);
   const paraLlegar = prot ? cantidadParaProteina(prot.ref, meta.p - ya.p) : null;
 
   function elegirProteina(ref) {

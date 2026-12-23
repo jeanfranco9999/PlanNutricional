@@ -34,6 +34,9 @@ src/lib/                Lógica PURA (sin React, testeada)
                           y cambiarHorario (plan A↔B: pasa todo a la comida equivalente; si la fila no existe allá, va como extra)
   armar.js                🧑‍🍳 Armar con lo que tengo: metaDeComida (mediana de las opciones, p = metaP), esProteina, armarComida
                           (proteína opcional + cantidad, menos lo ya comido en la comida → lo que falta → armarCombos con la despensa `plannut_despensa`)
+  combinar.js             Qué se come solo y qué no (REGLAS por palabras del nombre, sirve para ⭐ propios): avena → con leche/yogur,
+                          yogur → con fruta, rapiditas/pan → con proteína. evaluarCombo(nombres, contexto) → { faltan, pares };
+                          armarCombos({ evaluar }) descarta combos con faltan > 0 y premia las parejas (batido)
   recomendar.js           historialDeUso(dias) + recomendarDia(): mejor opción por comida pendiente según lo que queda
                           del día (p/c/g/kcal, gym o descanso) y lo que sueles elegir/sumar
   bebidas.js              Bebidas = recetas con ingredientes editables: macrosBebida(b, cants), textoReceta, claveBebida

@@ -77,3 +77,35 @@ test("sin elegir proteína: arma la comida entera con lo que tengo y descuenta l
   assert.ok(r.combos.length > 0);
   assert.ok(r.combos[0].items.every((it) => it.cant > 0 && it.texto));
 });
+
+test("combinaciones: avena solo con leche/yogur, yogur con fruta, rapiditas con proteína; camote y fideos solos", async () => {
+  const { evaluarCombo, requisitos } = await import("../src/lib/combinar.js");
+  assert.deepEqual(requisitos("Camote cocido"), []);
+  assert.deepEqual(requisitos("Fideos cocidos"), []);
+  assert.equal(evaluarCombo(["Avena"]).faltan, 1);
+  assert.equal(evaluarCombo(["Avena", "Leche uht"]).faltan, 0);
+  assert.equal(evaluarCombo(["Yogur griego Yoleit", "Avena"]).faltan, 1);          // al yogur le falta fruta
+  assert.equal(evaluarCombo(["Yogur griego Yoleit", "Avena", "Plátano"]).faltan, 0); // batido
+  assert.equal(evaluarCombo(["Rapiditas cero"]).faltan, 1);
+  assert.equal(evaluarCombo(["Rapiditas cero", "Queso live"]).faltan, 0);
+  assert.equal(evaluarCombo(["Rapiditas cero"], ["Pechuga a la plancha"]).faltan, 0); // ya comiste pollo en esa comida
+  assert.equal(evaluarCombo(["Fresa"]).faltan, 0);                                   // "fresa" no es "res"
+});
+
+test("armarComida nunca propone avena, yogur o rapiditas sin su compañero", async () => {
+  const { evaluarCombo } = await import("../src/lib/combinar.js");
+  const custom = [{ nombre: "Rapiditas cero", p: 9, c: 50, g: 6, k: 290, porcion: { g: 34, cant: 1 } }, { nombre: "Leche uht", p: 3.2, c: 4.8, g: 1.5, k: 46 }, { nombre: "Queso live", p: 20, c: 2, g: 10, k: 180 }];
+  const d = construirDiccionario({ plan: INGREDIENTES_CAT, base: CATALOGO_BASE, custom });
+  const despensa = ["Camote cocido", "Avena", "Palta", "Huevo entero", "Plátano", "Leche uht", "Yogur griego Yoleit", "Rapiditas cero", "Queso live", "Fideos cocidos"];
+  const meta = metaDeComida(desayuno, "gym");
+  for (const proteina of [null, { ref: buscarRef(d, "Pechuga de pollo"), unidad: "g", cant: 100 }, { ref: buscarRef(d, "Yogur griego Yoleit"), unidad: "g", cant: 150 }]) {
+    const r = armarComida({ proteina, meta, despensa, dic: d, preferidos: new Set() });
+    assert.ok(r.combos.length > 0);
+    for (const c of r.combos) {
+      const nombres = c.items.map((i) => i.nombre).concat(proteina ? [proteina.ref.nombre] : []);
+      assert.equal(evaluarCombo(nombres).faltan, 0, nombres.join(" + "));
+    }
+    const rap = r.combos.flatMap((c) => c.items).find((i) => i.nombre === "Rapiditas cero");
+    if (rap) assert.equal(rap.unidad, "und");
+  }
+});

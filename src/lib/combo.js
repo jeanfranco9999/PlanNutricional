@@ -34,6 +34,8 @@ export function poolDeCombos({ plan, base }) {
 const PESO = { p: 3, c: 1, g: 2, k: 0.12 };
 const SOBRA = { p: 0.5, c: 1.6, g: 1.6, k: 1.5 };   // multiplicador cuando se pasa
 const POR_ALIMENTO = 5, BONUS_HABITUAL = 2;
+// Un alimento sin su compañero (avena sin leche) pesa mucho en el camino; al final se descarta igual.
+const PENAL_FALTA = 40, BONUS_PAR = 10;
 
 function desajuste(total, obj) {
   let e = 0;
@@ -50,9 +52,11 @@ const suma = (a, b) => ({ p: a.p + b.p, c: a.c + b.c, g: a.g + b.g, k: a.k + b.k
 
 /**
  * Combos que cubren `objetivo` {p,c,g,k}. `preferidos` = nombres de alimentos que sueles comer (bonus).
+ * `evaluar(nombres)` (opcional) → { faltan, pares }: los combos con `faltan > 0` (p. ej. avena sin leche) se descartan
+ * y cada pareja bien armada (avena + leche, yogur + fruta) suma un bonus.
  * → [{ items:[{ ref, unidad, cant, gramos, vals, nombre, texto }], total, diff, exacto, puntaje }] (distintos entre sí, mejor primero)
  */
-export function armarCombos(objetivo, { pool, preferidos = new Set(), n = 3, maxItems = 3, ancho = 14 } = {}) {
+export function armarCombos(objetivo, { pool, preferidos = new Set(), n = 3, maxItems = 3, ancho = 14, evaluar = null } = {}) {
   const obj = Object.fromEntries(["p", "c", "g", "k"].map((k) => [k, Math.max(0, objetivo[k] || 0)]));
   if (obj.p < 3 && obj.c < 8 && obj.g < 3) return [];
 
@@ -71,7 +75,9 @@ export function armarCombos(objetivo, { pool, preferidos = new Set(), n = 3, max
       if (b.items.some((x) => x.nombre === o.nombre)) continue;
       const total = suma(b.total, o.vals);
       const hab = (preferidos.has(o.nombre) ? BONUS_HABITUAL : 0) + b.items.filter((x) => preferidos.has(x.nombre)).length * BONUS_HABITUAL;
-      nuevos.push({ items: [...b.items, o], total, puntaje: desajuste(total, obj) + POR_ALIMENTO * nivel - hab });
+      const items = [...b.items, o];
+      const ev = evaluar ? evaluar(items.map((x) => x.nombre)) : { faltan: 0, pares: 0 };
+      nuevos.push({ items, total, faltan: ev.faltan, puntaje: desajuste(total, obj) + POR_ALIMENTO * nivel - hab + PENAL_FALTA * ev.faltan - BONUS_PAR * ev.pares });
     }
     nuevos.sort((a, b) => a.puntaje - b.puntaje);
     // Diversidad: un solo combo por conjunto de alimentos (el de mejores cantidades) y pocos con el mismo alimento principal.
@@ -92,7 +98,7 @@ export function armarCombos(objetivo, { pool, preferidos = new Set(), n = 3, max
   const principal = principalDe;
   const elegidos = [], usados = new Set();
   for (const c of vistos.sort((a, b) => a.puntaje - b.puntaje)) {
-    if (usados.has(principal(c))) continue;
+    if (c.faltan > 0 || usados.has(principal(c))) continue;
     usados.add(principal(c));
     elegidos.push(c);
     if (elegidos.length >= n) break;
