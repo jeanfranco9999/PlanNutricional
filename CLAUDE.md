@@ -33,7 +33,7 @@ src/lib/                Lógica PURA (sin React, testeada)
   horario.js              Cambiar tipo de día sin perder lo comido: cambiarActividad (gym↔descanso: fija en `cantidades` lo ya marcado)
                           y cambiarHorario (plan A↔B: pasa todo a la comida equivalente; si la fila no existe allá, va como extra)
   armar.js                🧑‍🍳 Armar con lo que tengo: metaDeComida (mediana de las opciones, p = metaP), esProteina, armarComida
-                          (proteína elegida + cantidad → lo que falta → armarCombos con la despensa `plannut_despensa`)
+                          (proteína opcional + cantidad, menos lo ya comido en la comida → lo que falta → armarCombos con la despensa `plannut_despensa`)
   recomendar.js           historialDeUso(dias) + recomendarDia(): mejor opción por comida pendiente según lo que queda
                           del día (p/c/g/kcal, gym o descanso) y lo que sueles elegir/sumar
   bebidas.js              Bebidas = recetas con ingredientes editables: macrosBebida(b, cants), textoReceta, claveBebida

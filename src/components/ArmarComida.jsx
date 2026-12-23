@@ -8,6 +8,7 @@ import { construirDiccionario, nombreExtra, normalizar } from "../lib/texto.js";
 import { extrasDeCombo } from "../lib/combo.js";
 import { metaDeComida, esProteina, armarComida, cantidadInicial, cantidadParaProteina, agregarADespensa, quitarDeDespensa, DESPENSA_SUGERIDA, buscarRef } from "../lib/armar.js";
 import { lsGet, lsSet } from "../lib/storage.js";
+import { consumidoComida } from "../lib/comidas.js";
 import { useDia } from "../state/dia.jsx";
 import { Stepper } from "./ui.jsx";
 import { ComboCard, usePreferidos } from "./Combos.jsx";
@@ -88,8 +89,9 @@ export function ArmarComida({ c, id, onListo }) {
     return nombres.map((n) => buscarRef(dic, n)).filter((r) => r && esProteina(r) && !vistos.has(r.nombre) && vistos.add(r.nombre));
   }, [despensa, dic]);
 
-  const res = useMemo(() => (prot && prot.cant > 0 ? armarComida({ proteina: prot, meta, despensa, dic, preferidos }) : null),
-    [prot, meta, despensa, dic, preferidos]);
+  const ya = consumidoComida(dia, id);
+  const res = useMemo(() => armarComida({ proteina: prot && prot.cant > 0 ? prot : null, meta, ya, despensa, dic, preferidos }),
+    [prot, meta, ya.p, ya.c, ya.g, ya.k, despensa, dic, preferidos]);
   const paraLlegar = prot ? cantidadParaProteina(prot.ref, meta.p) : null;
 
   function elegirProteina(ref) {
@@ -99,7 +101,7 @@ export function ArmarComida({ c, id, onListo }) {
 
   function agregar(combo) {
     const p = res.proteina;
-    dia.addExtra(`${id}::extra::${p.ref.nombre}`, nombreExtra(p), p.vals);
+    if (p) dia.addExtra(`${id}::extra::${p.ref.nombre}`, nombreExtra(p), p.vals);
     if (combo) extrasDeCombo(combo, id).forEach((e) => dia.addExtra(e.key, e.nombre, e.vals));
     setProt(null);
     onListo?.();
@@ -108,48 +110,53 @@ export function ArmarComida({ c, id, onListo }) {
   return (
     <div className="panel mt-8">
       <div className="section-label">🧑‍🍳 Armar con lo que tengo</div>
-      <div className="t-xs soft mb-8">Meta de esta comida{dia.act === "rest" ? " (descanso)" : ""}: <Macros m={meta} /></div>
+      <div className="t-xs soft mb-6">Meta de esta comida{dia.act === "rest" ? " (descanso)" : ""}: <Macros m={meta} /></div>
+      {ya.k > 0 && <div className="t-xs soft mb-8">Ya llevás en esta comida: <Macros m={ya} /> (se descuenta)</div>}
 
-      <div className="t-xs mb-6"><b>1. ¿Qué proteína vas a comer?</b></div>
+      <div className="t-xs mb-6 mt-8"><b>1. ¿Querés una proteína en especial?</b> <span className="soft">(opcional)</span></div>
       <div className="chips mb-6">
-        {proteinasRapidas.map((r) => (
-          <button key={r.nombre} className="combo-chip" aria-pressed={prot?.ref.nombre === r.nombre}
-            style={prot?.ref.nombre === r.nombre ? { background: "rgba(157,188,110,.25)", color: "var(--fg)" } : undefined}
-            onClick={() => elegirProteina(r)}>{r.emoji || "🥩"} {r.nombre}</button>
-        ))}
+        {proteinasRapidas.map((r) => {
+          const on = prot?.ref.nombre === r.nombre;
+          return (
+            <button key={r.nombre} className="combo-chip" aria-pressed={on}
+              style={on ? { background: "rgba(157,188,110,.25)", color: "var(--fg)" } : undefined}
+              onClick={() => (on ? setProt(null) : elegirProteina(r))}>{r.emoji || "🥩"} {r.nombre}{on ? " ✕" : ""}</button>
+          );
+        })}
+        {prot && !proteinasRapidas.some((r) => r.nombre === prot.ref.nombre) && (
+          <button className="combo-chip" aria-pressed style={{ background: "rgba(157,188,110,.25)", color: "var(--fg)" }} onClick={() => setProt(null)}>🥩 {prot.ref.nombre} ✕</button>
+        )}
       </div>
       <Buscar dic={dic} placeholder="¿Otra? (ej. carne molida, pavo, tofu)" filtro={esProteina} onElegir={elegirProteina} />
 
       {prot && <>
-        <div className="t-xs mb-6 mt-8"><b>2. ¿Cuánto vas a comer de {prot.ref.nombre.toLowerCase()}?</b></div>
+        <div className="t-xs mb-6 mt-8"><b>¿Cuánto vas a comer de {prot.ref.nombre.toLowerCase()}?</b></div>
         <div className="row-between mb-6">
           <Stepper value={String(prot.cant)} unidad={prot.unidad} ariaLabel={prot.ref.nombre}
             onChange={(v) => setProt({ ...prot, cant: Number(v) || 0 })} />
-          {res && <Macros m={res.proteina.vals} />}
+          {res.proteina && <Macros m={res.proteina.vals} />}
         </div>
-        {paraLlegar && res && res.falta.p > 3 && (
+        {paraLlegar && res.falta.p > 3 && (
           <div className="t-xs soft mb-6">Para llegar a {meta.p}g P solo con esto: {paraLlegar.cant} {paraLlegar.unidad}.{" "}
             <button className="btn-link" onClick={() => setProt({ ...prot, ...paraLlegar })}>Usar {paraLlegar.cant} {paraLlegar.unidad}</button>
           </div>
         )}
-
-        {res && <>
-          <div className="t-xs mb-6 mt-8"><b>3. Completá con lo que tenés</b> — falta: <Macros m={{ ...res.falta, p: Math.max(0, res.falta.p), c: Math.max(0, res.falta.c), g: Math.max(0, res.falta.g), k: Math.max(0, res.falta.k) }} /></div>
-          {!despensa.length && <div className="aviso mb-8"><span>Contame qué tenés en casa (abajo, en 🏠 Lo que tengo) y te armo la comida.</span></div>}
-          {despensa.length > 0 && !res.combos.length && (
-            <div className="t-xs soft mb-8">{res.falta.p < 3 && res.falta.c < 8 && res.falta.g < 3 ? "✓ Con esto ya cubrís la comida." : "Con lo que tenés no encuentro cómo completarla. Agregá algo más a 🏠 Lo que tengo."}</div>
-          )}
-          <div className="stack">
-            {res.combos.map((cb, n) => (
-              <ComboCard key={n} combo={{ ...cb, items: [{ ...res.proteina, ref: res.proteina.ref, texto: `${res.proteina.cant} ${res.proteina.unidad}` }, ...cb.items],
-                total: sumarTot(cb.total, res.proteina.vals) }} titulo={n === 0 ? "La que mejor cierra" : undefined}
-                textoBoton="＋ Comí esto" onAgregar={() => agregar(cb)} />
-            ))}
-          </div>
-          {res.combos.length === 0 && <button className="btn-add mt-6" onClick={() => agregar(null)}>＋ Agregar solo {prot.ref.nombre.toLowerCase()}</button>}
-          <div className="t-xs muted mt-6">Se suma a «Lo que llevás» de esta comida. Después podés cambiar cantidades con ✎.</div>
-        </>}
       </>}
+
+      <div className="t-xs mb-6 mt-8"><b>2. Esto podés comer con lo que tenés</b> — falta: <Macros m={{ p: Math.max(0, res.falta.p), c: Math.max(0, res.falta.c), g: Math.max(0, res.falta.g), k: Math.max(0, res.falta.k) }} /></div>
+      {!despensa.length && <div className="aviso mb-8"><span>Marcá abajo, en 🏠 Lo que tengo, qué hay en tu casa y te digo cuánto comer de cada cosa.</span></div>}
+      {despensa.length > 0 && !res.combos.length && (
+        <div className="t-xs soft mb-8">{res.falta.p < 3 && res.falta.c < 8 && res.falta.g < 3 ? "✓ Con esto ya cubrís la comida." : "Con lo que tenés no encuentro cómo completarla. Agregá algo más a 🏠 Lo que tengo."}</div>
+      )}
+      <div className="stack">
+        {res.combos.map((cb, n) => {
+          const p = res.proteina;
+          const combo = p ? { ...cb, items: [{ ...p, texto: `${p.cant} ${p.unidad}` }, ...cb.items], total: sumarTot(cb.total, p.vals) } : cb;
+          return <ComboCard key={n} combo={combo} titulo={n === 0 ? "La que mejor cierra" : undefined} textoBoton="＋ Comí esto" onAgregar={() => agregar(cb)} />;
+        })}
+      </div>
+      {res.proteina && res.combos.length === 0 && <button className="btn-add mt-6" onClick={() => agregar(null)}>＋ Agregar solo {prot.ref.nombre.toLowerCase()}</button>}
+      {res.combos.length > 0 && <div className="t-xs muted mt-6">Se suma a «Lo que llevás» de esta comida. Después podés cambiar cantidades con ✎.</div>}
 
       <Despensa despensa={despensa} setDespensa={setDespensa} dic={dic} />
     </div>

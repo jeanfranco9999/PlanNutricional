@@ -57,15 +57,16 @@ export function poolDespensa(despensa, dic, sin = null) {
 }
 
 /**
- * Lo que comés de la proteína elegida, lo que falta para la meta de la comida y combos con la despensa.
- * proteina = { ref, unidad, cant } → { proteina:{...,gramos,vals}, falta, combos }
+ * Lo que falta para la meta de la comida (descontando lo que `ya` comiste en ella y la proteína elegida, si hay)
+ * y combos con la despensa que lo completan.
+ * proteina = { ref, unidad, cant } | null → { proteina:{...,gramos,vals}|null, falta, combos }
  */
-export function armarComida({ proteina, meta, despensa, dic, preferidos }) {
-  const calc = calcular(proteina);
-  const prot = { ...proteina, ...calc, nombre: proteina.ref.nombre };
+export function armarComida({ proteina = null, meta, ya = null, despensa, dic, preferidos }) {
+  const prot = proteina ? { ...proteina, ...calcular(proteina), nombre: proteina.ref.nombre } : null;
+  const resta = (k) => (ya?.[k] || 0) + (prot?.vals[k] || 0);
   const r1 = (x) => Math.round(x * 10) / 10;
-  const falta = { p: r1(meta.p - calc.vals.p), c: r1(meta.c - calc.vals.c), g: r1(meta.g - calc.vals.g), k: Math.round(meta.k - calc.vals.k) };
-  const pool = poolDespensa(despensa, dic, proteina.ref.nombre);
+  const falta = { p: r1(meta.p - resta("p")), c: r1(meta.c - resta("c")), g: r1(meta.g - resta("g")), k: Math.round(meta.k - resta("k")) };
+  const pool = poolDespensa(despensa, dic, proteina?.ref.nombre);
   const combos = pool.length ? armarCombos(falta, { pool, preferidos, n: 3 }) : [];
   return { proteina: prot, falta, combos };
 }

@@ -67,3 +67,13 @@ test("despensa: agregar sin repetir (sin importar tildes/mayúsculas) y quitar",
   assert.deepEqual(d, ["Fideos cocidos"]);
   assert.deepEqual(quitarDeDespensa(d, "Fideos cocidos"), []);
 });
+
+test("sin elegir proteína: arma la comida entera con lo que tengo y descuenta lo ya comido", () => {
+  const meta = metaDeComida(desayuno, "gym");
+  const despensa = ["Huevo entero", "Avena", "Plátano", "Leche descremada", "Camote cocido"];
+  const r = armarComida({ meta, ya: { p: 26, c: 0, g: 15, k: 297 }, despensa, dic, preferidos: new Set() });
+  assert.equal(r.proteina, null);
+  assert.equal(r.falta.p, meta.p - 26);
+  assert.ok(r.combos.length > 0);
+  assert.ok(r.combos[0].items.every((it) => it.cant > 0 && it.texto));
+});
