@@ -109,3 +109,12 @@ test("armarComida nunca propone avena, yogur o rapiditas sin su compañero", asy
     if (rap) assert.equal(rap.unidad, "und");
   }
 });
+
+test("Yoleit arándanos: está en el catálogo con su etiqueta y se puede comer solo (ya trae fruta)", async () => {
+  const { evaluarCombo } = await import("../src/lib/combinar.js");
+  const y = buscarRef(dic, "Yogur griego Yoleit arándanos");
+  assert.ok(y);
+  assert.deepEqual([y.p, y.c, y.g, y.k], [6.1, 8.3, 0, 59]);
+  assert.equal(evaluarCombo(["Yogur griego Yoleit arándanos"]).faltan, 0);
+  assert.equal(evaluarCombo(["Yogur griego Yoleit"]).faltan, 1);
+});

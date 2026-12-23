@@ -23,7 +23,8 @@ export const GRUPOS = {
 export const REGLAS = [
   { es: tiene(["avena"]), necesita: [["baseBatido"]], motivo: "la avena va en el batido (con leche o yogur)" },
   { es: tiene(["whey", "proteina en polvo", "proteina whey"]), necesita: [["baseBatido"]], motivo: "la proteína en polvo va con leche o en el batido" },
-  { es: tiene(["yogur", "yoghurt"]), necesita: [["fruta"]], motivo: "el yogur va con fruta" },
+  // El yogur con sabor a fruta (Yoleit arándanos) ya la trae: ese sí se puede comer solo.
+  { es: (nom) => tiene(["yogur", "yoghurt"])(nom) && !GRUPOS.fruta(nom), necesita: [["fruta"]], motivo: "el yogur natural va con fruta" },
   { es: tiene(["rapidita", "tortilla", "wrap", "pan ", "pan integral", "pan blanco", "tostada", "galleta"]), necesita: [["proteina"]], motivo: "las rapiditas y el pan van con pollo, huevo, carne o queso" },
 ];
 

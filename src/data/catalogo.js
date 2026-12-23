@@ -14,6 +14,8 @@ export const INGREDIENTES_CAT = {
     { label:"Yogur Quark",           emoji:"🥛", p:12, c:3.7, g:0.25, k:66 },
     // Etiqueta Yoleit griego (P&D Andina): por 100 g → 53 kcal, 6.3 P, 6.6 C, 0 G. Porción = 200 g (1 vaso).
     { label:"Yogur griego Yoleit",   emoji:"🥛", p:6.3, c:6.6, g:0,   k:53 },
+    // Etiqueta Yoleit griego arándanos (P&D Andina): por 100 g → 59 kcal, 6.1 P, 8.3 C (azúcar de la mermelada), 0 G.
+    { label:"Yogur griego Yoleit arándanos", emoji:"🫐", p:6.1, c:8.3, g:0, k:59, alias:["yoleit arandano","yogur arandanos","yoleit frutos del bosque"] },
   ],
   carbo: [
     { label:"Arroz cocido",   emoji:"🍚", p:3, c:28, g:0, k:130 },
