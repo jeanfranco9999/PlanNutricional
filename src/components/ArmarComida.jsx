@@ -75,13 +75,15 @@ function Despensa({ despensa, setDespensa, dic }) {
   );
 }
 
-export function ArmarComida({ c, id, onListo }) {
+export function ArmarComida({ c, id, meta: metaPlato, segun, onListo }) {
   const dia = useDia();
   const preferidos = usePreferidos();
   const [despensa, setDespensa] = useState(() => lsGet(LS_DESPENSA, []));
   const dic = useMemo(() => construirDiccionario({ plan: INGREDIENTES_CAT, base: CATALOGO_BASE, custom: lsGet("plannut_ingredientes_custom", []) }), []);
   const [prot, setProt] = useState(null); // { ref, unidad, cant }
-  const meta = useMemo(() => metaDeComida(c, dia.act), [c, dia.act]);
+  // Misma meta que la barra "Faltan en este plato": el plan de la opción elegida (si no hay, la de la comida).
+  const meta = useMemo(() => (metaPlato && metaPlato.k > 0 ? metaPlato : metaDeComida(c, dia.act)),
+    [metaPlato?.p, metaPlato?.c, metaPlato?.g, metaPlato?.k, c, dia.act]);
 
   const proteinasRapidas = useMemo(() => {
     const nombres = [...despensa, ...INGREDIENTES_CAT.proteina.map((i) => i.label)];
@@ -92,7 +94,7 @@ export function ArmarComida({ c, id, onListo }) {
   const ya = consumidoComida(dia, id);
   const res = useMemo(() => armarComida({ proteina: prot && prot.cant > 0 ? prot : null, meta, ya, despensa, dic, preferidos }),
     [prot, meta, ya.p, ya.c, ya.g, ya.k, despensa, dic, preferidos]);
-  const paraLlegar = prot ? cantidadParaProteina(prot.ref, meta.p) : null;
+  const paraLlegar = prot ? cantidadParaProteina(prot.ref, meta.p - ya.p) : null;
 
   function elegirProteina(ref) {
     const ya = buscarRef(dic, ref.nombre);
@@ -110,7 +112,7 @@ export function ArmarComida({ c, id, onListo }) {
   return (
     <div className="panel mt-8">
       <div className="section-label">🧑‍🍳 Armar con lo que tengo</div>
-      <div className="t-xs soft mb-6">Meta de esta comida{dia.act === "rest" ? " (descanso)" : ""}: <Macros m={meta} /></div>
+      <div className="t-xs soft mb-6">Meta de esta comida{segun ? ` (plato ${segun})` : ""}: <Macros m={meta} /></div>
       {ya.k > 0 && <div className="t-xs soft mb-8">Ya llevás en esta comida: <Macros m={ya} /> (se descuenta)</div>}
 
       <div className="t-xs mb-6 mt-8"><b>1. ¿Querés una proteína en especial?</b> <span className="soft">(opcional)</span></div>
@@ -137,7 +139,7 @@ export function ArmarComida({ c, id, onListo }) {
           {res.proteina && <Macros m={res.proteina.vals} />}
         </div>
         {paraLlegar && res.falta.p > 3 && (
-          <div className="t-xs soft mb-6">Para llegar a {meta.p}g P solo con esto: {paraLlegar.cant} {paraLlegar.unidad}.{" "}
+          <div className="t-xs soft mb-6">Para cubrir la proteína que falta solo con esto: {paraLlegar.cant} {paraLlegar.unidad}.{" "}
             <button className="btn-link" onClick={() => setProt({ ...prot, ...paraLlegar })}>Usar {paraLlegar.cant} {paraLlegar.unidad}</button>
           </div>
         )}

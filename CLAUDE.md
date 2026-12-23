@@ -69,7 +69,7 @@ src/components/
                           itemsMarcados() en lib) · 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ArmarComida.jsx         Opción "🧑‍🍳 Con lo que tengo" en el paso 1 de cada comida: proteína + cantidad → combos con
-                          "🏠 Lo que tengo" (despensa editable) que completan la meta de ESA comida; "Comí esto" los suma como extras
+                          "🏠 Lo que tengo" (despensa editable) que completan lo mismo que la barra "Faltan en este plato" (plan de la opción elegida − lo comido); "Comí esto" los suma como extras
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
                           Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña

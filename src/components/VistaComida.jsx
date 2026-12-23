@@ -123,7 +123,7 @@ export function VistaComida({ idx, ir }) {
               <span className="opcion-kcal">armar</span>
             </button>
           </div>
-          {armar && <ArmarComida key={id} c={c} id={id} onListo={() => setArmar(false)} />}
+          {armar && <ArmarComida key={id} c={c} id={id} meta={plan} segun={ops.map((o) => `${o.emoji} ${nombreOpcion(o)}`).join(" + ")} onListo={() => setArmar(false)} />}
           {ops.some((o) => o.propio) && (
             <div className="t-xs soft mt-6">⭐ = plato tuyo guardado. {ops.filter((o) => o.propio).map((o) => (
               <button key={o.id} className="btn-link" onClick={() => { dia.borrarPlato(claveComida(c), o.id); dia.setEleccion(id, []); }}>🗑 Borrar “{o.label.replace(/^⭐\s*/, "")}”</button>
