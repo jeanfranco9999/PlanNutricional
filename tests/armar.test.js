@@ -1,0 +1,69 @@
+// 🧑‍🍳 Armar con lo que tengo: meta de la comida, despensa y combos con la proteína elegida.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { metaDeComida, esProteina, armarComida, cantidadInicial, cantidadParaProteina, poolDespensa, agregarADespensa, quitarDeDespensa, buscarRef, DESPENSA_SUGERIDA } from "../src/lib/armar.js";
+import { construirDiccionario } from "../src/lib/texto.js";
+import { INGREDIENTES_CAT, CATALOGO_BASE } from "../src/data/catalogo.js";
+import { PLANES } from "../src/data/planes.js";
+
+const dic = construirDiccionario({ plan: INGREDIENTES_CAT, base: CATALOGO_BASE });
+const desayuno = PLANES.A.comidas[0], almuerzo = PLANES.A.comidas[2];
+
+test("meta de la comida: proteína = metaP y kcal coherentes; descanso baja carbos", () => {
+  const gym = metaDeComida(almuerzo, "gym"), rest = metaDeComida(almuerzo, "rest");
+  assert.equal(gym.p, almuerzo.metaP);
+  assert.equal(gym.k, gym.p * 4 + gym.c * 4 + gym.g * 9);
+  assert.ok(rest.c < gym.c);
+  assert.equal(rest.p, gym.p);
+});
+
+test("todo lo sugerido para la despensa existe en el catálogo", () => {
+  for (const n of DESPENSA_SUGERIDA) assert.ok(buscarRef(dic, n), n);
+});
+
+test("esProteina: carne molida y pollo sí; arroz y aceite no", () => {
+  assert.ok(esProteina(buscarRef(dic, "Carne molida (res)")));
+  assert.ok(esProteina(buscarRef(dic, "Pechuga de pollo")));
+  assert.ok(!esProteina(buscarRef(dic, "Arroz blanco cocido")));
+  assert.ok(!esProteina(buscarRef(dic, "Aceite (oliva/vegetal)")));
+});
+
+test("carne molida 50 g en el desayuno: completa con lo que tengo, sin repetir la carne", () => {
+  const ref = buscarRef(dic, "Carne molida (res)");
+  const meta = metaDeComida(desayuno, "gym");
+  const despensa = ["Arroz blanco cocido", "Fideos cocidos", "Huevo entero", "Carne molida (res)"];
+  const r = armarComida({ proteina: { ref, unidad: "g", cant: 50 }, meta, despensa, dic, preferidos: new Set() });
+  assert.equal(r.proteina.gramos, 50);
+  assert.equal(r.falta.p, Math.round((meta.p - r.proteina.vals.p) * 10) / 10);
+  assert.ok(r.combos.length > 0);
+  const permitidos = new Set(["Arroz blanco cocido", "Fideos cocidos", "Huevo entero"]);
+  for (const c of r.combos) for (const it of c.items) assert.ok(permitidos.has(it.nombre), it.nombre);
+  // el mejor combo acerca los carbos de la comida (falta ~90 g C)
+  assert.ok(r.combos[0].total.c > r.falta.c * 0.7);
+});
+
+test("sin despensa no hay combos (y no rompe)", () => {
+  const ref = buscarRef(dic, "Pechuga de pollo");
+  const r = armarComida({ proteina: { ref, unidad: "g", cant: 150 }, meta: metaDeComida(almuerzo), despensa: [], dic });
+  assert.deepEqual(r.combos, []);
+});
+
+test("poolDespensa ignora nombres que no existen y duplicados", () => {
+  const pool = poolDespensa(["Arroz blanco cocido", "arroz", "Cosa rara"], dic);
+  assert.equal(pool.length, 1);
+});
+
+test("cantidades: inicial y para llegar a la proteína", () => {
+  assert.deepEqual(cantidadInicial(buscarRef(dic, "Huevo entero")), { unidad: "und", cant: 2 });
+  assert.deepEqual(cantidadInicial(buscarRef(dic, "Carne molida (res)")), { unidad: "g", cant: 100 });
+  const x = cantidadParaProteina(buscarRef(dic, "Pechuga de pollo"), 46);
+  assert.equal(x.unidad, "g");
+  assert.equal(x.cant, 200);
+});
+
+test("despensa: agregar sin repetir (sin importar tildes/mayúsculas) y quitar", () => {
+  let d = agregarADespensa([], "Fideos cocidos");
+  d = agregarADespensa(d, "fideos COCIDOS");
+  assert.deepEqual(d, ["Fideos cocidos"]);
+  assert.deepEqual(quitarDeDespensa(d, "Fideos cocidos"), []);
+});

@@ -13,7 +13,7 @@ const CONTABLES = new Set(["Huevo entero", "Palta", "Plátano", "Manzana", "Nara
 const rango = (desde, hasta, paso) => Array.from({ length: Math.floor((hasta - desde) / paso) + 1 }, (_, i) => desde + i * paso);
 
 /** Cantidades razonables según el tipo de alimento. */
-function pasosDe(ref) {
+export function pasosDe(ref) {
   if (CONTABLES.has(ref.nombre) && ref.porUnidad) return { unidad: "und", pasos: ref.nombre === "Palta" ? [1] : rango(1, ref.nombre === "Huevo entero" ? 4 : 3, 1) };
   const unidad = ref.ml ? "ml" : "g";
   if (ref.g >= 50) return { unidad, pasos: [5, 10, 15] };                  // aceites

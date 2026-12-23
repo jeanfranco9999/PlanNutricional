@@ -13,12 +13,14 @@ import { GuardarCombo } from "./MisCombos.jsx";
 import { EditarExtra, itemDeExtra } from "./EditarExtra.jsx";
 import { CalcPollo } from "./CalcPollo.jsx";
 import { ExcesoPor } from "./ui.jsx";
+import { ArmarComida } from "./ArmarComida.jsx";
 
 /** Nombre visible de una opción ("⭐ Mi almuerzo" se muestra como "Mi almuerzo" junto a su ⭐). */
 export const nombreOpcion = (o) => (o.propio ? o.label.replace(/^⭐\s*/, "") : o.label);
 
 export function VistaComida({ idx, ir }) {
   const dia = useDia();
+  const [armar, setArmar] = useState(false);
   const comidas = dia.plan.comidas;
   const c = comidas[idx];
   if (!c) return <div className="container"><div className="empty">Esa comida no existe en este plan.</div></div>;
@@ -114,7 +116,14 @@ export function VistaComida({ idx, ir }) {
                 </button>
               );
             })}
+            <button className={"opcion" + (armar ? " is-on" : "")} aria-pressed={armar} onClick={() => setArmar(!armar)}
+              style={armar ? { borderColor: c.color, background: alpha(c.color, 0.14) } : undefined}>
+              <span className="opcion-emoji">🧑‍🍳</span>
+              <span className="opcion-label">Con lo que tengo</span>
+              <span className="opcion-kcal">armar</span>
+            </button>
           </div>
+          {armar && <ArmarComida key={id} c={c} id={id} onListo={() => setArmar(false)} />}
           {ops.some((o) => o.propio) && (
             <div className="t-xs soft mt-6">⭐ = plato tuyo guardado. {ops.filter((o) => o.propio).map((o) => (
               <button key={o.id} className="btn-link" onClick={() => { dia.borrarPlato(claveComida(c), o.id); dia.setEleccion(id, []); }}>🗑 Borrar “{o.label.replace(/^⭐\s*/, "")}”</button>
