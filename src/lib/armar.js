@@ -91,7 +91,7 @@ export function agregarADespensa(despensa, nombre) {
 export const quitarDeDespensa = (despensa, nombre) => (despensa || []).filter((n) => clave(n) !== clave(nombre));
 
 /** Lo más común en casa, para llenar la despensa con un toque la primera vez. */
-export const DESPENSA_SUGERIDA = ["Arroz blanco cocido", "Fideos cocidos", "Huevo entero", "Papa amarilla", "Camote cocido", "Avena", "Pan integral", "Aceite (oliva/vegetal)", "Palta", "Plátano", "Leche descremada", "Menestra (lentejas)"];
+export const DESPENSA_SUGERIDA = ["Arroz blanco cocido", "Fideos cocidos", "Huevo entero", "Papa amarilla", "Camote cocido", "Avena", "Pan integral", "Aceite (oliva/vegetal)", "Palta", "Plátano", "Arándanos", "Fresa", "Leche descremada", "Menestra (lentejas)"];
 
 /** Cuánto de la proteína elegida haría falta para llegar SOLO con ella a `metaP` (redondeado a 10 g o a 1 und). */
 export function cantidadParaProteina(ref, metaP) {
