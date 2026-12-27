@@ -3,6 +3,7 @@ import { useDia } from "../state/dia.jsx";
 import { Historial } from "./Historial.jsx";
 import { Ajustes } from "./Ajustes.jsx";
 import { PesoProgreso } from "./Peso.jsx";
+import { CuerpoProgreso } from "./Cuerpo.jsx";
 import { ReglasDeOro } from "./Secciones.jsx";
 
 function Topbar({ titulo, ir }) {
@@ -24,6 +25,7 @@ export function Progreso({ ir }) {
       <Topbar titulo="📈 Progreso" ir={ir} />
       <main className="container screen-body">
         <PesoProgreso />
+        <CuerpoProgreso />
         <div className="t-sm soft mb-10">Tocá un día para verlo o corregirlo.</div>
         <section className="panel">
           <Historial onAbrir={(f) => { setFechaVista(f); ir("/"); }} />

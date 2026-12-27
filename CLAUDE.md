@@ -61,6 +61,8 @@ src/lib/                Lógica PURA (sin React, testeada)
   misCombos.js            ⭐ Mis combos (puro): itemsDeExtras (extras de una comida → items con gramos), extraDeItem (misma clave que la lista,
                           así repetir suma), macrosCombo, alternativas (reemplazos con perfil de macros y densidad parecidos)
   buscador.js             Lista unificada de alimentos (míos + catálogo + base) con buscador y filtros: listaUnificada()
+  cuerpo.js               Medidas del cuerpo (todas OPCIONALES; localStorage `plannut_medidas` {fecha:{cintura,cuello,brazo,pecho,muslo}} en cm): limpiarRegistro,
+                          grasaNavy (cintura+cuello+altura, ±3–4 %), composicion, puntos, lectura (compara 1ª y última medida, ≥14 días, ≥1 cm)
   respaldo.js             Copia de seguridad: armarRespaldo / leerRespaldo (claves plannut*) / fusionarProductos; UI en Ajustes
 src/state/
   dia.jsx                 useDiaState(): estado + fechaVista; TODAS las acciones de registro van al día visto
@@ -94,6 +96,7 @@ src/components/
                           de metas con botón "Aplicar"; guarda `config.ajustePeso` y solo cuenta registros posteriores)
   TextoVoz.jsx            Tercera opción de "➕ Nuevo producto" (🎙️ Voz o texto): dictado con Web Speech API (es-PE, necesita
                           internet; si no hay, solo texto) → revisión con cantidades editables → agregar como extras
+  Cuerpo.jsx              📏 Medidas del cuerpo en Progreso (debajo del peso): guardás lo que tengas, estima grasa/magra y lee la evolución
   Paginas.jsx             Progreso (historial, tocar un día lo abre) y Ajustes (+ reglas de oro)
   Combos.jsx              ComboCard + CombosDia (dentro de "¿Qué como para completar el día?" de Inicio). QueComerHoy muestra además
                           un combo de ajuste por comida (lo que falta del objetivo tras la mejor opción). Solo en Inicio, plegado

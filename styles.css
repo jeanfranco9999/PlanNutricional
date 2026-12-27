@@ -536,6 +536,8 @@ button.hist-row:hover { background: var(--bg4); }
 .peso-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; text-align: center; }
 .peso-stats b { display: block; font-size: 20px; }
 .peso-chart { width: 100%; height: auto; display: block; margin-bottom: 4px; }
+.cuerpo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cuerpo-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .peso-sug { border: 1px solid; border-radius: 10px; padding: 10px; margin-top: 6px; }
 .peso-lista { display: grid; gap: 2px; }
 .peso-lista .row-between { padding: 2px 0; border-bottom: 1px solid var(--border3); }
