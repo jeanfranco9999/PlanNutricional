@@ -1,23 +1,15 @@
-// ⭐ Mis combos: varios alimentos que agregás juntos (ej. Quark + Pasas + Durazno). Se arman desde los extras de una comida,
-// se guardan para otros días, se editan en cantidad y, si te falta un producto, se reemplaza por una alternativa parecida.
-// Puro y testeado. Combo = { id, nombre, items: [{ nombre, gramos, por100:{p,c,g,k}, origen:"mio"|"cat", porUnidad? }] }
+// Cantidades de los extras ya agregados (puro y testeado): pasa un extra de "Llevás" a un item con gramos/unidades y vuelve a armar
+// su nombre y macros al cambiar cantidad o unidad (g / ml / und). Lo usa ✎ Editar de "Llevás".
+// Item = { nombre, gramos, por100:{p,c,g,k}, origen:"mio"|"cat", porUnidad?, ml? }
 import { normalizar } from "./texto.js";
 import { esLiquido } from "./liquidos.js";
 
 const r1 = (x) => Math.round(x * 10) / 10;
-const kcalDe = (m) => m.p * 4 + m.c * 4 + m.g * 9;
 
 /** Macros de `gramos` de un alimento con `por100`. */
 export function macrosItem(it) {
   const f = (Number(it.gramos) || 0) / 100;
   return { p: r1(it.por100.p * f), c: r1(it.por100.c * f), g: r1(it.por100.g * f), k: Math.round(it.por100.k * f) };
-}
-
-export function macrosCombo(items) {
-  return items.reduce((a, it) => {
-    const m = macrosItem(it);
-    return { p: r1(a.p + m.p), c: r1(a.c + m.c), g: r1(a.g + m.g), k: a.k + m.k };
-  }, { p: 0, c: 0, g: 0, k: 0 });
 }
 
 /** Cantidad en la unidad natural del item: unidades si es "por unidad" (huevo), gramos si no. */
@@ -60,12 +52,6 @@ export function itemsDeExtras(extras, comidaId, alimentos) {
   return out;
 }
 
-/** Nombre sugerido: "Quark vainilla + Pasas + Durazno" (recortado). */
-export function nombreSugerido(items) {
-  const t = items.map((i) => i.nombre.replace(/\s*\(.*$/, "")).join(" + ");
-  return t.length > 40 ? t.slice(0, 37).trimEnd() + "…" : t;
-}
-
 /** Datos para `dia.addExtra`: misma clave que la lista (así repetir suma) y nombre "X (100g)" / "X (2 und)". */
 export function extraDeItem(it, comidaId) {
   const key = comidaId + "::extra::" + (it.origen === "mio" ? "mio::" : "") + it.nombre;
@@ -73,40 +59,6 @@ export function extraDeItem(it, comidaId) {
   return { key, nombre, vals: macrosItem(it) };
 }
 
-const perfil = (m) => { const t = kcalDe(m) || 1; return [(m.p * 4) / t, (m.c * 4) / t, (m.g * 9) / t]; };
-
-/**
- * Alternativas de reemplazo para un item: alimentos con perfil de macros y densidad calórica parecidos
- * (fruta ↔ fruta, lácteo proteico ↔ lácteo proteico), con la cantidad que iguala su macro principal.
- * → [{ item (listo para el combo), nota }]
- */
-export function alternativas(item, alimentos, { excluir = [], n = 4 } = {}) {
-  const mo = macrosItem(item);
-  const po = perfil(item.por100);
-  const dom = po.indexOf(Math.max(...po)); // 0 = proteína, 1 = carbo, 2 = grasa
-  const clave = ["p", "c", "g"][dom];
-  const dens0 = kcalDe(item.por100) || 1;
-  const fuera = new Set([item.nombre, ...excluir].map((x) => normalizar(x).trim()));
-  const cands = [];
-  for (const a of alimentos) {
-    if (fuera.has(normalizar(a.nombre).trim())) continue;
-    const dens = kcalDe(a);
-    if (!(dens > 0) || !(a[clave] > 0)) continue;
-    const d = perfil(a).reduce((s, v, i) => s + Math.abs(v - po[i]), 0);
-    const r = Math.abs(Math.log(dens / dens0));
-    if (d > 0.6 || r > 0.9) continue;
-    const porUnidad = a.porcion?.esUnidad ? a.porcion.g : undefined;
-    let gramos = (mo[clave] / a[clave]) * 100;
-    if (porUnidad) gramos = Math.min(6, Math.max(1, Math.round(gramos / porUnidad))) * porUnidad;
-    else gramos = gramos < 50 ? Math.max(5, Math.round(gramos / 5) * 5) : Math.round(gramos / 10) * 10;
-    gramos = Math.min(gramos, 500);
-    cands.push({
-      score: d + 0.5 * r - (a.origen === "mio" ? 0.05 : 0),
-      item: { nombre: a.nombre, gramos, por100: { p: a.p, c: a.c, g: a.g, k: a.k }, origen: a.origen === "mio" ? "mio" : "cat", ...(porUnidad ? { porUnidad } : {}), ...(esLiquido(a) ? { ml: true } : {}) },
-    });
-  }
-  return cands.sort((x, y) => x.score - y.score).slice(0, n).map((c) => c.item);
-}
 
 /** Unidad con la que se edita un item: "und" si cuenta en unidades, "ml" si es líquido, "g" si no. */
 export const unidadInicial = (it) => (it.porUnidad ? "und" : it.ml ? "ml" : "g");

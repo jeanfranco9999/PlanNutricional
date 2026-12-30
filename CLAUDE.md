@@ -57,8 +57,8 @@ src/lib/                Lógica PURA (sin React, testeada)
   storage.js              localStorage seguro
   liquidos.js             esLiquido(it)/unidadMedida(it): líquidos (leche, bebidas, jugos…) se miden en ml (1 ml ≈ 1 g); `ml:true/false` explícito manda
                           sobre la deducción por nombre. Los extras líquidos se registran como "Leche (250 ml)"
-  misCombos.js            ⭐ Mis combos (puro): itemsDeExtras (extras de una comida → items con gramos), extraDeItem (misma clave que la lista,
-                          así repetir suma), macrosCombo, alternativas (reemplazos con perfil de macros y densidad parecidos)
+  misCombos.js            Cantidades de extras ya agregados (puro): itemsDeExtras (extras de una comida → items con gramos), extraDeItem (misma clave que la lista,
+                          así repetir suma), conUnidad/unidadInicial (g/ml/und). Lo usa ✎ de "Llevás"
   buscador.js             Lista unificada de alimentos (míos + catálogo + base) con buscador y filtros: listaUnificada()
   cuerpo.js               Medidas del cuerpo (todas OPCIONALES; localStorage `plannut_medidas` {fecha:{cintura,cuello,brazo,pecho,muslo}} en cm): limpiarRegistro,
                           grasaNavy (cintura+cuello+altura, ±3–4 %), composicion, puntos, lectura (compara 1ª y última medida, ≥14 días, ≥1 cm)
@@ -84,9 +84,6 @@ src/components/
                           No lista lo ya marcado: eso vive solo en "Lo que llevás".
                           Productos guardados en localStorage `plannut_ingredientes_custom`:
                           [{ nombre, p, c, g, k (por 100 g), porcion?: { g, cant, unidad } }]
-  MisCombos.jsx           ⭐ Combos guardados (localStorage `plannut_combos`: [{ id, nombre, items:[{ nombre, gramos, por100, origen, porUnidad? }] }]):
-                          GuardarCombo (debajo de "¿Algo más?", desde los extras de la comida) y ListaCombos (filtro "⭐ Combos"):
-                          cantidades editables, "↻ No tengo" → alternativas, "＋ Agregar combo"
   EditarExtra.jsx         ✎ en "Llevás": cambia cantidad y unidad (und/g/ml) de un extra ya agregado (dia.editarExtra; misma clave, nombre y macros nuevos)
   TilesBebida.jsx         Pestaña "🥤 Bebida": cada bebida con sus ingredientes editables (avena, leche, agua…) y macros en vivo
   Producto.jsx            Fila de un alimento (⭐ guardado o del catálogo): agregar con un toque en porciones/piezas/unidades/g; borrar solo ⭐
@@ -113,7 +110,7 @@ tests/                  macros, estado, plan (coherencia de datos), navegacion (
   la barra inferior muestra lo que falta de ESE PLATO (plan de la opción elegida − lo marcado + extras).
   Las sugerencias van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato. Excepción pedida por Jean:
   "🎯 Lo que sueles comer" en el paso 3 (arriba de los extras sueltos). Jean pidió pocas secciones: si dos cosas hacen lo mismo, dejar solo la mejor
-  (por eso se quitó "Con lo que tengo" y la despensa).
+  (por eso se quitaron "Con lo que tengo", la despensa y "⭐ Mis combos" guardados a mano).
 - Todo día anterior se puede abrir y corregir (‹ › en Inicio o desde Progreso).
 - Personalización: "⭐ Guardar como mi plato" crea una opción propia para esa comida (`misPlatos`).
 

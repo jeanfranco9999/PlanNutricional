@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { itemsDeExtras, macrosCombo, extraDeItem, alternativas, nombreSugerido, cantidadDe, conCantidad, unidadInicial, conUnidad } from "../src/lib/misCombos.js";
+import { itemsDeExtras, extraDeItem, cantidadDe, conCantidad, unidadInicial, conUnidad } from "../src/lib/misCombos.js";
 import { todosLosAlimentos } from "../src/lib/buscador.js";
 
 const custom = [
@@ -31,35 +31,15 @@ test("itemsDeExtras: producto ya borrado → macros deducidos de lo registrado; 
   assert.deepEqual(it[0].por100, { p: 10, c: 20, g: 4, k: 160 });
 });
 
-test("macrosCombo, extraDeItem (misma clave que la lista) y cambio de cantidad", () => {
+test("extraDeItem (misma clave que la lista) y cambio de cantidad", () => {
   const it = itemsDeExtras(extras, "A:c3", alimentos);
-  assert.equal(macrosCombo(it.slice(0, 2)).k, 81 + 58);
   assert.deepEqual(extraDeItem(it[0], "A:c5"), { key: "A:c5::extra::mio::Quark vainilla", nombre: "Quark vainilla (150g)", vals: { p: 18, c: 1.5, g: 0, k: 81 } });
   assert.equal(extraDeItem(it[2], "A:c5").nombre, "Huevo entero (2 und)");
   assert.equal(extraDeItem(it[2], "A:c5").key, "A:c5::extra::Huevo entero");
   assert.equal(conCantidad(it[2], 3).gramos, 180);
-  assert.equal(nombreSugerido(it.slice(0, 2)), "Quark vainilla + Pasas");
 });
 
-test("alternativas: parecidas en perfil y densidad, con cantidad que iguala el macro principal", () => {
-  const q = itemsDeExtras(extras, "A:c3", alimentos)[0]; // Quark 150 g → 18 g P
-  const alt = alternativas(q, alimentos, { n: 4 });
-  assert.ok(alt.length > 0);
-  assert.ok(!alt.some((a) => a.nombre === "Quark vainilla"));
-  const quark = alt.find((a) => a.nombre === "Yogur Quark"); // 12 g P/100 g igual que el original → misma cantidad
-  assert.ok(quark && quark.gramos === 150);
-  assert.ok(alt.every((a) => a.por100.p * a.gramos / 100 > 15 && a.por100.p * a.gramos / 100 < 21), "todas aportan ~18 g de proteína");
-  const pasas = itemsDeExtras(extras, "A:c3", alimentos)[1];
-  assert.ok(!alternativas(pasas, alimentos, { n: 20 }).some((a) => a.nombre === "Durazno"), "una fruta fresca no reemplaza a las pasas (densidad muy distinta)");
-});
-
-test("alternativas excluye lo que ya está en el combo", () => {
-  const q = itemsDeExtras(extras, "A:c3", alimentos)[0];
-  const alt = alternativas(q, alimentos, { excluir: ["Yogur Quark"], n: 20 });
-  assert.ok(!alt.some((a) => a.nombre === "Yogur Quark"));
-});
-
-test("líquidos: un combo con leche guarda y agrega en ml", () => {
+test("líquidos: un extra con leche se lee y se vuelve a armar en ml", () => {
   const al = todosLosAlimentos([{ nombre: "Leche descremada", p: 3, c: 5, g: 0, k: 34 }]);
   const it = itemsDeExtras([{ key: "A:c1::extra::mio::Leche descremada", nombre: "Leche descremada (250ml)", vals: { p: 8, c: 12, g: 0, k: 85 } }], "A:c1", al);
   assert.equal(it[0].gramos, 250);
