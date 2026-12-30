@@ -1,6 +1,6 @@
 // 🎯 "Lo que sueles comer": arriba de los extras sueltos en el paso 3 de cada comida.
 // 1) Lo que REALMENTE agregaste juntos en esta comida otros días (lib/menuHabitual.js), con tus cantidades de la última vez.
-// 2) Solo si todavía no hay historial: combos armados con tus alimentos más usados para cerrar lo que falta (como "Con lo que tengo").
+// 2) Solo si esa comida todavía no tiene historial: combos armados con tus alimentos más usados para cerrar lo que falta.
 // "Comí esto" los suma como extras de la comida.
 import { useMemo } from "react";
 import { INGREDIENTES_CAT, CATALOGO_BASE } from "../data/catalogo.js";
@@ -25,8 +25,7 @@ export function CombosHabituales({ c, id, meta: metaPlato }) {
   const preferidos = usePreferidos();
   const dic = useMemo(() => construirDiccionario({ plan: INGREDIENTES_CAT, base: CATALOGO_BASE, custom: lsGet("plannut_ingredientes_custom", []) }), []);
   const usados = useMemo(() => masUsados(historialDeUso(dia.dias, PLANES).extras), [dia.dias]);
-  // Con poco historial se completa con lo que marcaste en "🏠 Lo que tengo".
-  const nombres = useMemo(() => (usados.length >= 3 ? usados : [...usados, ...lsGet("plannut_despensa", []).filter((n) => !usados.includes(n))]), [usados]);
+  const nombres = usados;
   const meta = metaPlato && metaPlato.k > 0 ? metaPlato : metaDeComida(c, dia.act);
   const ya = consumidoComida(dia, id);
   const yaNombres = Object.keys(dia.checked || {}).filter((k) => dia.checked[k] && perteneceA(k, id)).map(nombreDeClave);

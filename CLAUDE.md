@@ -32,8 +32,7 @@ src/lib/                Lógica PURA (sin React, testeada)
                           Nunca leer `op.plato` crudo en la UI: pasar por opcionesDe(c, misPlatos, dia.act)
   horario.js              Cambiar tipo de día sin perder lo comido: cambiarActividad (gym↔descanso: fija en `cantidades` lo ya marcado)
                           y cambiarHorario (plan A↔B: pasa todo a la comida equivalente; si la fila no existe allá, va como extra)
-  armar.js                🧑‍🍳 Armar con lo que tengo: metaDeComida (mediana de las opciones, p = metaP), esProteina, armarComida
-                          (proteína opcional + cantidad, menos lo ya comido en la comida → lo que falta → armarCombos con la despensa `plannut_despensa`)
+  armar.js                metaDeComida (mediana de las opciones, p = metaP) y armarComida: combos por macros con tus alimentos más usados (solo respaldo de "Lo que sueles comer")
   combinar.js             Qué se come solo y qué no (REGLAS por palabras del nombre, sirve para ⭐ propios): avena → con leche/yogur,
                           yogur → con fruta, rapiditas/pan → con proteína. evaluarCombo(nombres, contexto) → { faltan, pares };
                           armarCombos({ evaluar }) descarta combos con faltan > 0 y premia las parejas (batido)
@@ -74,11 +73,9 @@ src/components/
   VistaComida.jsx         UNA comida por pantalla: "🍽️ Lo que llevás" arriba (TODO lo marcado, plan + extras, con ✕;
                           itemsMarcados() en lib) · 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
-  ArmarComida.jsx         Opción "🧑‍🍳 Con lo que tengo" en el paso 1 de cada comida: proteína + cantidad → combos con
-                          "🏠 Lo que tengo" (despensa editable) que completan lo mismo que la barra "Faltan en este plato" (plan de la opción elegida − lo comido); "Comí esto" los suma como extras
   CombosHabituales.jsx    🎯 Paso 3 de cada comida, ARRIBA de los extras sueltos: "Lo que sueles comer en esta comida" = los conjuntos de extras que de verdad
                           agregaste juntos en esa comida (platosHabituales, tus cantidades de la última vez, por veces). Solo sin historial: combos por
-                          macros con tus alimentos más usados (masUsados) para cerrar lo que falta del plato
+                          macros (armar.js + masUsados) para cerrar lo que falta del plato
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
                           Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña
@@ -115,8 +112,8 @@ tests/                  macros, estado, plan (coherencia de datos), navegacion (
 - Cada pantalla muestra lo suyo: lo que falta del DÍA va solo en Inicio; en la pantalla de una comida,
   la barra inferior muestra lo que falta de ESE PLATO (plan de la opción elegida − lo marcado + extras).
   Las sugerencias van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato. Excepción pedida por Jean:
-  "🧑‍🍳 Con lo que tengo" en el paso 1 (es una forma de elegir qué comiste, cerrada por defecto) y
-  "🎯 Lo que sueles comer" en el paso 3 (combos arriba, extras sueltos abajo).
+  "🎯 Lo que sueles comer" en el paso 3 (arriba de los extras sueltos). Jean pidió pocas secciones: si dos cosas hacen lo mismo, dejar solo la mejor
+  (por eso se quitó "Con lo que tengo" y la despensa).
 - Todo día anterior se puede abrir y corregir (‹ › en Inicio o desde Progreso).
 - Personalización: "⭐ Guardar como mi plato" crea una opción propia para esa comida (`misPlatos`).
 

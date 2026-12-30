@@ -1,6 +1,5 @@
-// 🧑‍🍳 Armar una comida con lo que tengo (puro, testeado).
-// Elegís la proteína y cuánto vas a comer; con lo que tenés en casa ("🏠 Lo que tengo", localStorage
-// `plannut_despensa` = [nombres]) se arman combos que completan los macros de ESA comida del plan.
+// Combos por macros para una comida (puro, testeado). Hoy solo sirve de respaldo de "Lo que sueles comer" cuando todavía no hay historial.
+// Dados los alimentos que más usás (nombres), arma combos con cantidades prácticas que completan los macros de ESA comida del plan.
 import { opcionesDe } from "./comidas.js";
 import { sumar } from "./macros.js";
 import { calcular, normalizar } from "./texto.js";
@@ -25,9 +24,6 @@ export function metaDeComida(c, act = "gym") {
   return { p, c: cc, g, k: Math.round(p * 4 + cc * 4 + g * 9) };
 }
 
-/** ¿Sirve como proteína principal? (≥ 30 % de sus kcal vienen de proteína) */
-export const esProteina = (ref) => ref.k > 0 && (ref.p * 4) / ref.k >= 0.3;
-
 const clave = (n) => normalizar(n).replace(/[^a-z0-9]/g, "");
 
 /** Busca un alimento del diccionario por nombre (sin tildes ni mayúsculas). */
@@ -38,12 +34,6 @@ export function buscarRef(dic, nombre) {
 
 /** Se cuenta en unidades si es chico (huevo, pan, jamón: ≤ 100 g c/u) o viene en lata; la pechuga o el muslo, en gramos. */
 export const enUnidades = (ref) => !!ref.porUnidad && (ref.porUnidad <= 100 || /\blata\b/i.test(ref.nombre));
-
-/** Unidad y cantidad inicial para la proteína elegida: 2 und (1 lata) si se cuenta por unidad, si no 100 g (100 ml si es líquido). */
-export function cantidadInicial(ref) {
-  if (enUnidades(ref)) return { unidad: "und", cant: ref.porUnidad > 100 ? 1 : 2 };
-  return { unidad: ref.ml ? "ml" : "g", cant: 100 };
-}
 
 const minimo = (x, desde) => (x.unidad === "und" || x.pasos.every((v) => v < desde) ? x : { ...x, pasos: x.pasos.filter((v) => v >= desde) });
 
@@ -81,22 +71,4 @@ export function armarComida({ proteina = null, meta, ya = null, yaNombres = [], 
   const evaluar = (nombres) => evaluarCombo(prot ? [...nombres, prot.nombre] : nombres, contexto);
   const combos = pool.length ? armarCombos(falta, { pool, preferidos, n: 3, maxItems: Math.min(4, pool.length), ancho: 30, evaluar }) : [];
   return { proteina: prot, falta, combos };
-}
-
-/** Despensa: agregar (sin repetir, con el nombre del catálogo) y quitar. */
-export function agregarADespensa(despensa, nombre) {
-  const lista = despensa || [];
-  return lista.some((n) => clave(n) === clave(nombre)) ? lista : [...lista, nombre];
-}
-export const quitarDeDespensa = (despensa, nombre) => (despensa || []).filter((n) => clave(n) !== clave(nombre));
-
-/** Lo más común en casa, para llenar la despensa con un toque la primera vez. */
-export const DESPENSA_SUGERIDA = ["Arroz blanco cocido", "Fideos cocidos", "Huevo entero", "Papa amarilla", "Camote cocido", "Avena", "Pan integral", "Aceite (oliva/vegetal)", "Palta", "Plátano", "Arándanos", "Fresa", "Leche descremada", "Menestra (lentejas)"];
-
-/** Cuánto de la proteína elegida haría falta para llegar SOLO con ella a `metaP` (redondeado a 10 g o a 1 und). */
-export function cantidadParaProteina(ref, metaP) {
-  if (!(ref.p > 0) || !(metaP > 0)) return null;
-  const gramos = (metaP / ref.p) * 100;
-  if (enUnidades(ref)) return { unidad: "und", cant: Math.max(1, Math.round(gramos / ref.porUnidad)) };
-  return { unidad: ref.ml ? "ml" : "g", cant: Math.max(10, Math.round(gramos / 10) * 10) };
 }
