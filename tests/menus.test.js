@@ -41,3 +41,15 @@ test("textos y nombres de extras", () => {
 test("las plantillas solo usan alimentos de la despensa", () => {
   for (const pl of PLANTILLAS) for (const s of pl.slots) assert.ok(DESPENSA[s[0]], `${pl.id}: ${s[0]}`);
 });
+
+import { jugoCoherente } from "../src/lib/menus.js";
+test("ningún menú trae un jugo sin base (avena, fruta o chía solas no son un jugo)", () => {
+  for (const modo of ["A", "B"]) for (const act of ["gym", "rest"]) for (const c of PLANES[modo].comidas) {
+    for (const m of menusDeComida(c, act, { n: 20 }).menus) {
+      const j = m.items.filter((x) => x.grupo === "jugo");
+      assert.ok(!j.length || j.some((x) => ["quark", "yoleit", "yoleitA", "leche"].includes(x.clave)), `${m.id}: jugo sin base`);
+    }
+  }
+  assert.equal(jugoCoherente([["avena", "jugo", [0, 30]]], [30]), false);
+  assert.equal(jugoCoherente([["leche", "jugo", [200]], ["avena", "jugo", [30]]], [200, 30]), true);
+});

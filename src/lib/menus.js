@@ -46,11 +46,18 @@ export function textoCantidad(clave, cant) {
     const peso = clave === "atun" || clave === "rapiditas" || clave === "pan" ? ` (${Math.round(cant * a.gUnidad)} g)` : "";
     return `${n} ${cant === 1 ? a.uno : a.varios}${peso}`;
   }
-  return `${cant} g de ${a.etiqueta}`;
+  return `${cant} ${a.ml ? "ml" : "g"} de ${a.etiqueta}`;
 }
 
 /** Nombre del extra para guardar: "Huevo entero (4 und)" / "Arroz cocido (150 g)". */
-export const nombreExtra = (clave, cant) => `${DESPENSA[clave].nombre} (${DESPENSA[clave].und ? `${cant} und` : `${cant} g`})`;
+export const nombreExtra = (clave, cant) => `${DESPENSA[clave].nombre} (${DESPENSA[clave].und ? `${cant} und` : `${cant} ${DESPENSA[clave].ml ? "ml" : "g"}`})`;
+
+// Un jugo necesita una base líquida o cremosa: avena, fruta o chía solos no son un jugo.
+const BASES_JUGO = new Set(["quark", "yoleit", "yoleitA", "leche"]);
+export const jugoCoherente = (slots, cant) => {
+  const j = slots.map((s, i) => ({ s, v: cant[i] })).filter((x) => x.s[1] === "jugo" && x.v > 0);
+  return !j.length || j.some((x) => BASES_JUGO.has(x.s[0]));
+};
 
 const CERO = { p: 0, c: 0, g: 0, k: 0 };
 const suma = (a, b) => ({ p: a.p + b.p, c: a.c + b.c, g: a.g + b.g, k: a.k + b.k });
@@ -65,6 +72,7 @@ export function desajuste(t, m) {
 export function resolverPlantilla(pl, meta) {
   const slots = pl.slots.filter((s) => s[2].length > 1);
   const totalDe = (idx) => pl.slots.reduce((t, s, i) => suma(t, macrosDe(s[0], idx[i])), CERO);
+  const costo = (idx) => desajuste(totalDe(idx), meta) + (jugoCoherente(pl.slots, idx) ? 0 : 1000);
   const inicial = (modo) => pl.slots.map((s) => { const p = s[2]; return p.length === 1 ? p[0] : p[modo === 0 ? 0 : modo === 1 ? Math.floor(p.length / 2) : p.length - 1]; });
   let mejor = null;
   for (const modo of [0, 1, 2]) {
@@ -73,17 +81,17 @@ export function resolverPlantilla(pl, meta) {
       let cambio = false;
       for (let i = 0; i < pl.slots.length; i++) {
         if (pl.slots[i][2].length === 1) continue;
-        let best = cant[i], bestE = desajuste(totalDe(cant), meta);
+        let best = cant[i], bestE = costo(cant);
         for (const v of pl.slots[i][2]) {
           const prueba = cant.slice(); prueba[i] = v;
-          const e = desajuste(totalDe(prueba), meta);
+          const e = costo(prueba);
           if (e < bestE - 1e-9) { bestE = e; best = v; }
         }
         if (best !== cant[i]) { cant[i] = best; cambio = true; }
       }
       if (!cambio) break;
     }
-    const e = desajuste(totalDe(cant), meta);
+    const e = costo(cant);
     if (!mejor || e < mejor.e) mejor = { cant, e };
   }
   const items = pl.slots.map((s, i) => ({ clave: s[0], grupo: s[1], cant: mejor.cant[i] })).filter((x) => x.cant > 0)
@@ -99,7 +107,7 @@ export function menusDeComida(c, act = "gym", { n = 6, meta = null } = {}) {
   const m = meta || metaDeComida(c, act);
   if (!(m.p > 0)) return { meta: m, menus: [] };
   const tipo = tipoDeComida(c);
-  const todos = PLANTILLAS.filter((pl) => pl.tipos.includes(tipo)).map((pl) => resolverPlantilla(pl, m)).sort((a, b) => a.error - b.error);
+  const todos = PLANTILLAS.filter((pl) => pl.tipos.includes(tipo)).map((pl) => resolverPlantilla(pl, m)).filter((x) => x.error < 1000).sort((a, b) => a.error - b.error);
   // Solo los que de verdad cierran (proteína ±12 %, grasa ±10 g); si hay menos de 3, se completan con los mejores que queden.
   const cierra = (x) => Math.abs(x.total.p - m.p) <= Math.max(6, m.p * 0.12) && Math.abs(x.total.g - m.g) <= Math.max(10, m.g * 0.5);
   const buenos = todos.filter(cierra);

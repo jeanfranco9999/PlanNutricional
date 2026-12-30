@@ -30,7 +30,7 @@ export function Menus({ c, id, color, plan }) {
             </ul>
             {jugo.length > 0 && (
               <>
-                <div className="menu-sub">🥤 Jugo · licuá con agua y hielo</div>
+                <div className="menu-sub">🥤 Jugo · licuá todo junto con hielo{jugo.some((x) => x.clave === "avena") ? " (la avena va CRUDA, se licúa sin cocinar)" : ""}</div>
                 <ul className="menu-lista">{jugo.map((x) => <li key={x.clave}>{x.emoji} {x.texto}</li>)}</ul>
               </>
             )}

@@ -26,6 +26,7 @@ export const DESPENSA = {
   chia:     { nombre: "Chía", emoji: "🌱", p: 17, c: 42, g: 31, k: 486, etiqueta: "chía" },
   cacao:    { nombre: "Cacao en polvo sin azúcar", emoji: "🍫", p: 20, c: 58, g: 14, k: 230, etiqueta: "cacao en polvo" },
   palta:    { nombre: "Palta", emoji: "🥑", p: 2, c: 9, g: 15, k: 160, etiqueta: "palta" },
+  leche:    { nombre: "Leche descremada", emoji: "🥛", p: 3.4, c: 5, g: 0.1, k: 35, ml: true, etiqueta: "leche descremada" },
   molida:   { nombre: "Carne molida (res)", emoji: "🍔", p: 17, c: 0, g: 14, k: 198, etiqueta: "carne molida (hamburguesa)" },
   queso:    { nombre: "Mozarella light laive", emoji: "🧀", p: 29, c: 2, g: 8, k: 195, etiqueta: "queso Laive light sin lactosa" },
   ensalada: { nombre: "Ensalada mixta", emoji: "🥗", p: 1, c: 3, g: 0, k: 20, etiqueta: "ensalada" },
@@ -54,8 +55,8 @@ export const PLANTILLAS = [
   { id: "d-hamburguesa-rapiditas-jugo", tipos: ["desayuno"], titulo: "Hamburguesa con rapiditas, huevos y jugo", emojis: "🍔🫓🥚🥛", llena: true,
     slots: [["molida", "plato", [150]], ["rapiditas", "plato", [2, 4, 6]], ["huevo", "plato", [0, 1, 2, 3]], ["queso", "plato", [0, 20, 30]], ["ensalada", "plato", [150]],
       ["quark", "jugo", [0, 100, 150, 200]], ["platano", "jugo", [0, 1]], ["avena", "jugo", [0, 20, 30]]] },
-  { id: "d-hamburguesa-huevos", tipos: ["desayuno"], titulo: "Hamburguesa con rapiditas y 2–3 huevos", emojis: "🍔🫓🥚", llena: true,
-    slots: [["molida", "plato", [150]], ["rapiditas", "plato", [2, 4, 6, 8]], ["huevo", "plato", [2, 3]], ["queso", "plato", [0, 20, 30]], ["ensalada", "plato", [150]], ["platano", "jugo", [0, 1]], ["avena", "jugo", [0, 20, 30]]] },
+  { id: "d-hamburguesa-huevos", tipos: ["desayuno"], titulo: "Hamburguesa con rapiditas, 2–3 huevos y licuado de avena", emojis: "🍔🫓🥚", llena: true,
+    slots: [["molida", "plato", [150]], ["rapiditas", "plato", [2, 4, 6, 8]], ["huevo", "plato", [2, 3]], ["queso", "plato", [0, 20, 30]], ["ensalada", "plato", [150]], ["leche", "jugo", [150, 200, 250]], ["platano", "jugo", [0, 1]], ["avena", "jugo", [0, 20, 30]]] },
   { id: "d-pollo-rapiditas-huevos", tipos: ["desayuno"], titulo: "Pollo con rapiditas y huevos (con agua)", emojis: "🍗🫓🥚", llena: true,
     slots: [["pollo", "plato", r(100, 200, 25)], ["rapiditas", "plato", [2, 4, 6, 8]], ["huevo", "plato", [2, 3, 4]], ["queso", "plato", [0, 20, 30]], ["ensalada", "plato", [150]]], libre: true },
   // ── Snack (solo comida) ──
