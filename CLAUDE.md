@@ -32,8 +32,8 @@ src/lib/                Lógica PURA (sin React, testeada)
                           Nunca leer `op.plato` crudo en la UI: pasar por opcionesDe(c, misPlatos, dia.act)
   horario.js              Cambiar tipo de día sin perder lo comido: cambiarActividad (gym↔descanso: fija en `cantidades` lo ya marcado)
                           y cambiarHorario (plan A↔B: pasa todo a la comida equivalente; si la fila no existe allá, va como extra)
-  comidaHabitual.js       Tus comidas completas de días anteriores por comida (opción del plan + filas marcadas + extras): comidasHabituales(dias, id),
-                          adaptarHabitual(h, meta) (mismo factor a todas las cantidades, 0.5–2, proteína pesa x3, redondeo práctico) y metaDeComida (mediana de las opciones)
+  menus.js                Menús por comida: menusDeComida(c, act) → plantillas (data/menus.js) con cantidades ajustadas a la meta de la comida (descenso por coordenadas),
+                          tipoDeComida, metaDeComida (mediana de las opciones), textoCantidad/nombreExtra
   combinar.js             Qué se come solo y qué no (REGLAS por palabras del nombre, sirve para ⭐ propios): avena → con leche/yogur,
                           yogur → con fruta, rapiditas/pan → con proteína. evaluarCombo(nombres, contexto) → { faltan, pares };
                           armarCombos({ evaluar }) descarta combos con faltan > 0 y premia las parejas (batido)
@@ -73,8 +73,9 @@ src/components/
   VistaComida.jsx         UNA comida por pantalla: "🍽️ Lo que llevás" arriba (TODO lo marcado, plan + extras, con ✕;
                           itemsMarcados() en lib) · 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
-  Habituales.jsx          ⭐ Paso 1 de cada comida (arriba de las opciones del plan, solo si aún no marcaste nada): "Lo que sueles comer" = tus comidas reales
-                          de otros días con cantidades adaptadas a lo que pide esa comida (+ "Para completar" con tus alimentos si queda corto de P o C); un toque elige la opción, marca filas y agrega extras
+  Menus.jsx               🍽️ Paso 1 de cada comida (arriba de las opciones del plan, solo si aún no marcaste nada): menús LISTOS con tus alimentos y cantidades exactas
+                          (plato + jugo, o plato con agua; el snack va sin jugo). "✓ Comí esto" los agrega como extras. Plantillas y despensa en data/menus.js;
+                          el ajuste de cantidades a los macros de la comida (metaDeComida) vive en lib/menus.js (test: todas las comidas de A y B cierran P/C/G)
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
                           Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña
@@ -108,8 +109,8 @@ tests/                  macros, estado, plan (coherencia de datos), navegacion (
 - Cada pantalla muestra lo suyo: lo que falta del DÍA va solo en Inicio; en la pantalla de una comida,
   la barra inferior muestra lo que falta de ESE PLATO (plan de la opción elegida − lo marcado + extras).
   Las sugerencias van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato. Excepción pedida por Jean:
-  "⭐ Lo que sueles comer" en el paso 1. Jean pidió pocas secciones: si dos cosas hacen lo mismo, dejar solo la mejor
-  (por eso se quitaron "Con lo que tengo", la despensa, "⭐ Mis combos" y los combos del paso 3: lo que soles comer vive SOLO en el paso 1).
+  "🍽️ Qué podés comer" (menús listos) en el paso 1. Jean pidió pocas secciones: si dos cosas hacen lo mismo, dejar solo la mejor
+  (por eso se quitaron "Con lo que tengo", la despensa, "⭐ Mis combos" y los combos del paso 3: los menús listos viven SOLO en el paso 1; también se quitó "Lo que sueles comer" porque no cerraba los macros).
 - Todo día anterior se puede abrir y corregir (‹ › en Inicio o desde Progreso).
 - Personalización: "⭐ Guardar como mi plato" crea una opción propia para esa comida (`misPlatos`).
 
