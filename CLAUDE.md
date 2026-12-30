@@ -32,7 +32,8 @@ src/lib/                Lógica PURA (sin React, testeada)
                           Nunca leer `op.plato` crudo en la UI: pasar por opcionesDe(c, misPlatos, dia.act)
   horario.js              Cambiar tipo de día sin perder lo comido: cambiarActividad (gym↔descanso: fija en `cantidades` lo ya marcado)
                           y cambiarHorario (plan A↔B: pasa todo a la comida equivalente; si la fila no existe allá, va como extra)
-  armar.js                metaDeComida (mediana de las opciones, p = metaP) y armarComida: combos por macros con tus alimentos más usados (solo respaldo de "Lo que sueles comer")
+  comidaHabitual.js       Tus comidas completas de días anteriores por comida (opción del plan + filas marcadas + extras): comidasHabituales(dias, id),
+                          adaptarHabitual(h, meta) (mismo factor a todas las cantidades, 0.5–2, proteína pesa x3, redondeo práctico) y metaDeComida (mediana de las opciones)
   combinar.js             Qué se come solo y qué no (REGLAS por palabras del nombre, sirve para ⭐ propios): avena → con leche/yogur,
                           yogur → con fruta, rapiditas/pan → con proteína. evaluarCombo(nombres, contexto) → { faltan, pares };
                           armarCombos({ evaluar }) descarta combos con faltan > 0 y premia las parejas (batido)
@@ -62,7 +63,6 @@ src/lib/                Lógica PURA (sin React, testeada)
   buscador.js             Lista unificada de alimentos (míos + catálogo + base) con buscador y filtros: listaUnificada()
   cuerpo.js               Medidas del cuerpo (todas OPCIONALES; localStorage `plannut_medidas` {fecha:{cintura,cuello,brazo,pecho,muslo}} en cm): limpiarRegistro,
                           grasaNavy (cintura+cuello+altura, ±3–4 %), composicion, puntos, lectura (compara 1ª y última medida, ≥14 días, ≥1 cm)
-  menuHabitual.js         platosHabituales(dias, id): conjuntos de extras repetidos por comida (comidas cerradas, misma lista de alimentos = mismo plato)
   respaldo.js             Copia de seguridad: armarRespaldo / leerRespaldo (claves plannut*) / fusionarProductos; UI en Ajustes
 src/state/
   dia.jsx                 useDiaState(): estado + fechaVista; TODAS las acciones de registro van al día visto
@@ -73,9 +73,8 @@ src/components/
   VistaComida.jsx         UNA comida por pantalla: "🍽️ Lo que llevás" arriba (TODO lo marcado, plan + extras, con ✕;
                           itemsMarcados() en lib) · 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
-  CombosHabituales.jsx    🎯 Paso 3 de cada comida, ARRIBA de los extras sueltos: "Lo que sueles comer en esta comida" = los conjuntos de extras que de verdad
-                          agregaste juntos en esa comida (platosHabituales, tus cantidades de la última vez, por veces). Solo sin historial: combos por
-                          macros (armar.js + masUsados) para cerrar lo que falta del plato
+  Habituales.jsx          ⭐ Paso 1 de cada comida (arriba de las opciones del plan, solo si aún no marcaste nada): "Lo que sueles comer" = tus comidas reales
+                          de otros días con cantidades adaptadas a lo que pide esa comida; un toque elige la opción, marca filas y agrega extras
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
                           Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña
@@ -109,8 +108,8 @@ tests/                  macros, estado, plan (coherencia de datos), navegacion (
 - Cada pantalla muestra lo suyo: lo que falta del DÍA va solo en Inicio; en la pantalla de una comida,
   la barra inferior muestra lo que falta de ESE PLATO (plan de la opción elegida − lo marcado + extras).
   Las sugerencias van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato. Excepción pedida por Jean:
-  "🎯 Lo que sueles comer" en el paso 3 (arriba de los extras sueltos). Jean pidió pocas secciones: si dos cosas hacen lo mismo, dejar solo la mejor
-  (por eso se quitaron "Con lo que tengo", la despensa y "⭐ Mis combos" guardados a mano).
+  "⭐ Lo que sueles comer" en el paso 1. Jean pidió pocas secciones: si dos cosas hacen lo mismo, dejar solo la mejor
+  (por eso se quitaron "Con lo que tengo", la despensa, "⭐ Mis combos" y los combos del paso 3: lo que soles comer vive SOLO en el paso 1).
 - Todo día anterior se puede abrir y corregir (‹ › en Inicio o desde Progreso).
 - Personalización: "⭐ Guardar como mi plato" crea una opción propia para esa comida (`misPlatos`).
 
