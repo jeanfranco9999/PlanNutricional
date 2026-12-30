@@ -102,7 +102,7 @@ export function VistaComida({ idx, ir }) {
 
         <section className="paso">
           <h2 className="paso-titulo"><span className="paso-num">1</span> ¿Qué comiste?{multiple && <span className="soft t-xs"> · podés elegir varias</span>}</h2>
-          {!omitida && comido.k === 0 && <Menus c={c} id={id} color={c.color} />}
+          {!omitida && comido.k === 0 && <Menus c={c} id={id} color={c.color} plan={plan} />}
           <div className="opciones">
             {opciones.map((o) => {
               const on = elegidas.includes(o.label);

@@ -4,10 +4,13 @@ import { useMemo, useState } from "react";
 import { menusDeComida } from "../lib/menus.js";
 import { useDia } from "../state/dia.jsx";
 
-export function Menus({ c, id, color }) {
+export function Menus({ c, id, color, plan }) {
   const dia = useDia();
   const [todos, setTodos] = useState(false);
-  const { meta, menus } = useMemo(() => menusDeComida(c, dia.act, { n: 5 }), [c, dia.act]);
+  // Misma meta que la barra de abajo ("Faltan en este plato"): el plato del plan que tenés elegido. Así los números coinciden.
+  const meta = useMemo(() => (plan && plan.p > 0 ? { p: Math.round(plan.p), c: Math.round(plan.c), g: Math.round(plan.g), k: Math.round(plan.k) } : null), [plan?.p, plan?.c, plan?.g, plan?.k]);
+  const { menus } = useMemo(() => menusDeComida(c, dia.act, { n: 5, meta }), [c, dia.act, meta]);
+  const m0 = meta || menusDeComida(c, dia.act, { n: 1 }).meta;
   if (!menus.length) return null;
   const visibles = todos ? menus : menus.slice(0, 3);
 
@@ -16,7 +19,7 @@ export function Menus({ c, id, color }) {
   return (
     <div className="menus mb-8">
       <div className="section-label">🍽️ Qué podés comer · elegí uno</div>
-      <div className="t-xs soft mb-6">Esta comida pide ~{meta.p}g P · {meta.c}g C · {meta.g}g G · {meta.k} kcal. Todos cierran eso.</div>
+      <div className="t-xs soft mb-6">Tu plato de abajo pide {m0.p}g P · {m0.c}g C · {m0.g}g G · {m0.k} kcal. Todos cierran eso.</div>
       {visibles.map((m) => {
         const plato = m.items.filter((x) => x.grupo === "plato"), jugo = m.items.filter((x) => x.grupo === "jugo");
         return (
