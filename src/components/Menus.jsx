@@ -9,7 +9,7 @@ export function Menus({ c, id, color, plan }) {
   const [todos, setTodos] = useState(false);
   // Misma meta que la barra de abajo ("Faltan en este plato"): el plato del plan que tenés elegido. Así los números coinciden.
   const meta = useMemo(() => (plan && plan.p > 0 ? { p: Math.round(plan.p), c: Math.round(plan.c), g: Math.round(plan.g), k: Math.round(plan.k) } : null), [plan?.p, plan?.c, plan?.g, plan?.k]);
-  const { menus } = useMemo(() => menusDeComida(c, dia.act, { n: 5, meta }), [c, dia.act, meta]);
+  const { menus } = useMemo(() => menusDeComida(c, dia.act, { n: 6, meta }), [c, dia.act, meta]);
   const m0 = meta || menusDeComida(c, dia.act, { n: 1 }).meta;
   if (!menus.length) return null;
   const visibles = todos ? menus : menus.slice(0, 3);
@@ -24,7 +24,7 @@ export function Menus({ c, id, color, plan }) {
         const plato = m.items.filter((x) => x.grupo === "plato"), jugo = m.items.filter((x) => x.grupo === "jugo");
         return (
           <div key={m.id} className="menu" style={{ borderColor: color }}>
-            <div className="menu-titulo"><span className="menu-emojis">{m.emojis}</span> {m.titulo}</div>
+            <div className="menu-titulo"><span className="menu-emojis">{m.emojis}</span> {m.titulo}{m.llena && <span className="menu-llena">🫃 Llena</span>}</div>
             <ul className="menu-lista">
               {plato.map((x) => <li key={x.clave}>{x.emoji} {x.texto}</li>)}
             </ul>

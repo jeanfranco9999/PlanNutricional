@@ -90,16 +90,19 @@ export function resolverPlantilla(pl, meta) {
     .map((x) => ({ ...x, nombre: DESPENSA[x.clave].nombre, emoji: DESPENSA[x.clave].emoji, texto: textoCantidad(x.clave, x.cant), extra: nombreExtra(x.clave, x.cant), vals: macrosDe(x.clave, x.cant) }));
   const t = items.reduce((a, x) => suma(a, x.vals), CERO);
   const total = { p: Math.round(t.p), c: Math.round(t.c), g: Math.round(t.g), k: Math.round(t.k) };
-  return { id: pl.id, titulo: pl.titulo, emojis: pl.emojis, items, total, error: mejor.e, bebida: pl.libre ? BEBIDA_LIBRE : null,
+  return { id: pl.id, titulo: pl.titulo, emojis: pl.emojis, llena: !!pl.llena, items, total, error: mejor.e, bebida: items.some((x) => x.grupo === "jugo") ? null : BEBIDA_LIBRE,
     conJugo: items.some((x) => x.grupo === "jugo") };
 }
 
 /** Menús para una comida: los que mejor cierran sus macros, de distinto estilo (máx. n). */
-export function menusDeComida(c, act = "gym", { n = 4, meta = null } = {}) {
+export function menusDeComida(c, act = "gym", { n = 6, meta = null } = {}) {
   const m = meta || metaDeComida(c, act);
   if (!(m.p > 0)) return { meta: m, menus: [] };
   const tipo = tipoDeComida(c);
-  const menus = PLANTILLAS.filter((pl) => pl.tipos.includes(tipo)).map((pl) => resolverPlantilla(pl, m))
-    .sort((a, b) => a.error - b.error).slice(0, n);
+  const todos = PLANTILLAS.filter((pl) => pl.tipos.includes(tipo)).map((pl) => resolverPlantilla(pl, m)).sort((a, b) => a.error - b.error);
+  // Solo los que de verdad cierran (proteína ±12 %, grasa ±10 g); si hay menos de 3, se completan con los mejores que queden.
+  const cierra = (x) => Math.abs(x.total.p - m.p) <= Math.max(6, m.p * 0.12) && Math.abs(x.total.g - m.g) <= Math.max(10, m.g * 0.5);
+  const buenos = todos.filter(cierra);
+  const menus = (buenos.length >= 3 ? buenos : [...buenos, ...todos.filter((x) => !cierra(x))]).slice(0, n);
   return { meta: m, tipo, menus };
 }

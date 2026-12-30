@@ -579,3 +579,4 @@ button.hist-row:hover { background: var(--bg4); }
 .menu-sub { font-size: var(--fs-xs); color: var(--fg4); margin-top: 4px; overflow-wrap: anywhere; }
 .menu-macros { font-size: var(--fs-xs); color: var(--fg3); font-weight: 600; margin-top: 4px; }
 .menu-btn { margin-top: 6px; width: 100%; padding: 12px; border-radius: 10px; border: 0; font-weight: 700; color: #111; }
+.menu-llena { margin-left: 8px; font-size: var(--fs-xs); font-weight: 600; color: var(--fg3); white-space: nowrap; }

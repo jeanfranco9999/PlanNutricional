@@ -26,6 +26,8 @@ export const DESPENSA = {
   chia:     { nombre: "Chía", emoji: "🌱", p: 17, c: 42, g: 31, k: 486, etiqueta: "chía" },
   cacao:    { nombre: "Cacao en polvo sin azúcar", emoji: "🍫", p: 20, c: 58, g: 14, k: 230, etiqueta: "cacao en polvo" },
   palta:    { nombre: "Palta", emoji: "🥑", p: 2, c: 9, g: 15, k: 160, etiqueta: "palta" },
+  molida:   { nombre: "Carne molida (res)", emoji: "🍔", p: 17, c: 0, g: 14, k: 198, etiqueta: "carne molida (hamburguesa)" },
+  queso:    { nombre: "Mozarella light laive", emoji: "🧀", p: 29, c: 2, g: 8, k: 195, etiqueta: "queso Laive light sin lactosa" },
   ensalada: { nombre: "Ensalada mixta", emoji: "🥗", p: 1, c: 3, g: 0, k: 20, etiqueta: "ensalada" },
 };
 
@@ -48,6 +50,14 @@ export const PLANTILLAS = [
     slots: [["pollo", "plato", r(80, 220, 20)], ["camote", "plato", r(100, 300, 50)], ["quark", "jugo", r(100, 200, 25)], ["manzana", "jugo", [1]], ["pasas", "jugo", [0, 15, 30]]] },
   { id: "d-todo-plato", tipos: ["desayuno"], titulo: "Todo en el plato (sin jugo)", emojis: "🥚🍚🥑",
     slots: [["huevo", "plato", r(3, 8, 1)], ["arroz", "plato", r(100, 300, 25)], ["palta", "plato", [0, 50, 75, 100]]], libre: true },
+  // ── Desayuno que llena (hamburguesa / pollo con rapiditas y huevos + jugo) ──
+  { id: "d-hamburguesa-rapiditas-jugo", tipos: ["desayuno"], titulo: "Hamburguesa con rapiditas, huevos y jugo", emojis: "🍔🫓🥚🥛", llena: true,
+    slots: [["molida", "plato", [150]], ["rapiditas", "plato", [2, 4, 6]], ["huevo", "plato", [0, 1, 2, 3]], ["queso", "plato", [0, 20, 30]], ["ensalada", "plato", [150]],
+      ["quark", "jugo", [0, 100, 150, 200]], ["platano", "jugo", [0, 1]], ["avena", "jugo", [0, 20, 30]]] },
+  { id: "d-hamburguesa-huevos", tipos: ["desayuno"], titulo: "Hamburguesa con rapiditas y 2–3 huevos", emojis: "🍔🫓🥚", llena: true,
+    slots: [["molida", "plato", [150]], ["rapiditas", "plato", [2, 4, 6, 8]], ["huevo", "plato", [2, 3]], ["queso", "plato", [0, 20, 30]], ["ensalada", "plato", [150]], ["platano", "jugo", [0, 1]], ["avena", "jugo", [0, 20, 30]]] },
+  { id: "d-pollo-rapiditas-huevos", tipos: ["desayuno"], titulo: "Pollo con rapiditas y huevos (con agua)", emojis: "🍗🫓🥚", llena: true,
+    slots: [["pollo", "plato", r(100, 200, 25)], ["rapiditas", "plato", [2, 4, 6, 8]], ["huevo", "plato", [2, 3, 4]], ["queso", "plato", [0, 20, 30]], ["ensalada", "plato", [150]]], libre: true },
   // ── Snack (solo comida) ──
   { id: "s-atun-pan", tipos: ["snack"], titulo: "Atún con pan integral", emojis: "🐟🍞",
     slots: [["atun", "plato", [0.5, 1, 1.5, 2]], ["pan", "plato", [2, 3, 4, 5, 6]], ["palta", "plato", [0, 30, 50]]], libre: true },
@@ -68,6 +78,10 @@ export const PLANTILLAS = [
     slots: [["res", "plato", r(100, 200, 25)], ["fideos", "plato", r(100, 300, 25)], ["quark", "jugo", [100, 150, 200]], ["arandanos", "jugo", [0, 50, 100]]] },
   { id: "a-huevos-arroz", tipos: ["almuerzo"], titulo: "Huevos, arroz y ensalada", emojis: "🥚🍚🥗",
     slots: [["huevo", "plato", r(3, 7, 1)], ["arroz", "plato", r(100, 300, 25)], ["ensalada", "plato", [120]], ["palta", "plato", [0, 50]]], libre: true },
+  { id: "a-hamburguesa-arroz", tipos: ["almuerzo"], titulo: "Hamburguesa con arroz, queso y ensalada grande", emojis: "🍔🍚🧀🥗", llena: true,
+    slots: [["molida", "plato", [150]], ["arroz", "plato", r(100, 300, 25)], ["queso", "plato", [0, 20, 30]], ["huevo", "plato", [0, 1, 2]], ["ensalada", "plato", [200]], ["quark", "jugo", [0, 100, 150, 200]]] },
+  { id: "a-pollo-arroz-llena", tipos: ["almuerzo"], titulo: "Pollo con arroz, ensalada grande y jugo", emojis: "🍗🍚🥗🥛", llena: true,
+    slots: [["pollo", "plato", r(100, 250, 25)], ["arroz", "plato", r(100, 300, 25)], ["ensalada", "plato", [250]], ["quark", "jugo", [100, 150, 200]], ["manzana", "jugo", [0, 1]]] },
   // ── Cena (post-entreno) ──
   { id: "c-pollo-camote", tipos: ["cena"], titulo: "Pollo, camote y ensalada", emojis: "🍗🍠🥗",
     slots: [["pollo", "plato", r(100, 220, 20)], ["camote", "plato", r(100, 300, 50)], ["ensalada", "plato", [120]]], libre: true },
@@ -75,6 +89,8 @@ export const PLANTILLAS = [
     slots: [["atun", "plato", [1, 1.5, 2]], ["papa", "plato", r(150, 350, 50)], ["ensalada", "plato", [120]], ["palta", "plato", [0, 50]]], libre: true },
   { id: "c-huevos-arroz", tipos: ["cena"], titulo: "Huevos con arroz", emojis: "🥚🍚",
     slots: [["huevo", "plato", r(3, 6, 1)], ["arroz", "plato", r(75, 225, 25)], ["ensalada", "plato", [120]]], libre: true },
+  { id: "c-pollo-arroz-llena", tipos: ["cena"], titulo: "Pollo con arroz y ensalada grande", emojis: "🍗🍚🥗", llena: true,
+    slots: [["pollo", "plato", r(100, 250, 25)], ["arroz", "plato", r(75, 250, 25)], ["ensalada", "plato", [250]], ["quark", "jugo", [0, 100, 150]]] },
   { id: "c-tazon-quark", tipos: ["cena"], titulo: "Tazón de Quark con avena (pre-sueño)", emojis: "🥛🌾🫐",
     slots: [["quark", "plato", r(200, 350, 25)], ["avena", "plato", [0, 20, 30, 40]], ["arandanos", "plato", [50, 100, 150]], ["cacao", "plato", [0, 5, 10]], ["chia", "plato", [0, 5, 10]]], libre: true },
   { id: "c-pollo-arroz-jugo", tipos: ["cena"], titulo: "Pollo, arroz y jugo de Quark", emojis: "🍗🍚🥛",
