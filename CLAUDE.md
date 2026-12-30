@@ -74,7 +74,7 @@ src/components/
                           itemsMarcados() en lib) · 1 ¿Qué comiste? (plan + ⭐ Mis platos) · 2 Marcá (− / +)
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   Habituales.jsx          ⭐ Paso 1 de cada comida (arriba de las opciones del plan, solo si aún no marcaste nada): "Lo que sueles comer" = tus comidas reales
-                          de otros días con cantidades adaptadas a lo que pide esa comida; un toque elige la opción, marca filas y agrega extras
+                          de otros días con cantidades adaptadas a lo que pide esa comida (+ "Para completar" con tus alimentos si queda corto de P o C); un toque elige la opción, marca filas y agrega extras
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
                           Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña
