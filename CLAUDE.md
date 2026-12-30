@@ -75,6 +75,8 @@ src/components/
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ArmarComida.jsx         Opción "🧑‍🍳 Con lo que tengo" en el paso 1 de cada comida: proteína + cantidad → combos con
                           "🏠 Lo que tengo" (despensa editable) que completan lo mismo que la barra "Faltan en este plato" (plan de la opción elegida − lo comido); "Comí esto" los suma como extras
+  CombosHabituales.jsx    🎯 Paso 3 de cada comida, ARRIBA de los extras sueltos: combo principal + opciones B y C armados con lo que más agregás
+                          (masUsados(historialDeUso().extras); con poco historial completa con la despensa) para cerrar lo que falta del plato
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
                           Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña
@@ -111,7 +113,8 @@ tests/                  macros, estado, plan (coherencia de datos), navegacion (
 - Cada pantalla muestra lo suyo: lo que falta del DÍA va solo en Inicio; en la pantalla de una comida,
   la barra inferior muestra lo que falta de ESE PLATO (plan de la opción elegida − lo marcado + extras).
   Las sugerencias van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato. Excepción pedida por Jean:
-  "🧑‍🍳 Con lo que tengo" en el paso 1 (es una forma de elegir qué comiste, cerrada por defecto).
+  "🧑‍🍳 Con lo que tengo" en el paso 1 (es una forma de elegir qué comiste, cerrada por defecto) y
+  "🎯 Combos con lo que más comés" en el paso 3 (combos arriba, extras sueltos abajo).
 - Todo día anterior se puede abrir y corregir (‹ › en Inicio o desde Progreso).
 - Personalización: "⭐ Guardar como mi plato" crea una opción propia para esa comida (`misPlatos`).
 

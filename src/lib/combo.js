@@ -125,6 +125,13 @@ export function habituales(usoExtras = {}) {
   return new Set(Object.entries(veces).filter(([, v]) => v >= 2).map(([n]) => n));
 }
 
+/** Alimentos que más agregás como extras (de más a menos veces, hasta `n`). `usoExtras` = historialDeUso().extras */
+export function masUsados(usoExtras = {}, n = 14) {
+  const veces = {};
+  for (const porComida of Object.values(usoExtras)) for (const [nom, x] of Object.entries(porComida)) veces[nom] = (veces[nom] || 0) + x.veces;
+  return Object.entries(veces).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n).map(([nom]) => nom);
+}
+
 /** "Cierra justo" o lo que queda corto/de más: "+2g C · −3g P". */
 export function textoDiff(diff) {
   const partes = [["p", "P"], ["c", "C"], ["g", "G"]].filter(([k]) => Math.abs(diff[k]) >= 1.5)

@@ -57,3 +57,11 @@ test("habituales: alimentos agregados 2+ veces; textoDiff solo marca lo que se n
   assert.equal(textoDiff({ p: 0.4, c: 0.9, g: 0, k: 5 }), "");
   assert.equal(textoDiff({ p: -3.2, c: 2, g: 0, k: 5 }), "−3g P · +2g C");
 });
+
+import { masUsados } from "../src/lib/combo.js";
+test("masUsados: ordena por veces entre todas las comidas y recorta", () => {
+  const uso = { "A:c1": { Palta: { veces: 2 }, Quark: { veces: 5 } }, "A:c3": { Palta: { veces: 4 }, Pasas: { veces: 1 } } };
+  assert.deepEqual(masUsados(uso), ["Palta", "Quark", "Pasas"]);
+  assert.deepEqual(masUsados(uso, 2), ["Palta", "Quark"]);
+  assert.deepEqual(masUsados({}), []);
+});

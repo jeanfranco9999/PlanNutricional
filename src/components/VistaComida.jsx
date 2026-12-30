@@ -14,6 +14,7 @@ import { EditarExtra, itemDeExtra } from "./EditarExtra.jsx";
 import { CalcPollo } from "./CalcPollo.jsx";
 import { ExcesoPor } from "./ui.jsx";
 import { ArmarComida } from "./ArmarComida.jsx";
+import { CombosHabituales } from "./CombosHabituales.jsx";
 
 /** Nombre visible de una opción ("⭐ Mi almuerzo" se muestra como "Mi almuerzo" junto a su ⭐). */
 export const nombreOpcion = (o) => (o.propio ? o.label.replace(/^⭐\s*/, "") : o.label);
@@ -168,6 +169,8 @@ export function VistaComida({ idx, ir }) {
 
         <section className="paso">
           <h2 className="paso-titulo"><span className="paso-num">3</span> ¿Comiste algo más?</h2>
+          <CombosHabituales c={c} id={id} meta={plan} />
+          <div className="caps mb-6 mt-8">Extras sueltos</div>
           <AgregarExtra comidaId={id} />
         </section>
 
