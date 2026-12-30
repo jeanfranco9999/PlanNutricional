@@ -63,6 +63,7 @@ src/lib/                Lógica PURA (sin React, testeada)
   buscador.js             Lista unificada de alimentos (míos + catálogo + base) con buscador y filtros: listaUnificada()
   cuerpo.js               Medidas del cuerpo (todas OPCIONALES; localStorage `plannut_medidas` {fecha:{cintura,cuello,brazo,pecho,muslo}} en cm): limpiarRegistro,
                           grasaNavy (cintura+cuello+altura, ±3–4 %), composicion, puntos, lectura (compara 1ª y última medida, ≥14 días, ≥1 cm)
+  menuHabitual.js         platosHabituales(dias, id): conjuntos de extras repetidos por comida (comidas cerradas, misma lista de alimentos = mismo plato)
   respaldo.js             Copia de seguridad: armarRespaldo / leerRespaldo (claves plannut*) / fusionarProductos; UI en Ajustes
 src/state/
   dia.jsx                 useDiaState(): estado + fechaVista; TODAS las acciones de registro van al día visto
@@ -75,8 +76,9 @@ src/components/
                           · 3 ¿Algo más? · barra inferior "✓ Listo → siguiente"
   ArmarComida.jsx         Opción "🧑‍🍳 Con lo que tengo" en el paso 1 de cada comida: proteína + cantidad → combos con
                           "🏠 Lo que tengo" (despensa editable) que completan lo mismo que la barra "Faltan en este plato" (plan de la opción elegida − lo comido); "Comí esto" los suma como extras
-  CombosHabituales.jsx    🎯 Paso 3 de cada comida, ARRIBA de los extras sueltos: combo principal + opciones B y C armados con lo que más agregás
-                          (masUsados(historialDeUso().extras); con poco historial completa con la despensa) para cerrar lo que falta del plato
+  CombosHabituales.jsx    🎯 Paso 3 de cada comida, ARRIBA de los extras sueltos: "Lo que sueles comer en esta comida" = los conjuntos de extras que de verdad
+                          agregaste juntos en esa comida (platosHabituales, tus cantidades de la última vez, por veces). Solo sin historial: combos por
+                          macros con tus alimentos más usados (masUsados) para cerrar lo que falta del plato
   ListaIngr.jsx           Filas de ingredientes (casilla + Stepper)
   AgregarExtra.jsx        Extras ("¿Algo más?"): UNA lista unificada (buscador + filtros Todo/⭐ Míos/Proteína/Carbo/Verdura/Grasa/
                           Bebida; ⭐ míos y catálogo con la misma fila `Producto`; lógica en lib/buscador.js) y UNA sola pestaña
@@ -114,7 +116,7 @@ tests/                  macros, estado, plan (coherencia de datos), navegacion (
   la barra inferior muestra lo que falta de ESE PLATO (plan de la opción elegida − lo marcado + extras).
   Las sugerencias van SOLO en Inicio y plegadas: nunca dentro de la lista de un plato. Excepción pedida por Jean:
   "🧑‍🍳 Con lo que tengo" en el paso 1 (es una forma de elegir qué comiste, cerrada por defecto) y
-  "🎯 Combos con lo que más comés" en el paso 3 (combos arriba, extras sueltos abajo).
+  "🎯 Lo que sueles comer" en el paso 3 (combos arriba, extras sueltos abajo).
 - Todo día anterior se puede abrir y corregir (‹ › en Inicio o desde Progreso).
 - Personalización: "⭐ Guardar como mi plato" crea una opción propia para esa comida (`misPlatos`).
 
